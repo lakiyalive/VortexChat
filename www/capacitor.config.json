@@ -1,0 +1,8 @@
+{
+  "appId": "app.vortexchat.mobile",
+  "appName": "VortexChat",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
