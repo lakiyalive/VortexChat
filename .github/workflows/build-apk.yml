@@ -1,0 +1,61 @@
+name: Build VortexChat Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Install Capacitor & Add Android
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+      - name: Set VortexChat App Icon & Permissions
+        run: |
+          python3 - << 'PY'
+          from pathlib import Path
+          import shutil
+          res = Path("android/app/src/main/res")
+          logo = Path("www/logo.png")
+          for d in res.glob("mipmap-*"):
+              if d.is_dir():
+                  for name in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+                      t = d / name
+                      if t.exists():
+                          shutil.copyfile(logo, t)
+          mf = Path("android/app/src/main/AndroidManifest.xml")
+          txt = mf.read_text()
+          perms = '''    <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.RECORD_AUDIO" />
+              <uses-permission android:name="android.permission.CAMERA" />
+              <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />'''
+          if "RECORD_AUDIO" not in txt:
+              txt = txt.replace('<uses-permission android:name="android.permission.INTERNET" />', perms)
+              mf.write_text(txt)
+          PY
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../VortexChat-1.2.0.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.2.0-apk
+          name: VortexChat Android v1.2.0
+          files: VortexChat-1.2.0.apk
