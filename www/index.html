@@ -354,8 +354,8 @@ const avUrl=(u,uid)=>{if(curUser&&uid===curUser.id)return S.me.avatar||'';if(uid
 const av=(u,c='',uid='')=>{const im=avUrl(u,uid);return `<div class="av ${c} ${st(u)}" style="background:${col(u,uid)}">${im?`<img src="${im}" alt="">`:E((u||'?')[0].toUpperCase())}<i></i></div>`};
 const tm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 const dmRoom=(a,b)=>'dm:'+[a,b].sort().join(':');
-const save=()=>{try{localStorage.setItem('drifthub_prefs',JSON.stringify({theme:S.theme,mute:0,deaf:0,mem:S.mem,micId:S.micId||''}))}catch(e){}};
-try{const p=JSON.parse(localStorage.getItem('drifthub_prefs')||'{}');if(p.theme)S.theme=p.theme;S.mute=0;S.deaf=0;if(p.micId)S.micId=p.micId;if(p.mem!==undefined)S.mem=p.mem}catch(e){}
+const save=()=>{try{localStorage.setItem('drifthub_prefs',JSON.stringify({theme:S.theme,mute:0,deaf:0,mem:S.mem,micId:S.micId||'',ringtone:S.ringtone||'vortex'}))}catch(e){}};
+try{const p=JSON.parse(localStorage.getItem('drifthub_prefs')||'{}');if(p.theme)S.theme=p.theme;S.mute=0;S.deaf=0;if(p.micId)S.micId=p.micId;if(p.mem!==undefined)S.mem=p.mem;S.ringtone=p.ringtone||'vortex'}catch(e){S.ringtone=S.ringtone||'vortex'}
 
 function rail(){
   $('#rail').innerHTML=S.sv.map(v=>v.id==='home'?
@@ -645,6 +645,7 @@ async function ensureLocalMedia(withVideo){
 }
 
 function createPeer(pid,pname,initiator){
+  stopOutRing();
   if(rtc.pcs[pid])return rtc.pcs[pid];
   const pc=new RTCPeerConnection({...(cachedIce||ICE),bundlePolicy:'max-bundle',rtcpMuxPolicy:'require'});
   rtc.pcs[pid]=pc;
@@ -758,6 +759,7 @@ async function toggleScreen(){
   if(!rtc.active)return;
   if(sv().id!=='home'&&!hasPerm('video')){alert('You do not have permission to share your screen.');return}
   if(rtc.scrOn){await stopScreen();return}
+  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Screen sharing is available on Windows PC. On Android phone, you can use the Camera button!');return}
   if(window.electronAPI&&window.electronAPI.getScreenSources){
     try{
       scrSources=await window.electronAPI.getScreenSources();
@@ -817,6 +819,7 @@ async function joinCallRoom(roomId,label,withVideo){
 }
 
 async function leaveCall(){
+  stopOutRing();
   if(rtc.peerId&&rtc.room){try{await sendRing(rtc.peerId,rtc.room,'audio','cancel')}catch(e){}}
   if(rtc.joinTimer){clearInterval(rtc.joinTimer);rtc.joinTimer=null}
   rtc.peerId=null;
@@ -829,7 +832,14 @@ async function leaveCall(){
   updateCallUI();side();
 }
 
-let ringTimer=null,seenRings=new Set();
+const RINGTONES=[
+  {id:'vortex',name:'Vortex Pulse',notes:[[523,0,.14],[659,.15,.14],[784,.30,.14],[1046,.45,.28]],type:'triangle'},
+  {id:'crystal',name:'Crystal Chime',notes:[[880,0,.16],[1108,.18,.16],[1318,.36,.28]],type:'sine'},
+  {id:'cyber',name:'Cyber Synth',notes:[[440,0,.10],[554,.12,.10],[659,.24,.10],[880,.36,.22]],type:'sawtooth'},
+  {id:'classic',name:'Classic Ring',notes:[[440,0,.18],[480,0,.18],[440,.24,.18],[480,.24,.18]],type:'sine'},
+  {id:'lofi',name:'Chill Lo-Fi',notes:[[392,0,.22],[493,.22,.22],[587,.44,.30]],type:'sine'}
+];
+let ringTimer=null,outRingTimer=null,seenRings=new Set();
 function showIncomingRing(p){
   if(rtc.active)return;
   if(p.id&&seenRings.has(p.id))return;
@@ -841,17 +851,62 @@ function showIncomingRing(p){
   try{if(window.Notification&&Notification.permission!=='denied'){if(Notification.permission==='default')Notification.requestPermission();new Notification('VortexChat — Incoming Call',{body:p.name+' is calling you ('+(p.mode==='video'?'Video':'Voice')+')'})}}catch(e){}
 }
 function hideIncomingRing(){$('#ring').classList.remove('on');stopRingTone();rtc.incoming=null}
-function startRingTone(){stopRingTone();playRingTone();ringTimer=setInterval(()=>{if($('#ring').classList.contains('on'))playRingTone();else stopRingTone()},2000)}
+function startRingTone(){stopRingTone();playRingTone();ringTimer=setInterval(()=>{if($('#ring').classList.contains('on'))playRingTone();else stopRingTone()},1800)}
 function stopRingTone(){if(ringTimer){clearInterval(ringTimer);ringTimer=null}}
-function playRingTone(){
+function playRingTone(id){
+  try{
+    const rt=RINGTONES.find(x=>x.id===(id||S.ringtone))||RINGTONES[0];
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    rt.notes.forEach(([freq,delay,dur])=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type=rt.type||'sine';
+      o.frequency.setValueAtTime(freq,ctx.currentTime+delay);
+      g.gain.setValueAtTime(0.08,ctx.currentTime+delay);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+delay+dur);
+      o.connect(g);g.connect(ctx.destination);
+      o.start(ctx.currentTime+delay);o.stop(ctx.currentTime+delay+dur+0.02);
+    });
+  }catch(e){}
+}
+function startOutRing(){
+  stopOutRing();
+  const beep=()=>{
+    if(!rtc.active||Object.keys(rtc.pcs).length){stopOutRing();return}
+    try{
+      const ctx=new(window.AudioContext||window.webkitAudioContext)();
+      [0,0.22].forEach(d=>{
+        const o=ctx.createOscillator(),g=ctx.createGain();
+        o.type='sine';o.frequency.setValueAtTime(440,ctx.currentTime+d);
+        g.gain.setValueAtTime(0.06,ctx.currentTime+d);
+        g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+d+0.14);
+        o.connect(g);g.connect(ctx.destination);
+        o.start(ctx.currentTime+d);o.stop(ctx.currentTime+d+0.16);
+      });
+    }catch(e){}
+  };
+  beep();
+  outRingTimer=setInterval(beep,2200);
+}
+function stopOutRing(){if(outRingTimer){clearInterval(outRingTimer);outRingTimer=null}}
+function playMsgChime(){
   try{
     const ctx=new(window.AudioContext||window.webkitAudioContext)();
     const o=ctx.createOscillator(),g=ctx.createGain();
-    o.type='sine';o.frequency.setValueAtTime(520,ctx.currentTime);
-    o.frequency.setValueAtTime(660,ctx.currentTime+0.15);
-    g.gain.setValueAtTime(0.08,ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.45);
-    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.45);
+    o.type='sine';o.frequency.setValueAtTime(740,ctx.currentTime);
+    o.frequency.setValueAtTime(987,ctx.currentTime+0.07);
+    g.gain.setValueAtTime(0.05,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.2);
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.22);
+  }catch(e){}
+}
+function notifyNewMsg(r,target){
+  if(!r||!curUser||r.sender_id===curUser.id)return;
+  if(ch()===target&&!document.hidden)return;
+  playMsgChime();
+  try{
+    if(window.Notification&&Notification.permission==='granted'){
+      new Notification(r.sender_name||'VortexChat',{body:r.txt?r.txt.slice(0,120):'Sent an attachment'});
+    }
   }catch(e){}
 }
 async function sendRing(peerId,roomId,mode,kind='ring'){
@@ -963,7 +1018,7 @@ function setupRealtime(){
           S.sv[0].ch.push(target);
         }
         if(target&&!target.msgs.some(m=>m.id===r.id)){
-          target.msgs.push(mapMsg(r));
+          target.msgs.push(mapMsg(r));notifyNewMsg(r,target);
           if(ch()===target)msgs();else{target.unread=(target.unread||0)+1;side()}
         }
       }catch(e){}
@@ -1008,7 +1063,7 @@ function setupRealtime(){
           S.sv[0].ch.push(target);
         }
         if(target&&!target.msgs.some(m=>m.id===r.id)){
-          target.msgs.push(mapMsg(r));
+          target.msgs.push(mapMsg(r));notifyNewMsg(r,target);
           if(ch()===target)msgs();else{target.unread=(target.unread||0)+1;side()}
         }
       }else if(ev==='UPDATE'){
@@ -1065,6 +1120,7 @@ function setupRealtime(){
 }
 
 async function enterApp(user){
+  try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
   curUser=user;
   const meta=user.user_metadata||{};
   const{data:profRow}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
@@ -1129,6 +1185,8 @@ function openProfileEditor(){
       <label>Status & Theme</label>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><select id="us">${['online','idle','dnd','offline'].map(s=>`<option ${S.me.status===s?'selected':''}>${s}</option>`).join('')}</select><select id="ut"><option ${S.theme==='dark'?'selected':''}>dark</option><option ${S.theme==='light'?'selected':''}>light</option></select></div>
       <label>Microphone</label><select id="umic"><option value="">Default Microphone</option></select>
+      <label>Call Ringtone</label>
+      <div style="display:flex;gap:8px"><select id="uring" style="flex:1">${RINGTONES.map(r=>`<option value="${r.id}" ${(S.ringtone||'vortex')===r.id?'selected':''}>${E(r.name)}</option>`).join('')}</select><button type="button" class="btn g" data-testring>▶ Test</button></div>
     </div>
     <div class="pe-prev" id="pe_prev"></div>
   </div>
@@ -1671,7 +1729,7 @@ document.addEventListener('click',async e=>{
   if('scr' in d)return toggleScreen();
   if(d.ztile){bigTileId=(bigTileId===d.ztile?null:d.ztile);return updateCallUI()}
   if('hangup' in d){bigTileId=null;return leaveCall()}
-  if(d.call){const pid=c&&(c.peerId||(c.roomId&&c.roomId.startsWith('dm:')?c.roomId.slice(3).split(':').find(x=>x!==curUser.id):null));if(!pid)return;rtc.peerId=pid;sendRing(pid,c.roomId||c.id,d.call,'ring');await joinCallRoom(c.roomId||c.id,'@'+c.name,d.call==='video');return}
+  if(d.call){const pid=c&&(c.peerId||(c.roomId&&c.roomId.startsWith('dm:')?c.roomId.slice(3).split(':').find(x=>x!==curUser.id):null));if(!pid)return;rtc.peerId=pid;sendRing(pid,c.roomId||c.id,d.call,'ring');await joinCallRoom(c.roomId||c.id,'@'+c.name,d.call==='video');startOutRing();return}
   if('ringAcc' in d){$('#ring').classList.remove('on');stopRingTone();if(rtc.incoming){const p=rtc.incoming;rtc.incoming=null;rtc.peerId=p.from;const dm=S.sv[0].ch.find(x=>x.peerId===p.from);if(dm)go('home',dm.id);await joinCallRoom(p.room,'@'+p.name,p.mode==='video')}return}
   if('ringDec' in d){$('#ring').classList.remove('on');stopRingTone();rtc.incoming=null;return}
   if('fx' in d)return t.classList.toggle('off');
@@ -1735,7 +1793,7 @@ document.addEventListener('click',async e=>{
     let x=home.ch.find(k=>k.roomId===rid);
     if(!x){x={id:'dm_'+ctxUid,roomId:rid,peerId:ctxUid,name:ctxName,type:'dm',msgs:[]};home.ch.push(x)}
     go('home',x.id);
-    if(wantCall){rtc.peerId=ctxUid;sendRing(ctxUid,rid,'audio','ring');await joinCallRoom(rid,'@'+ctxName,false)}
+    if(wantCall){rtc.peerId=ctxUid;sendRing(ctxUid,rid,'audio','ring');await joinCallRoom(rid,'@'+ctxName,false);startOutRing()}
     return;
   }
   if('mc_roles' in d)return openMemberRolesPopup();
@@ -1798,6 +1856,7 @@ document.addEventListener('click',async e=>{
   if(d.qst){S.me.status=d.qst;$('#ppop').classList.remove('on');if(presCh)presCh.track({user_id:curUser.id,status:S.me.status});if(sb&&curUser)await sb.from('profiles').update({status:S.me.status}).eq('id',curUser.id);return all()}
   if('copyid' in d){try{navigator.clipboard.writeText(S.me.username?'@'+S.me.username:S.me.id)}catch(e){}$('#ppop').classList.remove('on');return}
   if('set' in d)return openProfileEditor();
+  if('testring' in d){const v=$('#uring')?$('#uring').value:S.ringtone;playRingTone(v);return}
   if(d.bc){S.me.banner=d.bc;[...t.parentNode.children].forEach(b=>b.classList.toggle('on',b===t));const ban=$('#pe_prev .p-ban');if(ban)ban.style.background=d.bc;return}
   if('avpop' in d){const m=$('#av_menu');if(m)m.classList.toggle('on');return}
   if('avchg' in d){const m=$('#av_menu');if(m)m.classList.remove('on');const f=$('#uavf');if(f)f.click();return}
@@ -1807,7 +1866,7 @@ document.addEventListener('click',async e=>{
   if('avrm' in d||'clrav' in d){S.me.avatar='';return openProfileEditor()}
   if('decorm' in d){S.me.deco='';return openProfileEditor()}
   if(d.c){S.me.color=d.c;[...t.parentNode.children].forEach(b=>b.classList.toggle('on',b===t));return}
-  if('ss' in d){S.me.name=$('#un').value.trim()||S.me.name;S.me.status=$('#us').value;S.theme=$('#ut').value;S.me.activity=$('#uact')?$('#uact').value.trim():'';S.me.bio=$('#ubio')?$('#ubio').value.trim():'';if($('#umic'))S.micId=$('#umic').value;if(presCh&&curUser)presCh.track({user_id:curUser.id,status:S.me.status});if(sb&&curUser)await sb.from('profiles').update({display_name:S.me.name,color:S.me.color,status:S.me.status,avatar_url:S.me.avatar||null,banner_color:(S.me.banner||'#1c8fd6')+'|'+(S.me.deco||'')+(S.me.bannerImg?'|'+S.me.bannerImg:''),bio:S.me.bio||'',activity:S.me.activity||''}).eq('id',curUser.id);document.documentElement.dataset.theme=S.theme;closeM();return all()}
+  if('ss' in d){S.me.name=$('#un').value.trim()||S.me.name;S.me.status=$('#us').value;S.theme=$('#ut').value;S.me.activity=$('#uact')?$('#uact').value.trim():'';S.me.bio=$('#ubio')?$('#ubio').value.trim():'';if($('#umic'))S.micId=$('#umic').value;if($('#uring'))S.ringtone=$('#uring').value;if(presCh&&curUser)presCh.track({user_id:curUser.id,status:S.me.status});if(sb&&curUser)await sb.from('profiles').update({display_name:S.me.name,color:S.me.color,status:S.me.status,avatar_url:S.me.avatar||null,banner_color:(S.me.banner||'#1c8fd6')+'|'+(S.me.deco||'')+(S.me.bannerImg?'|'+S.me.bannerImg:''),bio:S.me.bio||'',activity:S.me.activity||''}).eq('id',curUser.id);document.documentElement.dataset.theme=S.theme;closeM();return all()}
 });
 
 document.addEventListener('contextmenu',e=>{const mb=e.target.closest('[data-mctx]');if(mb){e.preventDefault();openMemberMenu(mb.dataset.mctx,mb.dataset.mname,e.clientX,e.clientY)}});
@@ -1870,7 +1929,7 @@ setInterval(async()=>{
       if(mRows&&mRows.length){
         let added=false;
         mRows.reverse().forEach(r=>{
-          if(!curC.msgs.some(m=>m.id===r.id)){curC.msgs.push(mapMsg(r));added=true}
+          if(!curC.msgs.some(m=>m.id===r.id)){curC.msgs.push(mapMsg(r));notifyNewMsg(r,curC);added=true}
         });
         if(added&&ch()===curC)msgs();
       }
