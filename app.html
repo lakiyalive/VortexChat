@@ -566,7 +566,14 @@ async function react(m,e){
   if(sb)await sb.from('messages').update({rx:r}).eq('id',m.id);
 }
 
-const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun2.l.google.com:19302'},{urls:'stun:stun3.l.google.com:19302'}]};
+const ICE={iceCandidatePoolSize:10,iceServers:[
+  {urls:'stun:stun.l.google.com:19302'},
+  {urls:'stun:stun1.l.google.com:19302'},
+  {urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},
+  {urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'},
+  {urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'},
+  {urls:'turns:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'}
+]};
 let bigTileId=null;
 let rtc={active:false,room:null,peerId:null,label:'',peers:{},pcs:{},pendingIce:{},streams:{},localStream:null,scrStream:null,camOn:false,scrOn:false,ch:null,ringCh:null,incoming:null};
 
