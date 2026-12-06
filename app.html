@@ -59,6 +59,19 @@ input,select{font:inherit;color:var(--tx);background:var(--bg0);border:1px solid
 .sp-ad:hover{border-color:var(--ac)}
 .sp-tag{font-size:10px;font-weight:800;text-transform:uppercase;color:var(--ac2);letter-spacing:.5px}
 
+
+.trn-wrap{padding:16px;overflow-y:auto;height:100%;display:flex;flex-direction:column;gap:14px}
+.trn-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.trn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.trn-card{background:var(--bg2);border:1px solid var(--bd);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.trn-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.trn-badge{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(88,101,242,.2);color:var(--ac2)}
+.trn-badge.open{background:rgba(35,165,90,.2);color:var(--ok)}
+.trn-badge.live{background:rgba(229,72,77,.2);color:var(--er)}
+.trn-meta{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;background:var(--bg0);border-radius:10px;padding:8px 10px}
+.trn-meta div b{display:block;font-size:13px;color:var(--tx)}
+.trn-room{background:rgba(35,165,90,.12);border:1px solid rgba(35,165,90,.35);border-radius:10px;padding:8px 10px;font-size:12.5px}
+
 #vc{background:var(--bg0);padding:8px 10px;border-top:1px solid var(--bd);display:none}
 #vc .vc-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #vc .vc-st{display:flex;align-items:center;gap:6px;color:var(--ok);font-weight:700;font-size:13px}
@@ -476,7 +489,7 @@ function rail(){
   $('#rail').innerHTML=S.sv.map(v=>v.id==='home'?
     `<button class="sv ${S.cur[0]==='home'?'on':''}" data-sv="home" title="Home">${LG(30)}</button><div class="sep"></div>`:
     `<button class="sv ${v.id===S.cur[0]?'on':''}" data-sv="${E(v.id)}" title="${E(v.name)}">${getSrvMeta(v.id).icon?`<img src="${getSrvMeta(v.id).icon}" alt="">`:E(v.name.split(' ').map(w=>w[0]).join('').slice(0,3))}</button>`
-  ).join('')+`<button class="sv ${statusMode?'on':''}" data-status title="Status (24h Stories)">⭕</button><button class="sv" data-add title="Create or join a server">＋</button><div class="rail-bot"><button class="sv" data-about title="About VortexChat & Developers">ⓘ</button></div>`;
+  ).join('')+`<button class="sv ${statusMode?'on':''}" data-status title="Status (24h Stories)">⭕</button><button class="sv ${tournMode?'on':''}" data-tourn title="Tournaments &amp; Scrims">🏆</button><button class="sv" data-add title="Create or join a server">＋</button><div class="rail-bot"><button class="sv" data-about title="About VortexChat & Developers">ⓘ</button></div>`;
 }
 
 const ROLE_PERMS=[
@@ -523,7 +536,7 @@ function side(){
   $('#sh').className=home?'':'srv';
   if(home&&isMob){
     $('#sh').style.height='auto';$('#sh').style.padding='12px 14px 6px';
-    $('#sh').innerHTML=`<div style="width:100%"><div class="mob-hdr-top"><b>Messages</b><button class="mob-ic" data-newdm title="New Message">＋</button></div><div class="mob-act-row" style="margin-top:10px"><button class="mob-ic" data-find title="Search">🔍</button><button class="mob-pill" data-mb_addf>👥 Add Friends</button></div></div>`;
+    $('#sh').innerHTML=`<div style="width:100%"><div class="mob-hdr-top"><b>Messages</b><button class="mob-ic" data-newdm title="New Message">＋</button></div><div class="mob-act-row" style="margin-top:10px"><button class="mob-ic" data-find title="Search">🔍</button><button class="mob-pill" data-mb_addf>👥 Add Friends</button><button class="mob-pill" data-tourn style="flex:0 0 auto;padding:8px 12px">🏆</button></div></div>`;
   }else if(!home&&isMob){
     $('#sh').style.height='auto';$('#sh').style.padding='12px 14px 8px';
     $('#sh').innerHTML=`<div style="width:100%"><div class="mob-srv-bar"><button class="mob-srv-ttl" data-mobsrvsheet><span>${E(v.name)}</span><span style="color:var(--mu)">›</span></button><div style="display:flex;gap:6px"><button class="mob-ic" data-sinvite title="Invite">👥</button><button class="mob-ic" data-viewevents title="Events">📅</button></div></div><div class="mob-act-row" style="margin-top:8px"><button class="mob-pill" data-find>🔍 Search</button></div><div class="mob-srv-pills"><button data-sset="boost">🚀 Server Boosts</button><button data-toggleshowall>📺 All Channels</button></div></div>`;
@@ -701,6 +714,69 @@ function msgs(keep){
 
 
 
+
+let tournMode=false,tournList=[];
+function isAppOwner(){
+  const em=(curUser&&curUser.email||'').toLowerCase(),un=(S.me.username||'').toLowerCase();
+  return em==='lakindunimsara790@gmail.com'||un==='lakindunimsara'||un==='lakindunimsars'||un==='lakiyalive'||localStorage.getItem('vx_owner_pin')==='1';
+}
+async function syncTournaments(){
+  if(!sb)return;
+  try{
+    const{data}=await sb.from('messages').select('*').eq('room_id','tournaments:all').order('created_at',{ascending:false}).limit(40);
+    tournList=[];
+    const byId={};
+    (data||[]).forEach(r=>{
+      try{
+        const p=JSON.parse(r.txt||'{}');
+        if(p&&p.tid&&!byId[p.tid]){byId[p.tid]={rowId:r.id,...p}}
+      }catch(e){}
+    });
+    tournList=Object.values(byId).filter(t=>!t.deleted);
+  }catch(e){}
+}
+async function saveTournamentObj(obj){
+  if(!sb||!curUser)return;
+  await sb.from('messages').insert({room_id:'tournaments:all',sender_id:curUser.id,sender_name:S.me.name,sender_color:S.me.color,txt:JSON.stringify(obj)});
+  if(rtCh){try{rtCh.send({type:'broadcast',event:'tournsync',payload:{}})}catch(e){}}
+  await syncTournaments();
+}
+function renderTournView(){
+  $('#top').innerHTML=`<button class="ib" id="burger" data-burger>←</button><span>🏆 Gaming Tournaments &amp; Scrims</span><span class="sp"></span>${isAppOwner()?`<button class="btn" style="padding:6px 12px;font-size:12.5px" data-newtourn>＋ Create Tournament</button>`:`<button class="btn g" style="padding:6px 10px;font-size:12px" data-tournback>← Back</button>`}`;
+  $('#cmp').style.display='none';$('#typ').style.display='none';$('#callbar').classList.remove('on');$('#mem').style.display='none';
+  const el=$('#msgs');
+  const own=isAppOwner();
+  el.innerHTML=`<div class="trn-wrap">
+    <div class="trn-hdr">
+      <div><h3 style="margin:0">🏆 Live Tournaments</h3><small style="color:var(--mu)">Join squads, pay entry fee, and get Room ID &amp; Password right here.</small></div>
+      ${own?`<button class="btn" data-newtourn>＋ Host Tournament</button>`:`<button class="btn g" data-ownerunlock style="font-size:12px">🔑 Organizer Login</button>`}
+    </div>
+    ${tournList.length?`<div class="trn-grid">${tournList.map((t,i)=>{
+      const regs=t.regs||[];
+      const myReg=curUser&&regs.find(r=>r.uid===curUser.id);
+      const stCls=t.status==='LIVE'?'live':(t.status==='OPEN'?'open':'');
+      return `<div class="trn-card">
+        <div class="trn-top">
+          <span class="trn-badge">${E(t.game||'Free Fire')} • ${E(t.mode||'Squad')}</span>
+          <span class="trn-badge ${stCls}">${E(t.status||'OPEN')}</span>
+        </div>
+        <b style="font-size:15px">${E(t.title)}</b>
+        <div class="trn-meta">
+          <div><span style="color:var(--mu)">Entry Fee</span><b>${E(t.fee||'LKR 100')}</b></div>
+          <div><span style="color:var(--mu)">Prize Pool</span><b style="color:var(--ok)">${E(t.prize||'LKR 2,000')}</b></div>
+          <div><span style="color:var(--mu)">Schedule</span><b>${E(t.time||'Tonight 8:00 PM')}</b></div>
+          <div><span style="color:var(--mu)">Slots</span><b>${regs.length} / ${E(t.slots||12)} Teams</b></div>
+        </div>
+        ${myReg?(myReg.approved
+          ?(t.roomId?`<div class="trn-room"><b>🔓 Room Details Unlocked</b><div>Room ID: <code>${E(t.roomId)}</code><br>Password: <code>${E(t.roomPass||'TBA')}</code></div></div>`:`<div class="trn-room">✓ Approved (${E(myReg.team)}). Room ID &amp; Password will appear here 10 mins before match!</div>`)
+          :`<div class="ss-card" style="margin:0;padding:8px 10px;font-size:12px">⏳ Team <b>${E(myReg.team)}</b> registered — awaiting payment approval.<br><a class="wa-btn" style="margin-top:6px;padding:5px 10px;font-size:11.5px" href="https://wa.me/94785305993?text=${encodeURIComponent('Hi LAKIYA, I paid '+t.fee+' for '+t.title+' (Team: '+myReg.team+')')}" target="_blank" rel="noopener noreferrer">${WA_SVG} Send Payment Slip</a></div>`
+        ):`<button class="btn" data-jointourn="${E(t.tid)}">${t.status==='ENDED'?'Ended':'🎮 Register Team'}</button>`}
+        ${own?`<div style="display:flex;gap:6px;margin-top:2px"><button class="btn g" style="flex:1;font-size:12px;padding:6px" data-mgttourn="${E(t.tid)}">⚙ Manage (${regs.length})</button><button class="btn g" style="color:var(--er);font-size:12px;padding:6px 10px" data-deltourn="${E(t.tid)}">🗑</button></div>`:''}
+      </div>`;
+    }).join('')}</div>`:`<div class="ss-card"><b>No tournaments posted yet.</b><div class="ss-help">${own?'Click "+ Host Tournament" above to create your first paid or free tournament!':'Check back soon for upcoming Free Fire &amp; gaming tournaments!'}</div></div>`}
+  </div>`;
+}
+
 let statusMode=false,statuses=[],stViewUid=null,stViewIdx=0,stTimer=null;
 async function syncStatuses(){
   if(!sb||!curUser)return;
@@ -783,7 +859,7 @@ function updateMobNav(){
   if(innerWidth>760)return;
   const isNv=document.body.classList.contains('nv');
   const isFr=sv().id==='home'&&!ch()&&!statusMode;
-  document.body.classList.toggle('mob-keep-nav',isFr||statusMode);
+  document.body.classList.toggle('mob-keep-nav',isFr||statusMode||tournMode);
   const mb=$('#mobnav');
   if(mb){
     const btns=mb.querySelectorAll('button');
@@ -793,7 +869,7 @@ function updateMobNav(){
     if(btns[3])btns[3].classList.toggle('on',false);
   }
 }
-function all(){updateMobNav();if(statusMode){rail();side();renderStatusView();return}rail();side();topbar();members();msgs();const c=ch(),v=sv(),cm=c&&v.id!=='home'?getChMeta(c.id):{},canSend=c?(c.type==='dm'||hasChPerm('send',c.id)):true,canAtt=c?(c.type==='dm'||hasChPerm('attach',c.id)):true;$('#in').disabled=!canSend;$('#snd').disabled=!canSend;$('#att').disabled=!canSend||!canAtt;$('#in').placeholder=!canSend?'You do not have permission to send messages in this channel.':(c?(c.type==='dm'?'Message @'+c.name:'Message #'+c.name):'Message');save()}
+function all(){updateMobNav();if(statusMode){rail();side();renderStatusView();return}if(tournMode){rail();side();renderTournView();return}rail();side();topbar();members();msgs();const c=ch(),v=sv(),cm=c&&v.id!=='home'?getChMeta(c.id):{},canSend=c?(c.type==='dm'||hasChPerm('send',c.id)):true,canAtt=c?(c.type==='dm'||hasChPerm('attach',c.id)):true;$('#in').disabled=!canSend;$('#snd').disabled=!canSend;$('#att').disabled=!canSend||!canAtt;$('#in').placeholder=!canSend?'You do not have permission to send messages in this channel.':(c?(c.type==='dm'?'Message @'+c.name:'Message #'+c.name):'Message');save()}
 function go(s,c){const wasNv=document.body.classList.contains('nv');S.cur=[s,c];const x=ch();if(x)x.unread=0;reply=null;rp();find='';$('#typ').textContent='';document.body.classList.remove('nv');if(innerWidth<=760&&wasNv)pushMobHist('chat');all();if(x&&x.type!=='voice')loadRoomMessages(x)}
 function rp(){const e=$('#rpl');e.style.display=reply?'block':'none';e.innerHTML=reply?`Replying to <b>${E(reply.u)}</b> <button data-x>✕</button>`:''}
 
@@ -1423,7 +1499,7 @@ function setupRealtime(){
       }catch(e){}
     })
     .on('broadcast',{event:'frsync'},async()=>{await syncFriendsAndDMs();side();members();if(!ch())msgs(1)})
-    .on('broadcast',{event:'newstatus'},async()=>{await syncStatuses();if(statusMode)renderStatusView()})
+    .on('broadcast',{event:'newstatus'},async()=>{await syncStatuses();await syncTournaments();if(statusMode)renderStatusView()})
     .on('broadcast',{event:'srvcfg'},({payload})=>{
       try{
         if(!payload||!payload.sid||!payload.cfg)return;
@@ -1567,7 +1643,7 @@ function togglePpop(){
   p.classList.add('on');
 }
 
-const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.6.0.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
+const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.7.0.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
 let usTab='account';
 function getUS(){
   S.us=S.us||{};
@@ -1633,7 +1709,7 @@ function openAboutModal(){
   const mdEl=$('#md');mdEl.classList.remove('pe-modal','ss-modal');
   mdEl.innerHTML=`<div style="text-align:center;margin-bottom:10px">${LG(52)}</div>
   <h3 style="text-align:center;margin-bottom:2px">About VortexChat</h3>
-  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.6.0 • Real-time Chat, Voice, Video & Gaming</p>
+  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.7.0 • Real-time Chat, Voice, Video & Gaming</p>
   <div class="dev-card">
     <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2)">Developers</div>
     <div class="dev-names">LAKINDU NIMSARA<br>&amp;<br>UMAYANGANA METHUSHALANI</div>
@@ -1825,7 +1901,7 @@ function openUserSettings(tab){
       ${LG(52)}
       <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2);margin-top:8px">Developers</div>
       <div class="dev-names">LAKINDU NIMSARA &amp; UMAYANGANA METHUSHALANI</div>
-      <div style="color:var(--mu);font-size:12.5px">Version 1.6.0</div>
+      <div style="color:var(--mu);font-size:12.5px">Version 1.7.0</div>
     </div>
     <div class="ss-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <div><b>Developer Phone &amp; WhatsApp</b><span>078 530 5993</span></div>
@@ -2584,7 +2660,7 @@ function openSrvSettings(tab){
 }
 let updInfo=null;
 const cmpVer=(a,b)=>{const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0};
-const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.6.0'}catch(e){return'1.6.0'}})();
+const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.7.0'}catch(e){return'1.7.0'}})();
 
 let sponsoredAd=null;
 async function loadSponsoredAd(){
@@ -2786,12 +2862,12 @@ document.addEventListener('click',async e=>{
   if(!t)return;
   const d=t.dataset,c=ch();
   if('logout' in d)return logout();
-  if('mb_srv' in d){document.body.classList.add('nv');return}
+  if('mb_srv' in d){tournMode=false;document.body.classList.add('nv');return}
   if('mb_dm' in d){statusMode=false;document.body.classList.remove('nv');const dm=S.sv[0].ch[0];if(dm)return go('home',dm.id);return go('home','')}
-  if('mb_fr' in d){pushMobHist('friends');statusMode=false;document.body.classList.remove('nv');ftab='online';return go('home','')}
+  if('mb_fr' in d){tournMode=false;pushMobHist('friends');statusMode=false;document.body.classList.remove('nv');ftab='online';return go('home','')}
   if('mb_addf' in d){statusMode=false;document.body.classList.remove('nv');ftab='add';return go('home','')}
-  if('mb_st' in d){pushMobHist('status');document.body.classList.remove('nv');statusMode=true;await syncStatuses();all();return}
-  if('status' in d){statusMode=true;await syncStatuses();all();return}
+  if('mb_st' in d){tournMode=false;pushMobHist('status');document.body.classList.remove('nv');statusMode=true;await syncStatuses();all();return}
+  if('status' in d){tournMode=false;statusMode=true;await syncStatuses();all();return}
   if('addst' in d)return openAddStatusModal();
   if(d.stbg){stBg=d.stbg;[...t.parentNode.children].forEach(b=>b.classList.toggle('on',b===t));return}
   if('postst' in d){
@@ -2851,7 +2927,7 @@ document.addEventListener('click',async e=>{
     closeM();renderAuth();return;
   }
   if(t.closest('#emo')){if(emoCb)emoCb(t.textContent);em.style.display='none';return}
-  if(d.sv){statusMode=false;const v=S.sv.find(x=>x.id===d.sv);return go(v.id,v.id==='home'?'':(v.ch[0]?v.ch[0].id:''))}
+  if(d.sv){tournMode=false;statusMode=false;const v=S.sv.find(x=>x.id===d.sv);return go(v.id,v.id==='home'?'':(v.ch[0]?v.ch[0].id:''))}
   if('friends' in d){statusMode=false;return go('home','')}
   if(d.ftab){ftab=d.ftab;return all()}
   if('find' in d||'newdm' in d){
@@ -2879,7 +2955,7 @@ document.addEventListener('click',async e=>{
   }
   if(d.acc){await sb.from('friends').update({status:'accepted'}).eq('id',d.acc);if(rtCh){try{rtCh.send({type:'broadcast',event:'frsync',payload:{}})}catch(e){}}await syncFriendsAndDMs();return all()}
   if(d.dec||d.rmf){await sb.from('friends').delete().eq('id',d.dec||d.rmf);if(rtCh){try{rtCh.send({type:'broadcast',event:'frsync',payload:{}})}catch(e){}}await syncFriendsAndDMs();return all()}
-  if(d.ch){
+  if(d.ch){tournMode=false;
     statusMode=false;
     const v=sv(),tc=v&&v.ch.find(x=>x.id===d.ch);
     if(tc&&tc.type==='voice'){
@@ -3238,6 +3314,99 @@ document.addEventListener('click',async e=>{
   if(d.qst){S.me.status=d.qst;$('#ppop').classList.remove('on');if(presCh)presCh.track({user_id:curUser.id,status:S.me.status});if(sb&&curUser)await sb.from('profiles').update({status:S.me.status}).eq('id',curUser.id);return all()}
   if('copyid' in d){try{navigator.clipboard.writeText(S.me.username?'@'+S.me.username:S.me.id)}catch(e){}$('#ppop').classList.remove('on');return}
   if('set' in d)return openUserSettings('account');
+  
+  if('tourn' in d){tournMode=true;statusMode=false;document.body.classList.remove('nv');await syncTournaments();return all()}
+  if('tournback' in d){tournMode=false;return all()}
+  if('ownerunlock' in d){
+    const pin=prompt('Enter Organizer PIN:');
+    if(pin==='LAKIYA2026'){localStorage.setItem('vx_owner_pin','1');showToast('Organizer Mode Enabled!');return renderTournView()}
+    return showToast('Invalid PIN');
+  }
+  if('newtourn' in d){
+    return modal(`<h3>🏆 Create Tournament</h3>
+    <label>Tournament Title</label><input id="tr_ttl" placeholder="e.g. LAKIYA Sunday Squad Cup">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div><label>Game</label><select id="tr_game"><option>Free Fire</option><option>PUBG Mobile</option><option>COD Mobile</option><option>FiveM</option></select></div>
+      <div><label>Mode</label><select id="tr_mode"><option>Squad</option><option>Duo</option><option>Solo</option></select></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div><label>Entry Fee</label><input id="tr_fee" value="LKR 100"></div>
+      <div><label>Prize Pool</label><input id="tr_prize" value="LKR 2,000"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div><label>Date &amp; Time</label><input id="tr_time" value="Tonight 8:30 PM"></div>
+      <div><label>Max Teams</label><input id="tr_slots" type="number" value="12"></div>
+    </div>
+    <div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" data-savetourn>Publish Tournament</button></div>`);
+  }
+  if('savetourn' in d){
+    const title=$('#tr_ttl').value.trim();if(!title)return $('#tr_ttl').focus();
+    await saveTournamentObj({
+      tid:'tr_'+Date.now(),title,game:$('#tr_game').value,mode:$('#tr_mode').value,
+      fee:$('#tr_fee').value.trim()||'FREE',prize:$('#tr_prize').value.trim()||'Glory',
+      time:$('#tr_time').value.trim()||'Soon',slots:+($('#tr_slots').value||12),
+      status:'OPEN',roomId:'',roomPass:'',regs:[]
+    });
+    closeM();renderTournView();return showToast('Tournament Published!');
+  }
+  if(d.jointourn){
+    const tr=tournList.find(x=>x.tid===d.jointourn);if(!tr)return;
+    return modal(`<h3>🎮 Register for ${E(tr.title)}</h3>
+    <div class="ss-help" style="margin-bottom:8px">Entry Fee: <b>${E(tr.fee)}</b> • Prize: <b>${E(tr.prize)}</b></div>
+    <label>Team / Squad Name</label><input id="tj_team" placeholder="e.g. Team Viper">
+    <label>Leader In-Game Name / UID</label><input id="tj_ign" placeholder="e.g. LAKIYA_FF (123456789)">
+    <label>WhatsApp Number</label><input id="tj_wa" placeholder="07XXXXXXXX">
+    <div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" data-submittourn="${E(tr.tid)}">Submit Registration</button></div>`);
+  }
+  if(d.submittourn){
+    const tr=tournList.find(x=>x.tid===d.submittourn);if(!tr)return;
+    const team=$('#tj_team').value.trim(),ign=$('#tj_ign').value.trim(),wa=$('#tj_wa').value.trim();
+    if(!team||!ign)return alert('Please enter Team Name and In-Game ID.');
+    const regs=[...(tr.regs||[])];
+    const free=String(tr.fee||'').toUpperCase()==='FREE'||String(tr.fee)==='0';
+    regs.push({uid:curUser.id,name:S.me.name,team,ign,wa,approved:free});
+    await saveTournamentObj({...tr,regs});
+    closeM();renderTournView();return showToast(free?'Registered!':'Registered! Send slip on WhatsApp to unlock Room ID.');
+  }
+  if(d.mgttourn){
+    const tr=tournList.find(x=>x.tid===d.mgttourn);if(!tr)return;
+    const regs=tr.regs||[];
+    return modal(`<h3>⚙ Manage: ${E(tr.title)}</h3>
+    <label>Status</label><select id="tm_st"><option ${tr.status==='OPEN'?'selected':''}>OPEN</option><option ${tr.status==='LIVE'?'selected':''}>LIVE</option><option ${tr.status==='ENDED'?'selected':''}>ENDED</option></select>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div><label>Room ID</label><input id="tm_rid" value="${E(tr.roomId||'')}" placeholder="Custom Room ID"></div>
+      <div><label>Password</label><input id="tm_rpw" value="${E(tr.roomPass||'')}" placeholder="Room Pass"></div>
+    </div>
+    <button class="btn" style="margin-top:8px" data-savetm="${E(tr.tid)}">Save Room &amp; Status</button>
+    <h4 style="margin:12px 0 6px">Registered Teams (${regs.length})</h4>
+    <div style="max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:6px">
+      ${regs.length?regs.map((r,idx)=>`<div class="ss-row"><div><b>${E(r.team)}</b><span>${E(r.ign)} • ${E(r.wa||'No WA')}</span></div><div style="display:flex;gap:4px">${r.approved?'<span style="color:var(--ok);font-weight:700">✓ Paid</span>':`<button class="btn" style="padding:4px 8px;font-size:11.5px" data-apptr="${E(tr.tid)}" data-idx="${idx}">Approve</button>`}<button class="btn g" style="padding:4px 8px;font-size:11.5px;color:var(--er)" data-rmtr="${E(tr.tid)}" data-idx="${idx}">✕</button></div></div>`).join(''):'<div class="ss-help">No teams registered yet.</div>'}
+    </div>
+    <div class="acts"><button class="btn g" data-cl>Close</button></div>`);
+  }
+  if(d.savetm){
+    const tr=tournList.find(x=>x.tid===d.savetm);if(!tr)return;
+    await saveTournamentObj({...tr,status:$('#tm_st').value,roomId:$('#tm_rid').value.trim(),roomPass:$('#tm_rpw').value.trim()});
+    closeM();renderTournView();return showToast('Tournament updated!');
+  }
+  if(d.apptr){
+    const tr=tournList.find(x=>x.tid===d.apptr);if(!tr)return;
+    const regs=(tr.regs||[]).map((r,i)=>i===+d.idx?{...r,approved:true}:r);
+    await saveTournamentObj({...tr,regs});
+    renderTournView();return document.querySelector(`[data-mgttourn="${d.apptr}"]`)?.click();
+  }
+  if(d.rmtr){
+    const tr=tournList.find(x=>x.tid===d.rmtr);if(!tr)return;
+    const regs=(tr.regs||[]).filter((_,i)=>i!==+d.idx);
+    await saveTournamentObj({...tr,regs});
+    renderTournView();return document.querySelector(`[data-mgttourn="${d.rmtr}"]`)?.click();
+  }
+  if(d.deltourn){
+    const tr=tournList.find(x=>x.tid===d.deltourn);if(!tr)return;
+    await saveTournamentObj({...tr,deleted:true});
+    renderTournView();return showToast('Tournament removed');
+  }
+
   if('about' in d)return openAboutModal();
   if('mobsrvsheet' in d)return openMobSrvSheet();
   if('mobyou' in d)return openMobYou();
