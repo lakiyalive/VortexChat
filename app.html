@@ -316,6 +316,22 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
 .stv-nav.l{left:0}.stv-nav.r{right:0}
 .stv-reply{position:absolute;bottom:16px;left:16px;right:16px;max-width:520px;margin:0 auto;display:flex;gap:8px;z-index:3}
 .stv-reply input{flex:1;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:9px 14px}
+#mobnav{display:none}
+@media(max-width:760px){
+  html,body{height:100dvh;overflow:hidden}
+  #nav{width:84vw;max-width:320px;box-shadow:12px 0 40px rgba(0,0,0,.65);transition:transform .2s ease}
+  #main{padding-bottom:58px}
+  #top{height:52px;padding:0 10px;gap:8px}
+  #top #q{width:95px;font-size:13px;padding:5px 8px}
+  #cmp{margin:0 8px 8px;padding:8px 10px}
+  #in{font-size:16px}
+  #vctl button{width:50px;height:50px;font-size:20px}
+  #mobnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;height:58px;background:#1e1f22;border-top:1px solid #2b2d31;z-index:35;padding-bottom:env(safe-area-inset-bottom)}
+  #mobnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:18px;color:var(--mu);font-weight:700}
+  #mobnav button span{font-size:10px}
+  #mobnav button.on{color:#fff}
+  body.nv #mobnav{display:none}
+}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#1747a6"/></linearGradient></defs></svg>
 <div id="nav"><nav id="rail" aria-label="Servers"></nav>
@@ -327,7 +343,13 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
 <button class="ib" id="att" title="Attach file (max 100 MB)">＋</button><input type="file" id="file" hidden>
 <input id="in" autocomplete="off"><button class="ib" id="emb" title="Emoji">😊</button><button class="ib" id="snd" title="Send">➤</button></div></div></section>
 <aside id="mem"></aside></div></main>
-<div id="ring"><div class="rh" id="ring-info"></div><div class="rbtns"><button class="btn d" data-ring-dec>Decline</button><button class="btn" style="background:var(--ok)" data-ring-acc>Accept</button></div></div><div id="ppop"></div><div class="srv-menu" id="srv_menu"></div><div id="lb"></div><div id="stview"></div><div id="mctx"></div><div id="mroles"></div><div id="emo"></div><div id="ov"><div id="md"></div></div>
+<nav id="mobnav" aria-label="Mobile Navigation">
+  <button type="button" data-mb_srv><span>🏠</span><span>Servers</span></button>
+  <button type="button" data-mb_dm><span>💬</span><span>Messages</span></button>
+  <button type="button" data-mb_fr><span>👥</span><span>Friends</span></button>
+  <button type="button" data-mb_st><span>⭕</span><span>Status</span></button>
+  <button type="button" data-set><span>👤</span><span>You</span></button>
+</nav><div id="ring"><div class="rh" id="ring-info"></div><div class="rbtns"><button class="btn d" data-ring-dec>Decline</button><button class="btn" style="background:var(--ok)" data-ring-acc>Accept</button></div></div><div id="ppop"></div><div class="srv-menu" id="srv_menu"></div><div id="lb"></div><div id="stview"></div><div id="mctx"></div><div id="mroles"></div><div id="emo"></div><div id="ov"><div id="md"></div></div>
 <div id="auth" role="dialog" aria-modal="true" aria-label="Sign in to VortexChat"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1670,7 +1692,7 @@ function openSrvSettings(tab){
 }
 let updInfo=null;
 const cmpVer=(a,b)=>{const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0};
-const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.3.4'}catch(e){return'1.3.4'}})();
+const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.3.5'}catch(e){return'1.3.5'}})();
 async function checkAppUpdate(){
   if(!sb)return;
   try{
@@ -1773,6 +1795,10 @@ document.addEventListener('click',async e=>{
   if(!t)return;
   const d=t.dataset,c=ch();
   if('logout' in d)return logout();
+  if('mb_srv' in d){document.body.classList.add('nv');return}
+  if('mb_dm' in d){statusMode=false;document.body.classList.remove('nv');const dm=S.sv[0].ch[0];if(dm)return go('home',dm.id);return go('home','')}
+  if('mb_fr' in d){statusMode=false;document.body.classList.remove('nv');ftab='online';return go('home','')}
+  if('mb_st' in d){document.body.classList.remove('nv');statusMode=true;await syncStatuses();all();return}
   if('status' in d){statusMode=true;await syncStatuses();all();return}
   if('addst' in d)return openAddStatusModal();
   if(d.stbg){stBg=d.stbg;[...t.parentNode.children].forEach(b=>b.classList.toggle('on',b===t));return}
@@ -2132,4 +2158,15 @@ document.documentElement.dataset.theme=S.theme;
   }
   all();renderAuth();
 })();
+
+let tx0=0,ty0=0;
+document.addEventListener('touchstart',e=>{if(e.touches.length===1){tx0=e.touches[0].clientX;ty0=e.touches[0].clientY}},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(innerWidth>760||e.changedTouches.length!==1)return;
+  const dx=e.changedTouches[0].clientX-tx0,dy=Math.abs(e.changedTouches[0].clientY-ty0);
+  if(Math.abs(dx)>65&&dy<50){
+    if(dx>0&&tx0<60)document.body.classList.add('nv');
+    else if(dx<0)document.body.classList.remove('nv');
+  }
+},{passive:true});
 </script></body></html>
