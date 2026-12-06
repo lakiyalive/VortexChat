@@ -33,8 +33,34 @@ input,select{font:inherit;color:var(--tx);background:var(--bg0);border:1px solid
 .av.s{width:28px;height:28px;font-size:12px}
 .av i{position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;border:2px solid var(--bg2);background:var(--mu)}
 .online i{background:var(--ok)}.idle i{background:var(--wa)}.dnd i{background:var(--er)}
+
+.vc-stage-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 16px 28px;gap:14px}
+.vc-promo{width:min(440px,92%);height:168px;border-radius:14px;background:radial-gradient(circle at 50% 25%,rgba(139,92,246,.38),rgba(49,16,66,.7) 55%,#0b0d10 100%);border:1px solid rgba(167,139,250,.22);display:grid;place-items:center;position:relative;overflow:hidden}
+.vc-promo svg{filter:drop-shadow(0 12px 24px rgba(0,0,0,.6))}
+.vc-promo-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.vc-pill-btn{background:var(--bg2);border:1px solid var(--bd);color:var(--tx);padding:9px 16px;border-radius:10px;font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.vc-pill-btn:hover{background:var(--hv)}
+.vc-ch-st{font-size:11.5px;color:var(--mu);padding:2px 8px 4px 28px;display:flex;align-items:center;gap:5px;cursor:pointer;text-align:left;width:100%}
+.vc-ch-st:hover{color:var(--tx)}
+.vc-inv-row{font-size:12px;color:var(--mu);padding:4px 8px 4px 30px;display:flex;align-items:center;gap:6px;width:100%;text-align:left}
+.vc-inv-row:hover{color:var(--tx);background:var(--hv);border-radius:6px}
+
+
+.rail-bot{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px}
+.wa-btn{display:inline-flex;align-items:center;gap:8px;background:#25D366;color:#fff!important;padding:7px 14px;border-radius:10px;font-weight:700;font-size:13px;text-decoration:none!important;box-shadow:0 4px 14px rgba(37,211,102,.32);transition:transform .12s}
+.wa-btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.dev-card{background:linear-gradient(135deg,rgba(88,101,242,.18),rgba(37,211,102,.12));border:1px solid var(--bd);border-radius:14px;padding:16px;text-align:center}
+.dev-names{font-size:16px;font-weight:800;letter-spacing:.4px;color:var(--tx);margin:6px 0 4px}
+
 #vc{background:var(--bg0);padding:8px 10px;border-top:1px solid var(--bd);display:none}
-#vc b{color:var(--ok);display:block}
+#vc .vc-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#vc .vc-st{display:flex;align-items:center;gap:6px;color:var(--ok);font-weight:700;font-size:13px}
+#vc .vc-sub{color:var(--mu);font-size:11.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 7px;cursor:pointer;text-align:left;width:100%}
+#vc .vc-sub:hover{text-decoration:underline}
+#vc .vc-acts{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#vc .vc-btn{background:var(--bg2);border:1px solid var(--bd);border-radius:7px;padding:6px 0;font-size:14px;display:grid;place-items:center;color:var(--fg)}
+#vc .vc-btn:hover{background:var(--hv)}
+#vc .vc-btn.on{background:var(--ok);color:#fff;border-color:var(--ok)}
 #up{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg0)}
 #up .nm{flex:1;min-width:0;line-height:1.2;text-align:left;overflow:hidden}#up .nm b,#up .nm small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #up small{color:var(--mu)}
@@ -137,8 +163,18 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
 .add-box p{color:var(--mu);font-size:13px}
 .add-row{display:flex;gap:8px}
 .add-row input{flex:1}
-.act-card{background:var(--bg3);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:8px;font-size:13px}
-.act-card small{color:var(--mu);display:block;margin-top:4px}
+.act-card{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:10px;font-size:13px}
+.act-card small{color:var(--mu);display:block;margin-top:2px;font-size:12px}
+.act-hdr{display:flex;align-items:center;gap:10px}
+.act-hdr-info{flex:1;min-width:0}
+.act-hdr-info b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act-hdr-info span{display:block;font-size:12px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act-game-box{background:var(--bg0);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:10px;display:flex;align-items:center;gap:10px}
+.act-game-meta{flex:1;min-width:0}
+.act-game-meta b{display:block;font-size:13.5px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act-game-meta span{display:block;font-size:12px;color:var(--mu)}
+.act-elapsed{color:var(--ok)!important;font-variant-numeric:tabular-nums;font-weight:600;margin-top:2px}
+.glogo{border-radius:8px;display:inline-grid;place-items:center;flex:none;font-weight:900;color:#fff;overflow:hidden;user-select:none}
 .sb-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mu);background:var(--bg0);border:1px solid var(--bd);padding:4px 10px;border-radius:999px;cursor:pointer}
 .sb-pill i{width:8px;height:8px;border-radius:50%;background:var(--wa);display:inline-block}
 .sb-pill.ok i{background:var(--ok)}
@@ -208,11 +244,19 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
 .tpl-list{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto}
 .tpl-btn{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:var(--bg2);border:1px solid var(--bd);font-weight:700;font-size:14px;width:100%;text-align:left}
 .tpl-btn:hover{background:var(--hv);border-color:var(--ac)}
-.srv-menu{position:fixed;left:76px;top:54px;z-index:65;width:220px;background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:6px;box-shadow:0 16px 40px rgba(0,0,0,.55);display:none;flex-direction:column;gap:2px}
+.srv-menu{position:fixed;left:76px;top:54px;z-index:65;width:240px;max-height:86vh;overflow-y:auto;overflow-x:visible;background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:6px;box-shadow:0 16px 40px rgba(0,0,0,.55);display:none;flex-direction:column;gap:2px}
 .srv-menu.on{display:flex}
-.srv-menu button{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;font-size:13px;font-weight:600;text-align:left;width:100%}
+.srv-menu button{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:7px;font-size:13px;font-weight:600;text-align:left;width:100%;color:var(--fg)}
 .srv-menu button:hover{background:var(--hv)}
 .srv-menu button.dng{color:var(--er)}
+.srv-sep{height:1px;background:var(--bd);margin:4px 6px;flex-shrink:0}
+.srv-chk{margin-left:auto;width:16px;height:16px;border-radius:4px;border:1.5px solid var(--mu);display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+.srv-chk.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.srv-sub-wrap{position:relative;width:100%}
+.srv-submenu{position:fixed;left:320px;z-index:75;width:225px;background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:6px;box-shadow:0 14px 36px rgba(0,0,0,.6);display:none;flex-direction:column;gap:2px}
+.srv-sub-wrap:hover .srv-submenu,.srv-sub-wrap.open .srv-submenu{display:flex}
+.vx-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111214;color:#fff;border:1px solid var(--bd);padding:9px 16px;border-radius:10px;font-size:13px;font-weight:600;z-index:999;box-shadow:0 10px 30px rgba(0,0,0,.5);pointer-events:none}
+@media(max-width:760px){.srv-menu{left:12px;right:12px;width:auto;max-width:300px}.srv-submenu{position:static;margin:4px 0 0 12px;width:auto;box-shadow:none}}
 .ss-modal{width:min(820px,96vw)!important}
 .ss-grid{display:grid;grid-template-columns:190px 1fr;gap:18px;min-height:380px}
 .ss-nav{display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--bd);padding-right:12px}
@@ -341,6 +385,11 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
   #mobnav button span{font-size:10px}
   #mobnav button.on{color:#fff}
 }
+.tri{display:inline-flex;border:1px solid var(--bd);border-radius:6px;overflow:hidden;background:var(--bg0)}
+.tri button{padding:4px 10px;font-size:12px;font-weight:800;color:var(--mu)}
+.tri button.d.on{background:var(--er);color:#fff}
+.tri button.i.on{background:#4e5058;color:#fff}
+.tri button.a.on{background:var(--ok);color:#fff}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#1747a6"/></linearGradient></defs></svg>
 <div id="nav"><nav id="rail" aria-label="Servers"></nav>
@@ -360,13 +409,7 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
 </nav><div id="ring"><div class="rh" id="ring-info"></div><div class="rbtns"><button class="btn d" data-ring-dec>Decline</button><button class="btn" style="background:var(--ok)" data-ring-acc>Accept</button></div></div><div id="ppop"></div><div class="srv-menu" id="srv_menu"></div><div id="lb"></div><div id="stview"></div><div id="mctx"></div><div id="mroles"></div><div id="emo"></div><div id="ov"><div id="md"></div></div>
 <div id="auth" role="dialog" aria-modal="true" aria-label="Sign in to VortexChat"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-window.DRIFTHUB_CONFIG = {
-  SUPABASE_URL: "https://hbinnlghbsnynitkzzws.supabase.co",
-  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhiaW5ubGdoYnNueW5pdGt6endzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzOTUyMjEsImV4cCI6MjExMTk3MTIyMX0.Bxg79TLsaUCeLWe6GpR5x_bzqPonYd37rsO5_BaNUn4"
-};
-
-</script>
+<script src="./supabase-config.js"></script>
 <script>
 const LG=(s=30)=>`<img src="./logo.png" width="${s}" height="${s}" style="display:block;object-fit:contain;border-radius:22%" alt="VortexChat">`;
 const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -407,7 +450,7 @@ function rail(){
   $('#rail').innerHTML=S.sv.map(v=>v.id==='home'?
     `<button class="sv ${S.cur[0]==='home'?'on':''}" data-sv="home" title="Home">${LG(30)}</button><div class="sep"></div>`:
     `<button class="sv ${v.id===S.cur[0]?'on':''}" data-sv="${E(v.id)}" title="${E(v.name)}">${getSrvMeta(v.id).icon?`<img src="${getSrvMeta(v.id).icon}" alt="">`:E(v.name.split(' ').map(w=>w[0]).join('').slice(0,3))}</button>`
-  ).join('')+`<button class="sv ${statusMode?'on':''}" data-status title="Status (24h Stories)">⭕</button><button class="sv" data-add title="Create or join a server">＋</button>`;
+  ).join('')+`<button class="sv ${statusMode?'on':''}" data-status title="Status (24h Stories)">⭕</button><button class="sv" data-add title="Create or join a server">＋</button><div class="rail-bot"><button class="sv" data-about title="About VortexChat & Developers">ⓘ</button></div>`;
 }
 
 const ROLE_PERMS=[
@@ -464,13 +507,27 @@ function side(){
     const last=c.type==='dm'&&c.msgs&&c.msgs.length?c.msgs[c.msgs.length-1]:null;
     const sub=last?(last.txt?last.txt:(last.img?'Sent an attachment':'')):'';
     const btn=`<button class="ch ${c.id===S.cur[1]?'on':''}" data-ch="${E(c.id)}" ${c.type==='dm'&&isMob?'style="padding:9px 8px"':''}>${c.type==='voice'?'🔊':c.type==='dm'?'':'#'}${c.type==='dm'?av(c.name,'',c.peerId):''}<span style="min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b style="display:block;font-weight:${c.type==='dm'?'700':'600'};font-size:${c.type==='dm'&&isMob?'15px':'14px'}">${E(c.name)}</b>${isMob&&sub?`<small class="ch-dm-sub">${E(sub)}</small>`:''}</span>${c.unread?`<span class="bd">${c.unread}</span>`:''}</button>`;
-    return (home?btn:`<div class="ch-row">${btn}${canCh?`<button class="ch-ed" data-edch="${E(c.id)}" title="Edit Channel">⚙</button>`:''}</div>`)+(c.type==='voice'&&c.voice&&c.voice.length?`<div class="vp">${c.voice.map(u=>`<span>${av(u,'s')}${E(u)}</span>`).join('')}</div>`:'');
+    const isCurV=c.type==='voice'&&S.voiceAt&&S.voiceAt.c===c.id;
+    const vcSt=isCurV?((getChMeta(c.id).vcStatus)||'Set a channel status'):'';
+    return (home?btn:`<div class="ch-row">${btn}${canCh?`<button class="ch-ed" data-edch="${E(c.id)}" title="Edit Channel">⚙</button>`:''}</div>`)
+      +(isCurV?`<button class="vc-ch-st" data-setvcst="${E(c.id)}"><span>${E(vcSt)}</span> <span>✏</span></button>`:'')
+      +(c.type==='voice'&&c.voice&&c.voice.length?`<div class="vp">${c.voice.map(u=>`<span>${av(u,'s')}<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${E(u)}</span>${u===S.me.name?(S.mute?'<span title="Muted" style="font-size:11px">🔇</span>':'')+(S.deaf?'<span title="Deafened" style="font-size:11px">🔕</span>':''):''}</span>`).join('')}</div>`:'')
+      +(isCurV?`<button class="vc-inv-row" data-sinvite><span>👤+</span><span style="flex:1">Invite to Voice</span><span style="color:var(--mu)">›</span></button>`:'');
   };
   $('#chs').innerHTML=home?
     (isMob?'':`<button class="nav-item ${!S.cur[1]?'on':''}" data-friends>👥 <span>Friends</span>${(S.pending||[]).filter(p=>p.dir==='in').length?`<span class="bd" style="margin-left:auto;background:var(--er);color:#fff;border-radius:9px;font-size:11px;padding:0 6px">${S.pending.filter(p=>p.dir==='in').length}</span>`:''}</button><div class="cat"><span>DIRECT MESSAGES</span><button data-newdm title="Create Message">＋</button></div>`)+(v.ch.length?v.ch.map(row).join(''):`<div style="color:var(--mu);font-size:13px;padding:16px 8px">No direct messages yet. Tap <b>Add Friends</b> above!</div>`):
-    `<div class="cat"><span>TEXT CHANNELS</span>${canCh?`<button data-newch="text" title="New text channel">＋</button>`:''}</div>`+v.ch.filter(c=>c.type==='text').map(row).join('')+`<div class="cat"><span>VOICE CHANNELS</span>${canCh?`<button data-newch="voice" title="New voice channel">＋</button>`:''}</div>`+v.ch.filter(c=>c.type==='voice').map(row).join('');
-  const va=S.voiceAt;$('#vc').style.display=va?'block':'none';if(va)$('#vc').innerHTML=`<b>Voice connected</b><small>${E(va.name)} / ${E(va.sv)}</small>`;
-  $('#up').innerHTML=`<button data-ppop style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-align:left" title="Profile">${av(S.me.name,'',S.me.id)}<div class="nm"><b>${E(S.me.name)}</b><small>${E(S.me.activity||(S.me.username?'@'+S.me.username:S.me.status))}</small></div></button><button class="ib ${S.mute?'off':''}" data-mute title="Mute">🎙</button><button class="ib ${S.deaf?'off':''}" data-deaf title="Deafen">🎧</button><button class="ib" data-set title="Edit Profile & Settings">⚙</button>`;
+    (()=>{const mt=getSrvMeta(v.id),showAll=!!mt.showAllChannels,hideMuted=!!mt.hideMuted,muted=mt.mutedChs||{},cats=mt.categories||[],chCats=mt.chCats||{},evs=mt.events||[];
+      const vis=c=>(showAll||hasChPerm('view',c.id,v.id))&&!(hideMuted&&muted[c.id]);
+      let out='';
+      if(evs.length)out+=`<button class="nav-item" data-viewevents>📅 <span>Events</span><span class="bd" style="margin-left:auto;background:var(--ac);color:#fff;border-radius:9px;font-size:11px;padding:0 6px">${evs.length}</span></button>`;
+      out+=`<div class="cat"><span>TEXT CHANNELS</span>${canCh?`<button data-newch="text" title="New text channel">＋</button>`:''}</div>`+v.ch.filter(c=>c.type==='text'&&!chCats[c.id]&&vis(c)).map(row).join('');
+      out+=`<div class="cat"><span>VOICE CHANNELS</span>${canCh?`<button data-newch="voice" title="New voice channel">＋</button>`:''}</div>`+v.ch.filter(c=>c.type==='voice'&&!chCats[c.id]&&vis(c)).map(row).join('');
+      cats.forEach(ct=>{const items=v.ch.filter(c=>chCats[c.id]===ct.id&&vis(c));out+=`<div class="cat"><span>${E(ct.name.toUpperCase())}</span>${canCh?`<button data-newch="text" data-catid="${E(ct.id)}" title="New channel in category">＋</button>`:''}</div>`+items.map(row).join('')});
+      return out;
+    })();
+  const va=S.voiceAt;$('#vc').style.display=va?'block':'none';
+  if(va)$('#vc').innerHTML=`<div class="vc-top"><span class="vc-st">📶 Voice Connected <span id="vc_ping" style="font-size:11px;font-weight:600;color:var(--ok);opacity:.9">${rtc.pingMs?rtc.pingMs+' ms':''}</span></span><button class="ib" data-vdisc title="Disconnect" style="color:var(--er);width:auto;min-width:30px;height:28px;padding:0 6px;font-size:13px;white-space:nowrap;flex-shrink:0">📞✕</button></div><button class="vc-sub" data-vopen>${E(va.name)} / ${E(va.sv)}</button><div class="vc-acts"><button class="vc-btn ${rtc.camOn?'on':''}" data-vcam title="Turn On Camera">📷</button><button class="vc-btn ${rtc.scrOn?'on':''}" data-vscr title="Share Your Screen">🖥</button><button class="vc-btn" data-vsb title="Open Soundboard">🔊</button><button class="vc-btn" data-vopen title="Voice View">🎙</button></div>`;
+  $('#up').innerHTML=`<button data-ppop style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-align:left" title="Profile">${av(S.me.name,'',S.me.id)}<div class="nm"><b>${E(S.me.name)}</b><small ${S.voiceAt?'style="color:var(--ok);font-weight:600"':''}>${S.voiceAt?'🔊 In voice':E((()=>{const g=parseGameAct(S.me.activity);return g?'Playing '+g.name:(S.me.activity||(S.me.username?'@'+S.me.username:S.me.status))})())}</small></div></button><button class="ib ${S.mute?'off':''}" data-mute title="Mute">🎙</button><button class="ib ${S.deaf?'off':''}" data-deaf title="Deafen">🎧</button><button class="ib" data-set title="Edit Profile & Settings">⚙</button>`;
 }
 
 function topbar(){
@@ -489,8 +546,23 @@ function members(){
   const v=sv(),isFr=v.id==='home'&&!ch();
   if(isFr){
     $('#mem').style.display='';
-    const act=(S.friends||[]).filter(f=>f.status!=='offline'&&f.activity);
-    $('#mem').innerHTML=`<div class="mh" style="font-size:15px;color:var(--tx);padding-top:6px">Active Now</div>`+(act.length?act.map(f=>`<div class="act-card"><div style="display:flex;align-items:center;gap:8px">${av(f.name,'s',f.id)}<b>${E(f.name)}</b></div><small>${E(f.activity)}</small></div>`).join(''):`<div class="act-card"><b>It's quiet for now...</b><small>When a friend starts an activity—like playing a game or hanging out on voice—we'll show it here!</small></div>`);
+    const act=(S.friends||[]).map(f=>({f,g:parseGameAct(f.activity)})).filter(x=>x.f.status!=='offline'&&x.g);
+    $('#mem').innerHTML=`<div class="mh" style="font-size:15px;color:var(--tx);padding-top:6px">Active Now</div>`+(act.length?act.map(({f,g})=>`
+    <div class="act-card">
+      <div class="act-hdr">
+        ${av(f.name,'s',f.id)}
+        <div class="act-hdr-info"><b>${E(f.name)}</b><span>${E(g.name)} – <i style="font-style:normal" data-short-start="${g.start}">${fmtShortDur(g.start)}</i></span></div>
+        ${gameLogoHtml(g.id,g.name,24)}
+      </div>
+      <div class="act-game-box">
+        ${gameLogoHtml(g.id,g.name,40)}
+        <div class="act-game-meta">
+          <b>${E(g.name)}</b>
+          <span>${E(g.sub||'Playing')}</span>
+          <span class="act-elapsed" data-elapsed-start="${g.start}">${fmtElapsed(g.start)}</span>
+        </div>
+      </div>
+    </div>`).join(''):`<div class="act-card"><b>It's quiet for now...</b><small>When a friend opens a game, their game name, logo, and play time will show here!</small></div>`);
     return;
   }
   $('#mem').style.display=v.id==='home'||!S.mem?'none':'';if(v.id==='home')return;
@@ -554,8 +626,33 @@ function msgs(keep){
   }
   const v=c.type==='voice';$('#cmp').style.display=v?'none':'';$('#typ').style.display=v?'none':'';
   if(v){
-    const p=c.voice||[];
-    el.innerHTML=p.includes(S.me.name)?`<div id="stage">${p.map(u=>`<div class="tile" data-u="${E(u)}">${av(u)}<em>${E(u)}</em></div>`).join('')}</div><div id="vctl"><button class="${S.mute?'off':''}" data-mute title="Mute">🎙</button><button class="${S.deaf?'off':''}" data-deaf title="Deafen">🎧</button><button data-cam title="Camera">📷</button><button data-scr title="Share screen">🖥</button><button class="lv" data-leave title="Leave">📞</button></div>`:`<div class="empty"><h3>${E(c.name)}</h3><p>${p.length} in this channel</p><br><button class="btn" data-join>Join voice</button></div>`;
+    const p=c.voice||[],inThis=S.voiceAt&&S.voiceAt.c===c.id;
+    el.innerHTML=inThis
+      ?`<div class="vc-stage-wrap">
+          <div class="vc-promo">
+            <svg width="160" height="115" viewBox="0 0 160 115" fill="none">
+              <defs>
+                <linearGradient id="trp" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c4b5fd"/><stop offset="100%" stop-color="#6366f1"/></linearGradient>
+                <linearGradient id="shl" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f472b6"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient>
+              </defs>
+              <ellipse cx="80" cy="96" rx="54" ry="10" fill="rgba(0,0,0,.45)"/>
+              <path d="M26 74c0-18 14-32 32-32s32 14 32 32l-8 10H34l-8-10z" fill="url(#shl)"/>
+              <path d="M36 74l12-16 14 6 12-12 8 22H36z" fill="#a855f7" opacity=".65"/>
+              <path d="M84 22h44v24c0 15-10 26-22 26s-22-11-22-26V22z" fill="url(#trp)"/>
+              <path d="M76 26h8v14c-6 0-10-4-10-9s2-5 2-5zm60 0h-8v14c6 0 10-4 10-9s-2-5-2-5z" fill="#818cf8"/>
+              <rect x="98" y="70" width="16" height="12" rx="3" fill="#818cf8"/>
+              <rect x="88" y="80" width="36" height="9" rx="4" fill="#6366f1"/>
+              <path d="M106 34l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-7z" fill="#4f46e5"/>
+              <polygon points="82,78 96,70 108,82 98,98 80,94" fill="#34d399"/>
+              <polygon points="82,78 96,70 94,86 80,94" fill="#059669" opacity=".6"/>
+            </svg>
+          </div>
+          <div class="vc-promo-btns">
+            <button class="vc-pill-btn" data-sinvite>👤+ Invite to Voice</button>
+            <button class="vc-pill-btn" data-vcact>❖ Choose Activity</button>
+          </div>
+        </div>`
+      :`<div class="empty"><h3>${E(c.name)}</h3><p>${p.length} in this channel</p><br><button class="btn" data-join>Join voice</button></div>`;
     return;
   }
   const re=find&&new RegExp(find.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),L=(c.msgs||[]).filter(m=>!re||re.test(m.txt));
@@ -565,8 +662,8 @@ function msgs(keep){
     const f=!p||p.u!==m.u||m.t-p.t>3e5||m.rp;p=m;
     const rx=Object.entries(m.r||{}).filter(e=>e[1].length).map(([e,u])=>`<button class="${u.includes(S.me.name)?'me':''}" data-rx="${E(e)}" data-id="${E(m.id)}">${e} ${u.length}</button>`).join('');
     const own=curUser?m.uid===curUser.id:m.u===S.me.name;
-    const canRx=hasPerm('react'),canMm=hasPerm('manageMsg');
-    return `<div class="m ${f?'first':''}" data-id="${E(m.id)}">${f?av(m.u,'',m.uid):`<div class="gut">${tm(m.t)}</div>`}<div class="ct">${m.rp?`<div class="rp">↩ ${E(m.rp)}</div>`:''}${f?`<div class="hd"><b style="color:${col(m.u,m.uid)}">${E(m.u.replace(/ \[BOT\]$/,''))}${m.u.endsWith(' [BOT]')?'<span class="bot-tag">BOT</span>':''}</b><small>${tm(m.t)}</small></div>`:''}${m.pin?'<div class="pin">📌 Pinned</div>':''}<div>${md(m.txt)}${m.ed?' <small style="color:var(--mu)">(edited)</small>':''}</div>${renderAtt(m.img)}${rx?`<div class="rx">${rx}</div>`:''}</div><div class="tb">${canRx?'<button data-a="re" title="React">😊</button>':''}<button data-a="rp" title="Reply">↩</button>${own||canMm?`<button data-a="pn" title="${m.pin?'Unpin':'Pin'}">📌</button>`:''}${own?'<button data-a="ed" title="Edit">✎</button>':''}${own||canMm?'<button data-a="dl" title="Delete">🗑</button>':''}</div></div>`;
+    const canRx=hasChPerm('react',c.id),canMm=hasChPerm('manageMsg',c.id);
+    return `<div class="m ${f?'first':''}" data-id="${E(m.id)}">${f?av(m.u,'',m.uid):`<div class="gut">${tm(m.t)}</div>`}<div class="ct">${m.rp?`<div class="rp">↩ ${E(m.rp)}</div>`:''}${f?`<div class="hd"><b style="color:${col(m.u,m.uid)}">${E(m.u.replace(/ \[BOT\]$/,''))}${m.u.endsWith(' [BOT]')?'<span class="bot-tag">BOT</span>':''}</b><small>${tm(m.t)}</small></div>`:''}${m.pin?'<div class="pin">📌 Pinned</div>':''}<div>${md(m.txt)}${m.ed?' <small style="color:var(--mu)">(edited)</small>':''}</div>${renderAtt(m.img)}${rx?`<div class="rx">${rx}</div>`:''}</div><div class="tb">${canRx?'<button data-a="re" title="React">😊</button>':''}<button data-a="rp" title="Reply">↩</button>${own||canMm||hasChPerm('pinMsg',c.id)?`<button data-a="pn" title="${m.pin?'Unpin':'Pin'}">📌</button>`:''}${own?'<button data-a="ed" title="Edit">✎</button>':''}${own||canMm?'<button data-a="dl" title="Delete">🗑</button>':''}</div></div>`;
   }).join('');
   if(!keep)el.scrollTop=el.scrollHeight;
 }
@@ -652,7 +749,7 @@ function openStatusViewer(uid,idx=0){
   if(item.kind==='video'){const vd=$('#stv_vid');if(vd)vd.onended=goNext}
   else{stTimer=setTimeout(goNext,6000)}
 }
-function all(){if(statusMode){rail();side();renderStatusView();return}rail();side();topbar();members();msgs();const c=ch(),v=sv(),cm=c&&v.id!=='home'?getChMeta(c.id):{},canSend=c?(c.type==='dm'||(hasPerm('send')&&!(cm.readonly&&!hasPerm('admin')))):true,canAtt=c?(c.type==='dm'||hasPerm('attach')):true;$('#in').disabled=!canSend;$('#snd').disabled=!canSend;$('#att').disabled=!canSend||!canAtt;$('#in').placeholder=!canSend?'You do not have permission to send messages in this channel.':(c?(c.type==='dm'?'Message @'+c.name:'Message #'+c.name):'Message');save()}
+function all(){if(statusMode){rail();side();renderStatusView();return}rail();side();topbar();members();msgs();const c=ch(),v=sv(),cm=c&&v.id!=='home'?getChMeta(c.id):{},canSend=c?(c.type==='dm'||hasChPerm('send',c.id)):true,canAtt=c?(c.type==='dm'||hasChPerm('attach',c.id)):true;$('#in').disabled=!canSend;$('#snd').disabled=!canSend;$('#att').disabled=!canSend||!canAtt;$('#in').placeholder=!canSend?'You do not have permission to send messages in this channel.':(c?(c.type==='dm'?'Message @'+c.name:'Message #'+c.name):'Message');save()}
 function go(s,c){S.cur=[s,c];const x=ch();if(x)x.unread=0;reply=null;rp();find='';$('#typ').textContent='';document.body.classList.remove('nv');all();if(x&&x.type!=='voice')loadRoomMessages(x)}
 function rp(){const e=$('#rpl');e.style.display=reply?'block':'none';e.innerHTML=reply?`Replying to <b>${E(reply.u)}</b> <button data-x>✕</button>`:''}
 
@@ -668,10 +765,10 @@ async function loadRoomMessages(c){
 async function send(txt,img){
   const c=ch();if(!c||(!txt.trim()&&!img)||!sb||!curUser)return;
   const v=sv(),cm=v.id!=='home'?getChMeta(c.id):{};
-  if(v.id!=='home'&&!hasPerm('send')){alert('You do not have permission to send messages.');return}
-  if(img&&v.id!=='home'&&!hasPerm('attach')){alert('You do not have permission to attach files.');return}
+  if(v.id!=='home'&&!hasChPerm('send',c.id)){alert('You do not have permission to send messages in this channel.');return}
+  if(img&&v.id!=='home'&&!hasChPerm('attach',c.id)){alert('You do not have permission to attach files in this channel.');return}
   if(cm.readonly&&!hasPerm('admin')){alert('This channel is read-only.');return}
-  if(cm.slow>0){const rem=cm.slow-((Date.now()-(lastSentAt[c.id]||0))/1000);if(rem>0){alert('Slowmode active. Wait '+Math.ceil(rem)+'s.');return}}
+  if(cm.slow>0&&!hasChPerm('bypassSlow',c.id)){const rem=cm.slow-((Date.now()-(lastSentAt[c.id]||0))/1000);if(rem>0){alert('Slowmode active. Wait '+Math.ceil(rem)+'s.');return}}
   lastSentAt[c.id]=Date.now();
   const rid=c.roomId||c.id;
   const row={room_id:rid,sender_id:curUser.id,sender_name:S.me.name,sender_color:S.me.color,txt,img:img||null,rp:reply?reply.u+': '+reply.txt.slice(0,50):null};
@@ -696,7 +793,7 @@ function closeLb(){const lb=$('#lb');if(lb){lb.classList.remove('on');lb.innerHT
 function closeM(){$('#ov').style.display='none';$('#md').classList.remove('scr-modal','pe-modal','ss-modal')}
 
 async function react(m,e){
-  if(sv().id!=='home'&&!hasPerm('react')){alert('You do not have permission to add reactions.');return}
+  if(sv().id!=='home'&&!hasChPerm('react',(ch()||{}).id)){alert('You do not have permission to add reactions.');return}
   const r={...(m.r||{})};const a=[...(r[e]||[])];const i=a.indexOf(S.me.name);
   i<0?a.push(S.me.name):a.splice(i,1);
   if(a.length)r[e]=a;else delete r[e];
@@ -956,7 +1053,8 @@ async function joinCallRoom(roomId,label,withVideo){
   updateCallUI();
 }
 
-async function leaveCall(){
+async function leaveCall(silent){
+  if(!silent&&S.voiceAt)playVoiceSound('leave');
   stopOutRing();
   if(rtc.peerId&&rtc.room){try{await sendRing(rtc.peerId,rtc.room,'audio','cancel')}catch(e){}}
   if(rtc.joinTimer){clearInterval(rtc.joinTimer);rtc.joinTimer=null}
@@ -966,8 +1064,11 @@ async function leaveCall(){
   if(rtc.localStream){rtc.localStream.getTracks().forEach(t=>t.stop());rtc.localStream=null}
   if(rtc.scrStream){rtc.scrStream.getTracks().forEach(t=>t.stop());rtc.scrStream=null}
   rtc.active=false;rtc.room=null;rtc.camOn=false;rtc.scrOn=false;
-  if(S.voiceAt){const o=S.sv.find(x=>x.id===S.voiceAt.s)?.ch.find(x=>x.id===S.voiceAt.c);if(o)o.voice=(o.voice||[]).filter(u=>u!==S.me.name);S.voiceAt=null}
-  updateCallUI();side();
+  if(rtc.pingTimer){clearInterval(rtc.pingTimer);rtc.pingTimer=null}
+  rtc.pingMs=null;
+  clearMyVoice();
+  S.voiceAt=null;
+  updateCallUI();all();
 }
 
 const RINGTONES=[
@@ -1063,16 +1164,132 @@ async function sendRing(peerId,roomId,mode,kind='ring'){
   }catch(e){}
 }
 
+
+const GAME_CATALOG={
+  freefire:{bg:'linear-gradient(135deg,#f97316,#dc2626)',txt:'FF',sub:'Free Fire'},
+  bluestacks:{bg:'linear-gradient(135deg,#2563eb,#06b6d4)',txt:'BS',sub:'BlueStacks 5'},
+  fivem:{bg:'linear-gradient(135deg,#16a34a,#15803d)',txt:'5M',sub:'FiveM'},
+  gta5:{bg:'linear-gradient(135deg,#15803d,#ca8a04)',txt:'V',sub:'GTA V'},
+  valorant:{bg:'linear-gradient(135deg,#ef4444,#991b1b)',txt:'V',sub:'VALORANT'},
+  cod:{bg:'linear-gradient(135deg,#334155,#0f172a)',txt:'COD',sub:'Call of Duty'},
+  cs2:{bg:'linear-gradient(135deg,#eab308,#ea580c)',txt:'CS2',sub:'Counter-Strike 2'},
+  minecraft:{bg:'linear-gradient(135deg,#22c55e,#78350f)',txt:'MC',sub:'Minecraft'},
+  roblox:{bg:'linear-gradient(135deg,#1e293b,#475569)',txt:'RBX',sub:'Roblox'},
+  fortnite:{bg:'linear-gradient(135deg,#6366f1,#3b82f6)',txt:'FN',sub:'Fortnite'},
+  pubg:{bg:'linear-gradient(135deg,#ca8a04,#713f12)',txt:'PUBG',sub:'PUBG'},
+  apex:{bg:'linear-gradient(135deg,#dc2626,#7f1d1d)',txt:'APX',sub:'Apex Legends'},
+  lol:{bg:'linear-gradient(135deg,#0284c7,#ca8a04)',txt:'LoL',sub:'League of Legends'},
+  overwatch:{bg:'linear-gradient(135deg,#f97316,#475569)',txt:'OW2',sub:'Overwatch 2'},
+  genshin:{bg:'linear-gradient(135deg,#06b6d4,#6366f1)',txt:'GI',sub:'Genshin Impact'},
+  dota2:{bg:'linear-gradient(135deg,#b91c1c,#450a0a)',txt:'D2',sub:'Dota 2'},
+  rocketleague:{bg:'linear-gradient(135deg,#2563eb,#1d4ed8)',txt:'RL',sub:'Rocket League'},
+  ets2:{bg:'linear-gradient(135deg,#0f766e,#115e59)',txt:'ETS',sub:'ETS 2'}
+};
+function parseGameAct(act){
+  if(!act||typeof act!=='string'||!act.startsWith('__GAME__:'))return null;
+  try{const o=JSON.parse(act.slice(9));return o&&o.name?o:null}catch(e){return null}
+}
+function gameLogoHtml(id,name,sz=36){
+  const k=(id||'').toLowerCase(),meta=GAME_CATALOG[k];
+  const bg=meta?meta.bg:'linear-gradient(135deg,#5865f2,#7c3aed)';
+  const lbl=meta?meta.txt:((name||'G').replace(/[^A-Za-z0-9]/g,'').slice(0,3).toUpperCase()||'🎮');
+  const fs=sz<=26?9:lbl.length>=3?11:14;
+  return `<span class="glogo" style="width:${sz}px;height:${sz}px;background:${bg};font-size:${fs}px;border:1px solid rgba(255,255,255,.16)">${E(lbl)}</span>`;
+}
+function fmtElapsed(start){
+  const sec=Math.max(0,Math.floor((Date.now()-(+start||Date.now()))/1000));
+  const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
+  const pad=n=>String(n).padStart(2,'0');
+  return (h>0?pad(h)+':':'')+pad(m)+':'+pad(s)+' elapsed';
+}
+function fmtShortDur(start){
+  const sec=Math.max(0,Math.floor((Date.now()-(+start||Date.now()))/1000));
+  const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60);
+  if(h>0)return h+'h';
+  return Math.max(1,m)+'m';
+}
+setInterval(()=>{
+  document.querySelectorAll('[data-elapsed-start]').forEach(el=>{el.textContent=fmtElapsed(el.dataset.elapsedStart)});
+  document.querySelectorAll('[data-short-start]').forEach(el=>{el.textContent=fmtShortDur(el.dataset.shortStart)});
+},1000);
+let _autoGameId=null,_autoGameStart=0,_manualGame=false;
+async function setMyGameActivity(g){
+  if(!sb||!curUser)return;
+  const val=g?('__GAME__:'+JSON.stringify({id:g.id,name:g.name,sub:g.sub||'Playing',start:g.start||Date.now()})):'';
+  if(S.me.activity===val)return;
+  S.me.activity=val;
+  save();side();
+  try{await sb.from('profiles').update({activity:val}).eq('id',curUser.id)}catch(e){}
+  try{if(presCh)await presCh.track({user_id:curUser.id,name:S.me.name,status:S.me.status,activity:val})}catch(e){}
+}
+async function pollRunningGame(){
+  if(!curUser||!window.electronAPI||!window.electronAPI.getRunningGame||_manualGame)return;
+  try{
+    const g=await window.electronAPI.getRunningGame();
+    if(g&&g.name){
+      if(_autoGameId!==g.id+'|'+g.name){_autoGameId=g.id+'|'+g.name;_autoGameStart=Date.now()}
+      await setMyGameActivity({id:g.id,name:g.name,sub:g.sub||'Playing',start:_autoGameStart});
+    }else if(_autoGameId){
+      _autoGameId=null;_autoGameStart=0;
+      await setMyGameActivity(null);
+    }
+  }catch(e){}
+}
+setInterval(pollRunningGame,8000);
+
+function clearMyVoice(){
+  (S.sv||[]).forEach(x=>(x.ch||[]).forEach(k=>{if(k.voice)k.voice=k.voice.filter(u=>u!==S.me.name)}));
+}
+function startVoicePing(){
+  if(rtc.pingTimer)clearInterval(rtc.pingTimer);
+  const measure=async()=>{
+    try{
+      const t0=performance.now();
+      if(sb)await sb.from('profiles').select('id').limit(1);
+      rtc.pingMs=Math.max(8,Math.round(performance.now()-t0));
+      const el=$('#vc_ping');if(el)el.textContent=rtc.pingMs+' ms';
+    }catch(e){}
+  };
+  measure();
+  rtc.pingTimer=setInterval(measure,5000);
+}
+function playVoiceSound(kind){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    const ctx=new AC();
+    const notes=kind==='join'?[[523.25,0,.09],[659.25,.09,.14]]:[[659.25,0,.09],[440,.09,.14]];
+    notes.forEach(([f,st,dur])=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='sine';o.frequency.value=f;
+      g.gain.setValueAtTime(.001,ctx.currentTime+st);
+      g.gain.exponentialRampToValueAtTime(.14,ctx.currentTime+st+.015);
+      g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+st+dur);
+      o.connect(g);g.connect(ctx.destination);
+      o.start(ctx.currentTime+st);o.stop(ctx.currentTime+st+dur+.02);
+    });
+    setTimeout(()=>{try{ctx.close()}catch(e){}},500);
+  }catch(e){}
+}
+async function joinVoiceChannel(sid,cid){
+  const v=S.sv.find(x=>x.id===sid),c=v&&v.ch.find(x=>x.id===cid);
+  if(!v||!c)return;
+  if(v.id!=='home'&&!hasChPerm('connect',c.id,v.id)){alert('You do not have permission to join voice channels.');return}
+  if(v.id!=='home'){const cm=getChMeta(c.id);if(cm.userLimit>0&&(c.voice||[]).length>=cm.userLimit&&!hasPerm('admin',v.id)){alert('This voice channel is full (Limit: '+cm.userLimit+' users).');return}}
+  if(S.voiceAt&&S.voiceAt.c===c.id)return;
+  if(S.voiceAt){await leaveCall(true)}
+  clearMyVoice();
+  c.voice=c.voice||[];if(!c.voice.includes(S.me.name))c.voice.push(S.me.name);
+  S.voiceAt={s:v.id,c:c.id,name:c.name,sv:v.name};
+  playVoiceSound('join');
+  startVoicePing();
+  side();
+  await joinCallRoom(c.roomId||c.id,c.name,false);
+  side();
+}
 function voice(j){
   const c=ch(),v=sv();
-  if(j&&v.id!=='home'&&!hasPerm('connect')){alert('You do not have permission to join voice channels.');return}
   if(!j){leaveCall();return}
-  if(c){
-    c.voice=c.voice||[];if(!c.voice.includes(S.me.name))c.voice.push(S.me.name);
-    S.voiceAt={s:v.id,c:c.id,name:c.name,sv:v.name};
-    joinCallRoom(c.roomId||c.id,c.name,false);
-    all();
-  }
+  if(c&&v)joinVoiceChannel(v.id,c.id);
 }
 
 async function syncFriendsAndDMs(){
@@ -1182,7 +1399,7 @@ function setupRealtime(){
             const parsed=JSON.parse(r.txt||'{}');
             const mt=getSrvMeta(sid);
             saveSrvMeta(sid,{...mt,...parsed});
-            if(S.cur[0]===sid)all();
+            if(S.cur[0]===sid)if(S.voiceAt){const vs=S.sv.find(x=>x.id===S.voiceAt.s);const vc=vs&&vs.ch.find(k=>k.id===S.voiceAt.c);if(vc){vc.voice=vc.voice||[];if(!vc.voice.includes(S.me.name))vc.voice.push(S.me.name)}}all();
           }catch(e){}
           return;
         }
@@ -1305,10 +1522,227 @@ function togglePpop(){
   </div>`;
   p.classList.add('on');
 }
+
+const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.5.3.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
+let usTab='account';
+function getUS(){
+  S.us=S.us||{};
+  return Object.assign({
+    improveData:true,personalize:true,privScope:'all',shareUpd:true,voiceE2E:false,
+    matureMedia:'show',graphicMedia:'show',spamFilter:'nonfriends',allowDM:true,frEveryone:true,frFof:true,frSrv:true,
+    sndMsg:true,sndCur:true,sndRing:true,muteAllSnd:false,unreadBadge:true,emailUpd:true,
+    noiseSupp:true,echoCancel:true,inVol:100,outVol:100,
+    fontSize:14,msgSpace:8,zoom:100,animEmoji:true,reducedMotion:false,ttsRate:1,
+    autoStart:false,minTray:true,hwAccel:true,lang:'en',timeFmt:'auto',
+    shareAct:true,shareOn:true,allowJoinGame:true,overlayOn:true,ovVoice:true,ovQuick:true,ovNotif:true,ovAct:true,
+    devMode:false,testAppId:'',blocked:[],
+    conns:{yt:true,twitch:false,steam:false,spotify:false}
+  },S.us);
+}
+function saveUS(patch){S.us=Object.assign(getUS(),patch);save()}
+function openAboutModal(){
+  const mdEl=$('#md');mdEl.classList.remove('pe-modal','ss-modal');
+  mdEl.innerHTML=`<div style="text-align:center;margin-bottom:10px">${LG(52)}</div>
+  <h3 style="text-align:center;margin-bottom:2px">About VortexChat</h3>
+  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.5.1 • Real-time Chat, Voice, Video & Gaming</p>
+  <div class="dev-card">
+    <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2)">Developers</div>
+    <div class="dev-names">LAKINDU NIMSARA<br>&amp;<br>UMAYANGANA METHUSHALANI</div>
+    <div style="color:var(--mu);font-size:12.5px;margin-top:6px">Built with passion for communities &amp; gamers.</div>
+  </div>
+  <div class="ss-card" style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+    <div>
+      <div style="font-size:12px;color:var(--mu)">Phone / WhatsApp Support</div>
+      <div style="font-size:15px;font-weight:800;letter-spacing:.3px">078 530 5993</div>
+    </div>
+    <a class="wa-btn" href="https://wa.me/94785305993" target="_blank" rel="noopener noreferrer">${WA_SVG} Chat on WhatsApp</a>
+  </div>
+  <div class="acts" style="margin-top:14px"><button class="btn g" data-cl>Close</button></div>`;
+  $('#ov').style.display='grid';
+}
+function openUserSettings(tab){
+  if(tab)usTab=tab;
+  $('#ppop').classList.remove('on');
+  const us=getUS(),mdEl=$('#md');mdEl.classList.add('ss-modal');mdEl.classList.remove('pe-modal');
+  const tg=(id,lbl,desc,chk)=>`<div class="ss-row"><div><b>${lbl}</b>${desc?`<span>${desc}</span>`:''}</div><input type="checkbox" data-ustg="${id}" ${chk?'checked':''}></div>`;
+  let body='';
+  if(usTab==='profile'){
+    return openProfileEditor();
+  }else if(usTab==='account'){
+    body=`<h4>My Account</h4>
+    <div class="ss-card">
+      <div class="ss-row"><div><b>Username</b><span>@${E(S.me.username||S.me.name.toLowerCase().replace(/\s+/g,''))}</span></div><button class="btn g" data-ustab="profile">Edit</button></div>
+      <div class="ss-row"><div><b>Email</b><span>${E(curUser?curUser.email:'Not signed in')}</span></div></div>
+      <div class="ss-row">
+        <div><b>Phone Number</b><span>078 530 5993</span></div>
+        <a class="wa-btn" style="padding:5px 11px;font-size:12px" href="https://wa.me/94785305993" target="_blank" rel="noopener noreferrer">${WA_SVG} WhatsApp</a>
+      </div>
+    </div>
+    <div class="ss-card"><b>Password &amp; Security</b><div class="ss-help">Multi-Factor Authentication &amp; session security managed by Supabase Auth.</div><div class="ss-row"><div><b>Logged-in Devices</b><span>Active on this device</span></div></div></div>
+    <div class="ss-card"><b>Account Status</b><div class="ss-row"><div><b>Age Group</b><span>Adult</span></div><span style="color:var(--ok);font-weight:700">✓ Verified</span></div><div class="ss-row"><div><b>Account Standing</b><span>All good — no violations</span></div><span style="color:var(--ok);font-weight:700">All Good</span></div></div>
+    <div class="ss-card"><b>Family Center</b><div class="ss-help">Manage teen safety &amp; activity insights for family accounts.</div></div>
+    <div class="ss-card" style="border-color:rgba(229,72,77,.4)"><b style="color:var(--er)">Account Removal</b><div style="display:flex;gap:8px;margin-top:8px"><button class="btn g" onclick="showToast('Contact support on WhatsApp 078 530 5993')">Disable Account</button><button class="btn" style="background:var(--er)" data-logout>Log Out</button></div></div>`;
+  }else if(usTab==='privacy'){
+    body=`<h4>Data &amp; Privacy</h4>
+    <div class="ss-card"><b>How VortexChat Uses My Data</b>
+      ${tg('improveData','Use data to improve VortexChat','Help improve voice quality and app stability',us.improveData)}
+      ${tg('personalize','Use data to personalize my experience','Tailor server &amp; activity suggestions',us.personalize)}
+    </div>
+    <div class="ss-card"><b>Profile Privacy</b><label>Share my full profile with</label>
+      <select data-ussel="privScope"><option value="all" ${us.privScope==='all'?'selected':''}>Friends &amp; All Servers</option><option value="small" ${us.privScope==='small'?'selected':''}>Friends &amp; Small Servers Only</option><option value="friends" ${us.privScope==='friends'?'selected':''}>Friends Only</option></select>
+      ${tg('shareUpd','Share when I update my profile','Notify friends when your avatar or bio changes',us.shareUpd)}
+    </div>
+    <div class="ss-card"><b>Voice End-to-End Encryption</b>
+      ${tg('voiceE2E','Enable persistent verification codes','Verify call security codes across sessions',us.voiceE2E)}
+    </div>
+    <div class="ss-card"><b>Request My Data</b><div class="ss-help">Export a JSON copy of your local profile &amp; preferences.</div><button class="btn g" style="margin-top:6px" data-reqdata>Request Data</button></div>`;
+  }else if(usTab==='msgperm'){
+    body=`<h4>Messaging Permissions</h4>
+    <div class="ss-card"><b>Content Filters</b>
+      <div class="ss-row"><div><b>Mature Media</b></div><select style="width:130px" data-ussel="matureMedia"><option value="show" ${us.matureMedia==='show'?'selected':''}>Show</option><option value="block" ${us.matureMedia==='block'?'selected':''}>Block</option></select></div>
+      <div class="ss-row"><div><b>Graphic Media</b></div><select style="width:130px" data-ussel="graphicMedia"><option value="show" ${us.graphicMedia==='show'?'selected':''}>Show</option><option value="block" ${us.graphicMedia==='block'?'selected':''}>Block</option></select></div>
+    </div>
+    <div class="ss-card"><b>Spam Filters</b>
+      <select data-ussel="spamFilter"><option value="all" ${us.spamFilter==='all'?'selected':''}>Filter all spam</option><option value="nonfriends" ${us.spamFilter==='nonfriends'?'selected':''}>Filter messages from non-friends (Recommended)</option><option value="none" ${us.spamFilter==='none'?'selected':''}>Don't filter spam</option></select>
+    </div>
+    <div class="ss-card"><b>Direct Messages &amp; Friend Requests</b>
+      ${tg('allowDM','Allow Direct Messages from server members','',us.allowDM)}
+      ${tg('frEveryone','Friend Requests: Everyone','',us.frEveryone)}
+      ${tg('frFof','Friend Requests: Friend of friends','',us.frFof)}
+      ${tg('frSrv','Friend Requests: Server members','',us.frSrv)}
+    </div>
+    <div class="ss-card"><b>Ignore &amp; Block</b><div class="ss-help">${(us.blocked||[]).length?(us.blocked||[]).map(b=>`<div class="ss-row"><span>${E(b)}</span><button class="btn g" data-unblk="${E(b)}">Unblock</button></div>`).join(''):'No blocked accounts.'}</div></div>`;
+  }else if(usTab==='notif'){
+    body=`<h4>Notifications</h4>
+    <div class="ss-card"><b>Sounds</b>
+      ${tg('sndMsg','New Message','Play chime on incoming messages',us.sndMsg)}
+      ${tg('sndCur','New Message in current channel','',us.sndCur)}
+      ${tg('sndRing','Incoming Call Ring','',us.sndRing)}
+      ${tg('muteAllSnd','Disable All Notification Sounds','',us.muteAllSnd)}
+      <label>Call Ringtone</label>
+      <div style="display:flex;gap:8px;margin-top:4px"><select id="uring" style="flex:1">${RINGTONES.map(r=>`<option value="${r.id}" ${(S.ringtone||'vortex')===r.id?'selected':''}>${E(r.name)}</option>`).join('')}</select><button type="button" class="btn g" data-testring>▶ Test</button></div>
+    </div>
+    <div class="ss-card"><b>Badges &amp; Email</b>
+      ${tg('unreadBadge','Enable Unread Message Badge','',us.unreadBadge)}
+      ${tg('emailUpd','Announcements and Update Emails','',us.emailUpd)}
+    </div>`;
+  }else if(usTab==='billing'){
+    body=`<h4>Subscriptions &amp; Perks</h4>
+    <div class="ss-card"><b>VortexChat Plus &amp; Server Boosts</b><div class="ss-help">All HD Voice, Video, Screen Share, Custom Emoji, Stickers &amp; Soundboard features are unlocked free in VortexChat!</div></div>`;
+  }else if(usTab==='voice'){
+    body=`<h4>Voice &amp; Video</h4>
+    <div class="ss-card"><b>Audio Settings</b>
+      <label>Microphone</label><select id="umic_us"><option value="">Default Microphone</option></select>
+      <label>Input Volume (${us.inVol}%)</label><input type="range" min="0" max="100" value="${us.inVol}" data-usnum="inVol">
+      <label>Output Volume (${us.outVol}%)</label><input type="range" min="0" max="100" value="${us.outVol}" data-usnum="outVol">
+      ${tg('noiseSupp','Noise Suppression','Reduce background noise during calls',us.noiseSupp)}
+      ${tg('echoCancel','Echo Cancellation','Prevent audio feedback',us.echoCancel)}
+    </div>`;
+  }else if(usTab==='appear'){
+    body=`<h4>Appearance</h4>
+    <div class="ss-card"><b>Theme</b>
+      <div style="display:flex;gap:8px;margin-top:6px"><button class="btn ${S.theme==='dark'?'':'g'}" data-settheme="dark">🌙 Dark</button><button class="btn ${S.theme==='light'?'':'g'}" data-settheme="light">☀ Light</button></div>
+    </div>`;
+  }else if(usTab==='access'){
+    body=`<h4>Accessibility</h4>
+    <div class="ss-card">
+      <label>Chat Font Size (${us.fontSize}px)</label><input type="range" min="12" max="20" value="${us.fontSize}" data-usnum="fontSize">
+      <label>Zoom Level (${us.zoom}%)</label><input type="range" min="80" max="130" step="5" value="${us.zoom}" data-usnum="zoom">
+      ${tg('animEmoji','Play animated emoji','',us.animEmoji)}
+      ${tg('reducedMotion','Enable Reduced Motion','',us.reducedMotion)}
+    </div>`;
+  }else if(usTab==='system'){
+    body=`<h4>System &amp; Keybinds</h4>
+    <div class="ss-card"><b>General</b>
+      ${tg('autoStart','Automatically open VortexChat on startup','',us.autoStart)}
+      ${tg('minTray','Minimize to System Tray','',us.minTray)}
+      ${tg('hwAccel','Enable Hardware Acceleration','',us.hwAccel)}
+    </div>
+    <div class="ss-card"><b>Default Keybinds</b>
+      <div class="ss-row"><span>Send Message</span><code>Enter</code></div>
+      <div class="ss-row"><span>New Line</span><code>Shift + Enter</code></div>
+      <div class="ss-row"><span>Close Modal / Menu</span><code>Esc</code></div>
+    </div>`;
+  }else if(usTab==='lang'){
+    body=`<h4>Language &amp; Time</h4>
+    <div class="ss-card">
+      <label>Select a Language</label>
+      <select data-ussel="lang"><option value="en" ${us.lang==='en'?'selected':''}>English, US</option><option value="si" ${us.lang==='si'?'selected':''}>සිංහල (Sinhala)</option></select>
+      <label>Time Format</label>
+      <select data-ussel="timeFmt"><option value="auto" ${us.timeFmt==='auto'?'selected':''}>Auto</option><option value="12" ${us.timeFmt==='12'?'selected':''}>12-hour</option><option value="24" ${us.timeFmt==='24'?'selected':''}>24-hour</option></select>
+    </div>`;
+  }else if(usTab==='games'){
+    const curG=parseGameAct(S.me.activity);
+    body=`<h4>Registered Games</h4>
+    <div class="ss-card"><b>Current Game</b><div class="ss-help" style="margin:6px 0">${curG?`🎮 Playing <b>${E(curG.name)}</b>`:'No game detected automatically right now.'}</div><button class="btn g" data-setgame>🎮 Select / Set Playing Game</button></div>`;
+  }else if(usTab==='actpriv'){
+    body=`<h4>Activity Privacy</h4>
+    <div class="ss-card"><b>What Activity I Share</b>
+      ${tg('shareAct','Share my activity','Show detected games in Active Now',us.shareAct)}
+      ${tg('shareOn','Share when I come online','',us.shareOn)}
+      ${tg('allowJoinGame','Allow friends to join my game','',us.allowJoinGame)}
+    </div>`;
+  }else if(usTab==='overlay'){
+    body=`<h4>Game Overlay</h4>
+    <div class="ss-card">
+      ${tg('overlayOn','Enable Overlay','',us.overlayOn)}
+      ${tg('ovVoice','Widget: Voice','',us.ovVoice)}
+      ${tg('ovQuick','Widget: Quick Actions','',us.ovQuick)}
+      ${tg('ovNotif','Widget: Notifications','',us.ovNotif)}
+      ${tg('ovAct','Widget: Activity','',us.ovAct)}
+    </div>`;
+  }else if(usTab==='conns'){
+    body=`<h4>Connected Apps</h4>
+    <div class="ss-card"><b>Connections</b>
+      ${tg('conns_yt','YouTube — LAKIYA LIVE','Display on profile',us.conns?.yt!==false)}
+      ${tg('conns_twitch','Twitch','Display on profile',!!us.conns?.twitch)}
+      ${tg('conns_steam','Steam','Display on profile',!!us.conns?.steam)}
+      ${tg('conns_spotify','Spotify','Display on profile',!!us.conns?.spotify)}
+      <div class="ss-row"><div><b>WhatsApp</b><span>078 530 5993</span></div><a class="wa-btn" style="padding:5px 11px;font-size:12px" href="https://wa.me/94785305993" target="_blank" rel="noopener noreferrer">${WA_SVG} Open Chat</a></div>
+    </div>`;
+  }else if(usTab==='dev'){
+    body=`<h4>Developer</h4>
+    <div class="ss-card">
+      ${tg('devMode','Developer Mode','Show copy ID options &amp; debug info',us.devMode)}
+      <label>Application Test Mode ID</label><input placeholder="Enter application ID..." value="${E(us.testAppId||'')}" data-usinp="testAppId">
+    </div>`;
+  }else if(usTab==='about'){
+    body=`<h4>About VortexChat</h4>
+    <div class="dev-card">
+      ${LG(52)}
+      <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2);margin-top:8px">Developers</div>
+      <div class="dev-names">LAKINDU NIMSARA &amp; UMAYANGANA METHUSHALANI</div>
+      <div style="color:var(--mu);font-size:12.5px">Version 1.5.1</div>
+    </div>
+    <div class="ss-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <div><b>Developer Phone &amp; WhatsApp</b><span>078 530 5993</span></div>
+      <a class="wa-btn" href="https://wa.me/94785305993" target="_blank" rel="noopener noreferrer">${WA_SVG} Chat on WhatsApp</a>
+    </div>`;
+  }
+  const navBtn=(k,lbl)=>`<button class="${usTab===k?'on':''}" data-ustab="${k}">${lbl}</button>`;
+  mdEl.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0">User Settings</h3><button class="btn g" data-cl>✕ ESC</button></div>
+  <div class="ss-grid">
+    <div class="ss-nav" style="max-height:70vh;overflow-y:auto">
+      <div class="ss-cat">User Settings</div>
+      ${navBtn('account','👤 Account')}${navBtn('profile','🎨 Edit Profile')}${navBtn('privacy','🛡 Data & Privacy')}${navBtn('msgperm','💬 Messaging Permissions')}${navBtn('notif','🔔 Notifications')}
+      <div class="ss-cat">Billing</div>
+      ${navBtn('billing','🚀 Subscriptions & Boosts')}
+      <div class="ss-cat">Experience</div>
+      ${navBtn('voice','🎙 Voice & Video')}${navBtn('appear','🎨 Appearance')}${navBtn('access','♿ Accessibility')}${navBtn('system','⚙ System & Keybinds')}${navBtn('lang','🌐 Language & Time')}
+      <div class="ss-cat">Games & Apps</div>
+      ${navBtn('games','🎮 Registered Games')}${navBtn('actpriv','👁 Activity Privacy')}${navBtn('overlay','🖥 Game Overlay')}${navBtn('conns','🔗 Connected Apps')}
+      <div class="ss-cat">Other</div>
+      ${navBtn('dev','🛠 Developer')}${navBtn('about','ⓘ About')}<button class="dng" data-logout style="margin-top:6px">🚪 Log Out</button>
+    </div>
+    <div class="ss-body" style="max-height:70vh;overflow-y:auto">${body}</div>
+  </div>`;
+  $('#ov').style.display='grid';
+}
+
 function openProfileEditor(){
   $('#ppop').classList.remove('on');
   const mdEl=$('#md');mdEl.classList.add('pe-modal');
-  mdEl.innerHTML=`<h3>Edit Profile & Settings</h3>
+  mdEl.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="margin:0">Edit Profile & Settings</h3><button type="button" class="btn g" data-ustab="account">← All User Settings</button></div>
   <div class="pe-grid">
     <div style="display:flex;flex-direction:column;gap:8px">
       ${curUser?`<label>Signed in as</label><input readonly value="${E(curUser.email)}">`:''}
@@ -1372,18 +1806,52 @@ function openCreateServer(){
   <div style="text-align:center;font-weight:700;font-size:13px;padding-top:4px">Have an invite already?</div>
   <button class="btn g" data-sjoinview>Join a Server</button>`);
 }
+function showToast(msg){
+  const old=document.querySelector('.vx-toast');if(old)old.remove();
+  const el=document.createElement('div');el.className='vx-toast';el.textContent=msg;document.body.appendChild(el);
+  setTimeout(()=>{if(el.parentNode)el.remove()},2400);
+}
 function toggleSrvMenu(){
   const m=$('#srv_menu'),v=sv();
   if(m.classList.contains('on')){m.classList.remove('on');return}
+  const mt=getSrvMeta(v.id);
   const canSet=hasPerm('manageSrv')||hasPerm('manageRoles')||hasPerm('kick');
   const canCh=hasPerm('manageCh');
   const firstTab=hasPerm('manageSrv')?'profile':(hasPerm('manageRoles')?'roles':'bans');
-  m.innerHTML=`<button data-sinvite>👥 Invite to Server</button>
+  m.innerHTML=`
+  <button data-sset="boost">💎 Server Boost</button>
+  <div class="srv-sep"></div>
+  <button data-sinvite>👥 Invite to Server</button>
   ${canSet?`<button data-sset="${firstTab}">⚙ Server Settings</button>`:''}
-  ${hasPerm('manageSrv')?`<button data-sset="hooks">🤖 Add Bots</button>`:''}
-  ${canCh?`<button data-newch="text">＋ Create Channel</button><button data-newch="voice">🔊 Create Voice Channel</button>`:''}
+  <button data-sset="insights">📈 Server Insights</button>
+  ${canCh?`<button data-newchpick>＋ Create Channel</button><button data-newcat>📁 Create Category</button>`:''}
+  <button data-newevent>📅 Create Event</button>
+  <button data-sset="hooks">🧩 App Directory</button>
+  <div class="srv-sep"></div>
+  <button data-toggleshowall>👁 Show All Channels <span class="srv-chk ${mt.showAllChannels?'on':''}">${mt.showAllChannels?'✓':''}</span></button>
+  <button data-srvnotif>🔔 Notification Settings</button>
+  <button data-srvpriv>🛡 Privacy Settings</button>
+  <div class="srv-sep"></div>
+  <button data-persrvprof>✏ Edit Per-server Profile</button>
+  <button data-togglehidemuted>🔇 Hide Muted Channels <span class="srv-chk ${mt.hideMuted?'on':''}">${mt.hideMuted?'✓':''}</span></button>
+  <div class="srv-sep"></div>
+  <button class="dng" data-secact>🔒 Security Actions</button>
+  <button class="dng" data-repraid>🛡 Report Raid</button>
+  <div class="srv-sep"></div>
+  <div class="srv-sub-wrap" id="srv_cp_wrap">
+    <button type="button" data-cpsub>ⓘ Copy Server Info <span style="margin-left:auto;color:var(--mu)">›</span></button>
+    <div class="srv-submenu" id="srv_cp_sub">
+      <button type="button" data-cpsid>🆔 Copy Server ID</button>
+      <button type="button" data-cpsicon>🖼 Copy Server Icon Image Link</button>
+    </div>
+  </div>
+  <div class="srv-sep"></div>
   <button class="dng" data-del>🗑 ${v.owner===curUser.id?'Delete Server':'Leave Server'}</button>`;
   m.classList.add('on');
+  const wrap=$('#srv_cp_wrap'),sub=$('#srv_cp_sub');
+  if(wrap&&sub){
+    wrap.onmouseenter=()=>{const r=wrap.getBoundingClientRect();sub.style.top=Math.min(window.innerHeight-95,Math.max(8,r.top-4))+'px'};
+  }
 }
 const BUILTIN_BOTS=[
   {id:'promod',name:'ProMod',icon:'🛡️',color:'#5865f2',desc:'Moderation & Utility: /help, /clear, /poll, /serverinfo, /userinfo'},
@@ -1482,11 +1950,23 @@ function renderSlash(val){
   el.classList.add('on');
 }
 const lastCfgTxt={};
+function addAudit(srvId,act){
+  const mt=getSrvMeta(srvId);mt.auditLog=mt.auditLog||[];
+  mt.auditLog.unshift({u:S.me.name,uid:curUser?curUser.id:'',act,t:Date.now()});
+  mt.auditLog=mt.auditLog.slice(0,60);saveSrvMeta(srvId,mt);
+}
 async function saveCloudSrvCfg(srvId,mt){
   if(!sb||!curUser)return;
   const cfg={
     welcome:mt.welcome!==false,welcomeCh:mt.welcomeCh||'',welcomeTxt:mt.welcomeTxt||'',welcomeImg:mt.welcomeImg||'',
-    roles:mt.roles||[],memberRoles:mt.memberRoles||{}
+    roles:mt.roles||[],memberRoles:mt.memberRoles||{},chConfigs:mt.chConfigs||{},
+    tag:mt.tag||'',tagBadge:mt.tagBadge||'⚔️',tagColor:mt.tagColor||'#5865f2',
+    desc:mt.desc||'',traits:mt.traits||[],games:mt.games||'',privateProf:!!mt.privateProf,
+    actFeed:mt.actFeed!==false,notif:mt.notif||'mentions',inactCh:mt.inactCh||'',inactTime:mt.inactTime||'5m',widget:!!mt.widget,
+    accessMode:mt.accessMode||'invite',nsfwSrv:!!mt.nsfwSrv,rules:mt.rules||[],
+    safety:mt.safety||{raid:false,spam:false,automod:''},auditLog:mt.auditLog||[],
+    emojis:mt.emojis||[],stickers:mt.stickers||[],sounds:mt.sounds||[],
+    comm:mt.comm||{},onboard:mt.onboard||{}
   };
   const txt=JSON.stringify(cfg);
   lastCfgTxt[srvId]=txt;
@@ -1513,8 +1993,118 @@ async function sendWelcomeMsg(srvObj,memberName){
   const img=mt.welcomeImg?JSON.stringify({url:mt.welcomeImg,name:'welcome.jpg',type:'image/jpeg'}):null;
   await sb.from('messages').insert({room_id:targetCh.roomId||targetCh.id,sender_id:curUser.id,sender_name:'WelcomeBot [BOT]',sender_color:'#23a55a',txt,img});
 }
-function getChMeta(id){try{return JSON.parse(localStorage.getItem('drifthub_ch_'+id)||'{}')}catch(e){return{}}}
-function saveChMeta(id,m){try{localStorage.setItem('drifthub_ch_'+id,JSON.stringify(m))}catch(e){}}
+const VOICE_PERM_GROUPS=[
+  {g:'General Channel Permissions',items:[
+    ['view','View Channel','Allow members to view this channel by default.'],
+    ['manageCh','Manage Channel','Allow members to change this channel name and settings.'],
+    ['managePerms','Manage Permissions','Allow members to change this channel permissions.'],
+    ['manageHooks','Manage Webhooks','Allow members to create, edit, or delete webhooks.']
+  ]},
+  {g:'Membership Permissions',items:[
+    ['createInv','Create Invite','Allow members to invite new people to this server.']
+  ]},
+  {g:'Voice Channel Permissions',items:[
+    ['connect','Connect','Allow members to join this voice channel and hear others.'],
+    ['speak','Speak','Allow members to talk in this voice channel.'],
+    ['video','Video','Allow members to share their video, screen share, or stream.'],
+    ['soundboard','Use Soundboard','Allow members to send sounds from server soundboard.'],
+    ['extSounds','Use External Sounds','Allow members to use sounds from other servers.'],
+    ['voiceAct','Use Voice Activity','Allow members to speak using voice activity without Push-to-Talk.'],
+    ['prioritySpk','Priority Speaker','Allow members to be more easily heard in this channel.'],
+    ['muteMem','Mute Members','Allow members to mute other members in this voice channel.'],
+    ['deafMem','Deafen Members','Allow members to deafen other members in this voice channel.'],
+    ['moveMem','Move Members','Allow members to move or disconnect other members.'],
+    ['voiceStatus','Set Voice Channel Status','Allow members to create and edit voice channel status.']
+  ]},
+  {g:'Voice Channel Chat Permissions',items:[
+    ['send','Send Messages','Allow members to send messages in this voice channel chat.'],
+    ['embed','Embed Links','Allow links that members share to show embedded content.'],
+    ['attach','Attach Files','Allow members to upload files or media in this channel.'],
+    ['react','Add Reactions','Allow members to add emoji reactions to a message.'],
+    ['extEmoji','Use External Emoji','Allow members to use emoji from other servers.'],
+    ['extStickers','Use External Stickers','Allow members to use stickers from other servers.'],
+    ['mentionAll','Mention @everyone, @here, and All Roles','Allow members to use @everyone or @here.'],
+    ['manageMsg','Manage Messages','Allow members to delete messages by other members.'],
+    ['bypassSlow','Bypass Slowmode','Allow members to send messages without slowmode delay.'],
+    ['readHist','Read Message History','Allow members to read previous messages.'],
+    ['tts','Send Text-to-Speech Messages','Allow members to send text-to-speech messages.'],
+    ['voiceMsg','Send Voice Messages','Allow members to send voice messages.'],
+    ['createPoll','Create Polls','Allow members to create polls in this channel.']
+  ]},
+  {g:'Events Permissions',items:[
+    ['createEvt','Create Events','Allow members to create events in this channel.'],
+    ['manageEvt','Manage Events','Allow members to edit and cancel events in this channel.']
+  ]},
+  {g:'Apps Permissions',items:[
+    ['useCmds','Use Application Commands','Allow members to use bot slash commands.'],
+    ['useAct','Use Activities','Allow members to use Activities in this channel.'],
+    ['extApps','Use External Apps','Allow members to use external apps in this channel.']
+  ]}
+];
+const CH_PERM_GROUPS=[
+  {g:'General Channel Permissions',items:[
+    ['view','View Channel','Allow members to view this channel by default.'],
+    ['manageCh','Manage Channel','Allow members to change this channel name, description, and settings.'],
+    ['managePerms','Manage Permissions','Allow members to change this channel permissions.'],
+    ['manageHooks','Manage Webhooks','Allow members to create, edit, or delete webhooks in this channel.']
+  ]},
+  {g:'Membership Permissions',items:[
+    ['createInv','Create Invite','Allow members to invite new people to this server.']
+  ]},
+  {g:'Text Channel Permissions',items:[
+    ['send','Send Messages','Allow members to send messages in this channel.'],
+    ['sendThreads','Send Messages in Threads','Allow members to send messages in threads under this channel.'],
+    ['pubThreads','Create Public Threads','Allow members to create threads everyone in this channel can view.'],
+    ['privThreads','Create Private Threads','Allow members to create invite-only threads in this channel.'],
+    ['embed','Embed Links','Allow links that members share to show embedded content.'],
+    ['attach','Attach Files','Allow members to upload files or media in this channel.'],
+    ['react','Add Reactions','Allow members to add emoji reactions to a message.'],
+    ['extEmoji','Use External Emoji','Allow members to use emoji from other servers.'],
+    ['extStickers','Use External Stickers','Allow members to use stickers from other servers.'],
+    ['mentionAll','Mention @everyone, @here, and All Roles','Allow members to use @everyone or @here in this channel.'],
+    ['manageMsg','Manage Messages','Allow members to delete messages by other members.'],
+    ['pinMsg','Pin Messages','Allow members to pin or unpin any message in this channel.'],
+    ['bypassSlow','Bypass Slowmode','Allow members to send messages without being affected by slowmode.'],
+    ['manageThreads','Manage Threads','Allow members to rename, delete, close, and slowmode threads.'],
+    ['readHist','Read Message History','Allow members to read previous messages sent in this channel.'],
+    ['tts','Send Text-to-Speech Messages','Allow members to send text-to-speech messages.'],
+    ['voiceMsg','Send Voice Messages','Allow members to send voice messages in this channel.'],
+    ['createPoll','Create Polls','Allow members to create polls in this channel.']
+  ]},
+  {g:'Apps Permissions',items:[
+    ['useCmds','Use Application Commands','Allow members to use bot slash commands in this channel.'],
+    ['useAct','Use Activities','Allow members to use Activities in this channel.'],
+    ['extApps','Use External Apps','Allow members to use external apps in this channel.']
+  ]},
+  {g:'Voice Permissions',items:[
+    ['connect','Connect','Allow members to join this voice channel.'],
+    ['speak','Speak','Allow members to speak in this voice channel.'],
+    ['video','Video & Screen Share','Allow members to use camera or screen share here.']
+  ]}
+];
+function getChMeta(id){
+  const v=sv(),sm=v&&v.id!=='home'?getSrvMeta(v.id):{};
+  const cloud=(sm.chConfigs&&sm.chConfigs[id])||{};
+  try{return{...JSON.parse(localStorage.getItem('drifthub_ch_'+id)||'{}'),...cloud}}catch(e){return cloud}
+}
+function saveChMeta(id,m){
+  try{localStorage.setItem('drifthub_ch_'+id,JSON.stringify(m))}catch(e){}
+  const v=sv();if(v&&v.id!=='home'){const sm=getSrvMeta(v.id);sm.chConfigs=sm.chConfigs||{};sm.chConfigs[id]=m;saveSrvMeta(v.id,sm);saveCloudSrvCfg(v.id,sm)}
+}
+function hasChPerm(key,chId,sid){
+  const v=sid?S.sv.find(x=>x.id===sid):sv();
+  if(!v||v.id==='home')return true;
+  if(!curUser)return false;
+  if(v.owner===curUser.id||hasPerm('admin',v.id))return true;
+  const cm=getChMeta(chId),ov=cm.overrides||{};
+  const sm=getSrvMeta(v.id),myRoles=['@everyone',...((sm.memberRoles&&sm.memberRoles[curUser.id])||[])];
+  let allowed=null;
+  myRoles.forEach(rn=>{const val=ov[rn]&&ov[rn][key];if(val==='allow')allowed=true;else if(val==='deny'&&allowed!==true)allowed=false});
+  if(allowed!==null)return allowed;
+  if(key==='view'&&cm.private)return false;
+  if(key==='send'&&cm.readonly)return false;
+  return hasPerm(key,v.id);
+}
 let csTab='overview',csTargetId=null,lastSentAt={},editRoleIdx=null,roleEditTab='perms',permQ='';
 let ctxUid=null,ctxName='';
 function openMemberMenu(uid,name,x,y){
@@ -1549,28 +2139,101 @@ function viewMemberProfile(uid,name){
   const rlist=((getSrvMeta(sv().id).memberRoles||{})[uid])||[];
   modal(`<div class="ss-prev"><div class="p-ban" style="${banStyle(ban,bimg)}"><div class="p-av ${deco?'deco-'+deco:''}" style="background:${E(p.color||'#38bdf8')}">${p.avatar_url?`<img src="${p.avatar_url}">`:E((name||'U')[0].toUpperCase())}</div></div><div class="p-body"><div><b style="font-size:18px">${E(p.display_name||name)}</b><div style="color:var(--mu);font-size:12px">${p.username?'@'+E(p.username):''}</div></div>${p.activity?`<div style="font-size:12px;background:var(--bg2);padding:6px 10px;border-radius:8px">💬 ${E(p.activity)}</div>`:''}${p.bio?`<div style="font-size:13px;color:var(--mu)">${E(p.bio)}</div>`:''}${rlist.length?`<div style="display:flex;gap:4px;flex-wrap:wrap">${rlist.map(rn=>`<span style="background:var(--bg2);border:1px solid var(--bd);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700">${E(rn)}</span>`).join('')}</div>`:''}</div></div><div class="acts">${uid!==curUser.id?`<button class="btn" data-mc_msg>Message</button>`:''}<button class="btn g" data-cl>Close</button></div>`);
 }
+let csRole='@everyone',csPermQ='';
 function openChSettings(cid,tab){
   if(cid)csTargetId=cid;
   if(tab)csTab=tab;
   const v=sv(),c=v.ch.find(x=>x.id===csTargetId);if(!c)return;
-  const m=getChMeta(c.id);
+  const m=getChMeta(c.id),roles=getSrvRoles(v.id);
+  if(!roles.some(r=>r.name===csRole))csRole='@everyone';
   const mdEl=$('#md');mdEl.classList.add('ss-modal');
   let body='';
   if(csTab==='overview'){
-    body=`<h3>Overview</h3>
+    const vis=m.vis||'default',inact=m.inact||'3d',isV=c.type==='voice',br=m.bitrate||64,vq=m.vidQual||'auto',ul=m.userLimit||0,reg=m.region||'Automatic';
+    body=isV?`<h3>Overview</h3>
     <label>Channel Name</label><input id="cs_name" value="${E(c.name)}">
-    <label>Channel Topic</label><input id="cs_topic" placeholder="Let everyone know how to use this channel!" value="${E(m.topic||'')}">
     <label>Slowmode</label>
-    <select id="cs_slow">${[[0,'Off'],[5,'5 seconds'],[10,'10 seconds'],[30,'30 seconds'],[60,'1 minute'],[300,'5 minutes']].map(([s,l])=>`<option value="${s}" ${(m.slow||0)==s?'selected':''}>${l}</option>`).join('')}</select>
+    <select id="cs_slow">${[[0,'Off'],[5,'5 seconds'],[10,'10 seconds'],[30,'30 seconds'],[60,'1 minute'],[300,'5 minutes'],[900,'15 minutes'],[3600,'1 hour'],[21600,'6 hours']].map(([svl,l])=>`<option value="${svl}" ${(m.slow||0)==svl?'selected':''}>${l}</option>`).join('')}</select>
+    <label>Content Visibility</label>
+    <div style="display:flex;flex-direction:column;gap:8px;background:var(--bg2);padding:10px 12px;border-radius:10px">
+      <label style="font-weight:600;color:var(--tx)"><input type="radio" name="cs_vis" value="default" ${vis==='default'?'checked':''}> Default <small style="display:block;font-weight:400;margin-left:18px">Channel content is always visible.</small></label>
+      <label style="font-weight:600;color:var(--tx)"><input type="radio" name="cs_vis" value="spoiler" ${vis==='spoiler'?'checked':''}> Spoiler Channel <small style="display:block;font-weight:400;margin-left:18px">Mark this channel as containing spoilers.</small></label>
+      <label style="font-weight:600;color:var(--tx)"><input type="radio" name="cs_vis" value="nsfw" ${vis==='nsfw'?'checked':''}> Age-Restricted Channel <small style="display:block;font-weight:400;margin-left:18px">Users confirm they are of legal age to view content.</small></label>
+    </div>
+    <label>Bitrate — <span id="cs_br_v">${br}kbps</span></label>
+    <input type="range" id="cs_br" min="8" max="96" value="${br}" style="accent-color:var(--ac)">
+    <label>Video Quality</label>
+    <div style="display:flex;gap:16px;background:var(--bg2);padding:10px 12px;border-radius:10px">
+      <label style="font-weight:600;color:var(--tx)"><input type="radio" name="cs_vq" value="auto" ${vq==='auto'?'checked':''}> Auto</label>
+      <label style="font-weight:600;color:var(--tx)"><input type="radio" name="cs_vq" value="720p" ${vq==='720p'?'checked':''}> 720p</label>
+    </div>
+    <label>User Limit — <span id="cs_ul_v">${ul===0?'∞ No Limit':ul+' users'}</span></label>
+    <input type="range" id="cs_ul" min="0" max="99" value="${ul}" style="accent-color:var(--ac)">
+    <label>Region Override</label>
+    <select id="cs_reg">${['Automatic','Singapore','India','Japan','Hong Kong','Sydney','US East','US West','Europe'].map(rg=>`<option ${reg===rg?'selected':''}>${rg}</option>`).join('')}</select>
+    <div class="acts"><button class="btn g" data-cl>Close</button><button class="btn" data-savecs>Save Changes</button></div>`:
+    `<h3>Overview</h3>
+    <label>Channel Name</label><input id="cs_name" value="${E(c.name)}">
+    <label>Channel Topic</label>
+    <div style="background:var(--bg0);border:1px solid var(--bd);border-radius:8px;overflow:hidden">
+      <div style="display:flex;gap:10px;padding:6px 10px;border-bottom:1px solid var(--bd);font-size:13px;color:var(--mu)"><button type="button" data-tpf="b"><b>B</b></button><button type="button" data-tpf="i"><i>I</i></button><button type="button" data-tpf="u"><u>U</u></button><button type="button" data-tpf="s"><s>S</s></button></div>
+      <textarea id="cs_topic" rows="3" maxlength="1024" placeholder="Let everyone know how to use this channel!" style="border:0;border-radius:0;width:100%">${E(m.topic||'')}</textarea>
+      <div style="text-align:right;padding:2px 8px;font-size:11px;color:var(--mu)" id="cs_tcnt">${(m.topic||'').length}/1024</div>
+    </div>
+    <label>Slowmode</label>
+    <select id="cs_slow">${[[0,'Off'],[5,'5 seconds'],[10,'10 seconds'],[30,'30 seconds'],[60,'1 minute'],[300,'5 minutes'],[900,'15 minutes'],[3600,'1 hour'],[21600,'6 hours']].map(([svl,l])=>`<option value="${svl}" ${(m.slow||0)==svl?'selected':''}>${l}</option>`).join('')}</select>
+    <label>Content Visibility</label>
+    <div style="display:flex;flex-direction:column;gap:8px;background:var(--bg2);padding:10px 12px;border-radius:10px">
+      <label style="font-weight:600;color:var(--tx)"><input type="radio" name="cs_vis" value="default" ${vis==='default'?'checked':''}> Default <small style="display:block;font-weight:400;margin-left:18px">Channel content is always visible.</small></label>
+      <label style="font-weight:600;color:var(--tx)"><input type="radio" name="cs_vis" value="spoiler" ${vis==='spoiler'?'checked':''}> Spoiler Channel <small style="display:block;font-weight:400;margin-left:18px">Mark this channel as containing spoilers, so discussions are hidden until users choose to view.</small></label>
+      <label style="font-weight:600;color:var(--tx)"><input type="radio" name="cs_vis" value="nsfw" ${vis==='nsfw'?'checked':''}> Age-Restricted Channel <small style="display:block;font-weight:400;margin-left:18px">Users will need to confirm they are over legal age to view content in this channel.</small></label>
+    </div>
+    <div class="prow" style="border:0"><div><b>Announcement Channel</b><small>Users can follow this channel in their own servers. Posts you "Publish" will appear there.</small></div><label class="rsw"><input type="checkbox" id="cs_ann" ${m.announce?'checked':''}><i></i></label></div>
+    <label>Hide After Inactivity</label>
+    <select id="cs_inact">${[['1h','1 Hour'],['24h','24 Hours'],['3d','3 Days'],['1w','1 Week']].map(([k,l])=>`<option value="${k}" ${inact===k?'selected':''}>${l}</option>`).join('')}</select>
     <div class="acts"><button class="btn g" data-cl>Close</button><button class="btn" data-savecs>Save Changes</button></div>`;
   }else if(csTab==='perms'){
-    body=`<h3>Permissions</h3>
-    <label><input type="checkbox" id="cs_ro" ${m.readonly?'checked':''}> Read-Only Channel (Only Server Owner can send messages)</label>
-    <p style="color:var(--mu);font-size:12px">Great for #server-rules or #announcements channels.</p>
+    const ov=(m.overrides&&m.overrides[csRole])||{};
+    const q=csPermQ.trim().toLowerCase();
+    body=`<h3>Channel Permissions</h3>
+    <div class="prow"><div><b>🔒 Private Channel</b><small>By making a channel private, only selected members and roles will be able to view this channel.</small></div><label class="rsw"><input type="checkbox" id="cs_priv" ${m.private?'checked':''}><i></i></label></div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
+      <select id="cs_rsel" style="width:170px">${roles.map(r=>`<option value="${E(r.name)}" ${csRole===r.name?'selected':''}>${E(r.name)}</option>`).join('')}</select>
+      <input id="cs_pq" placeholder="Search permissions" value="${E(csPermQ)}" style="flex:1">
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;max-height:290px;overflow-y:auto;padding-right:4px">
+      ${(c.type==='voice'?VOICE_PERM_GROUPS:CH_PERM_GROUPS).map(grp=>{
+        const items=grp.items.filter(([k,l,d])=>!q||l.toLowerCase().includes(q)||d.toLowerCase().includes(q));
+        if(!items.length)return'';
+        return `<div><div style="font-size:11px;font-weight:800;color:var(--mu);text-transform:uppercase;margin:4px 0">${E(grp.g)}</div>${items.map(([k,l,d])=>{
+          const stv=ov[k]||'inherit';
+          return `<div class="prow"><div><b>${E(l)}</b><small>${E(d)}</small></div><div class="tri"><button type="button" class="d ${stv==='deny'?'on':''}" data-chov="${k}" data-val="deny" title="Deny">✕</button><button type="button" class="i ${stv==='inherit'?'on':''}" data-chov="${k}" data-val="inherit" title="Inherit">/</button><button type="button" class="a ${stv==='allow'?'on':''}" data-chov="${k}" data-val="allow" title="Allow">✓</button></div></div>`;
+        }).join('')}</div>`;
+      }).join('')}
+    </div>
     <div class="acts"><button class="btn g" data-cl>Close</button><button class="btn" data-savecp>Save Permissions</button></div>`;
   }else if(csTab==='invites'){
-    body=`<h3>Invites</h3><p style="color:var(--mu);font-size:13px">Invite friends to <b>${E(v.name)}</b>:</p>
-    <div style="display:flex;gap:8px"><input readonly value="${E(v.id)}" style="flex:1"><button class="btn" data-cpinv="${E(v.id)}">Copy Code</button></div>`;
+    const memCnt=(v.members||[]).length;
+    body=`<h3>Invites</h3><p style="color:var(--mu);font-size:13px">Here is a list of active invite links for <b>${E(v.name)}</b>.</p>
+    <div style="display:flex;gap:8px;align-items:center"><button type="button" class="btn ${m.pausedInvites?'g':'d'}" data-togpinv>${m.pausedInvites?'Resume Invites':'Pause Invites'}</button><button type="button" class="btn" data-cpinv="${E(v.id)}">Copy Invite Code</button></div>
+    <div style="background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:1.5fr 1fr .6fr;gap:8px;font-size:12px">
+      <div style="color:var(--mu);font-weight:700">INVITOR</div><div style="color:var(--mu);font-weight:700">INVITE CODE</div><div style="color:var(--mu);font-weight:700">MEMBERS</div>
+      <div style="display:flex;align-items:center;gap:6px">${av(S.me.name,'s',curUser.id)}<b>${E(S.me.name)}</b></div><div><code>${E(v.id)}</code></div><div>${memCnt}</div>
+    </div>
+    <div class="acts"><button class="btn g" data-cl>Close</button></div>`;
+  }else if(csTab==='integrations'){
+    const hooks=m.webhooks||[];
+    const followed=m.followed||0;
+    body=`<h3>Integrations</h3><p style="color:var(--mu);font-size:13px">Customize your server with integrations. Manage webhooks and followed channels for <b>#${E(c.name)}</b>.</p>
+    <div style="background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><b>🪝 Webhooks</b><small style="display:block;color:var(--mu)">${hooks.length} webhook(s)</small></div><div style="display:flex;gap:6px"><input id="cs_whn" placeholder="Webhook name" style="width:150px"><button class="btn" data-addchwh>Create Webhook</button></div></div>
+      ${hooks.map((h,i)=>`<div class="frow" style="padding:6px 8px;background:var(--bg0);border-radius:8px"><div class="finfo"><b>${E(h.name)}</b><small>${E(h.url)}</small></div><button class="ib" data-rmchwh="${i}" title="Delete">🗑</button></div>`).join('')}
+    </div>
+    ${c.type==='voice'?'':`<div style="background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:12px;display:flex;align-items:center;justify-content:space-between">
+      <div><b>📢 Channels Followed</b><small style="display:block;color:var(--mu)">${followed} channel(s) followed</small></div>
+      <span style="color:var(--mu);font-size:12px">Active</span>
+    </div>`}
+    <div class="acts"><button class="btn g" data-cl>Close</button></div>`;
   }
   mdEl.innerHTML=`<div class="ss-grid">
     <div class="ss-nav">
@@ -1578,19 +2241,23 @@ function openChSettings(cid,tab){
       <button class="${csTab==='overview'?'on':''}" data-cstab="overview">Overview</button>
       <button class="${csTab==='perms'?'on':''}" data-cstab="perms">Permissions</button>
       <button class="${csTab==='invites'?'on':''}" data-cstab="invites">Invites</button>
+      <button class="${csTab==='integrations'?'on':''}" data-cstab="integrations">Integrations</button>
       <button class="dng" data-delch style="margin-top:8px">🗑 Delete Channel</button>
     </div>
     <div class="ss-body">${body}</div>
   </div>`;
   $('#ov').style.display='grid';
+  const rsel=$('#cs_rsel');if(rsel)rsel.onchange=()=>{csRole=rsel.value;openChSettings(csTargetId,'perms')};
+  const pq=$('#cs_pq');if(pq)pq.oninput=()=>{csPermQ=pq.value;const pos=pq.selectionStart;openChSettings(csTargetId,'perms');const np=$('#cs_pq');if(np){np.focus();np.setSelectionRange(pos,pos)}};
+  const tp=$('#cs_topic'),tc=$('#cs_tcnt');if(tp&&tc)tp.oninput=()=>{tc.textContent=tp.value.length+'/1024'};
+  const brEl=$('#cs_br'),brV=$('#cs_br_v');if(brEl&&brV)brEl.oninput=()=>{brV.textContent=brEl.value+'kbps'};
+  const ulEl=$('#cs_ul'),ulV=$('#cs_ul_v');if(ulEl&&ulV)ulEl.oninput=()=>{ulV.textContent=+ulEl.value===0?'∞ No Limit':ulEl.value+' users'};
 }
 function openSrvSettings(tab){
   if(tab)ssTab=tab;
   $('#srv_menu').classList.remove('on');
   const v=sv(),m=getSrvMeta(v.id);
-  const roles=getSrvRoles(v.id);
-  const bans=m.bans||[];
-  const hooks=m.webhooks||[];
+  const roles=getSrvRoles(v.id),bans=m.bans||[];
   const mdEl=$('#md');mdEl.classList.add('ss-modal');
   let body='';
   if(ssTab==='profile'){
@@ -1600,35 +2267,67 @@ function openSrvSettings(tab){
         <label>Server Name</label><input id="srn" value="${E(v.name)}">
         <label>Server Icon</label>
         <div style="display:flex;gap:8px"><input type="file" id="sicf" accept="image/*" hidden><button type="button" class="btn" onclick="document.getElementById('sicf').click()">Change Server Icon</button>${m.icon?'<button type="button" class="btn g" data-srmic>Remove Icon</button>':''}</div>
-        <label>Banner Colour & Photo</label>
+        <label>Banner Colour &amp; Photo</label>
         <div class="sw">${['#f97316','#ec4899','#ef4444','#eab308','#8b5cf6','#3b82f6','#2dd4bf','#22c55e','#475569'].map(c=>`<button type="button" data-sbc="${c}" class="${(m.banner||'#1c8fd6')===c?'on':''}" style="background:${c}"></button>`).join('')}</div>
         <div style="display:flex;gap:8px"><input type="file" id="sbanf" accept="image/*" hidden><button type="button" class="btn g" onclick="document.getElementById('sbanf').click()">Upload Banner Photo</button>${m.bannerImg?'<button type="button" class="btn g" data-srmban>Remove Banner</button>':''}</div>
+        <label>Traits (comma separated, up to 5)</label><input id="sr_tr" placeholder="Gaming, Sri Lanka, Chill, RP" value="${E((m.traits||[]).join(', '))}">
+        <label>Description</label><textarea id="sr_desc" rows="2" placeholder="How did your server get started?">${E(m.desc||'')}</textarea>
+        <label>Games</label><input id="sr_games" placeholder="e.g. GTA V, Valorant, Minecraft" value="${E(m.games||'')}">
+        <div class="prow" style="border:0"><div><b>Private Profile</b><small>Only server members can see this server's profile.</small></div><label class="rsw"><input type="checkbox" id="sr_priv" ${m.privateProf?'checked':''}><i></i></label></div>
       </div>
       <div class="ss-prev">
         <div class="p-ban" style="${banStyle(m.banner,m.bannerImg)};height:70px"><div class="p-av" style="border-radius:16px;width:58px;height:58px;bottom:-22px;background:var(--bg3)">${m.icon?`<img src="${m.icon}" style="border-radius:12px">`:E(v.name.slice(0,2).toUpperCase())}</div></div>
-        <div class="p-body" style="padding-top:30px"><b>${E(v.name)}</b><small style="color:var(--mu)">🟢 ${(v.members||[]).filter(x=>x.status!=='offline').length} Online · ${(v.members||[]).length} Members</small></div>
+        <div class="p-body" style="padding-top:30px"><b>${E(v.name)}</b><small style="color:var(--mu)">🟢 ${(v.members||[]).filter(x=>x.status!=='offline').length} Online · ${(v.members||[]).length} Members</small>${m.desc?`<small style="color:var(--mu)">${E(m.desc)}</small>`:''}</div>
       </div>
     </div>
     <div class="acts"><button class="btn g" data-cl>Close</button><button class="btn" data-rs>Save changes</button></div>`;
   }else if(ssTab==='tag'){
-    body=`<h3>Server Tag</h3><p style="color:var(--mu);font-size:13px">Create a 4-character tag for your server members.</p>
+    const tb=m.tagBadge||'⚔️',tc=m.tagColor||'#5865f2';
+    body=`<h3>Server Tag</h3><p style="color:var(--mu);font-size:13px">Create a 4-character tag with a badge for your server members.</p>
+    <div style="display:inline-flex;align-items:center;gap:6px;background:var(--bg2);border:1px solid ${E(tc)};padding:6px 12px;border-radius:8px;width:fit-content"><span>${tb}</span><b>${E(m.tag||'WUMP')}</b></div>
     <label>Tag Name (max 4 chars)</label><input id="stag" maxlength="4" placeholder="WUMP" value="${E(m.tag||'')}">
+    <label>Choose Badge</label>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${['⚔️','🛡️','👑','🔥','💎','⚡','🎮','🚀','🌟','💀'].map(b=>`<button type="button" class="btn ${tb===b?'':'g'}" style="padding:6px 10px" data-tbadge="${b}">${b}</button>`).join('')}</div>
+    <label>Choose Color</label>
+    <div class="sw">${['#5865f2','#22c55e','#eab308','#f97316','#ef4444','#ec4899','#06b6d4','#8b5cf6'].map(c=>`<button type="button" data-tcol="${c}" class="${tc===c?'on':''}" style="background:${c}"></button>`).join('')}</div>
     <div class="acts"><button class="btn g" data-cl>Close</button><button class="btn" data-savetag>Save Tag</button></div>`;
   }else if(ssTab==='engage'){
-    const tchs=v.ch.filter(c=>c.type==='text');
+    const tchs=v.ch.filter(c=>c.type==='text'),vchs=v.ch.filter(c=>c.type==='voice');
     const wch=m.welcomeCh||(tchs[0]?tchs[0].id:'');
-    body=`<h3>Welcome &amp; Engagement</h3>
+    body=`<h3>Engagement &amp; Welcome</h3>
     <label><input type="checkbox" id="seng_w" ${m.welcome!==false?'checked':''}> Send a welcome message when someone joins this server</label>
-    <label>Welcome Channel</label>
-    <select id="seng_ch">${tchs.map(c=>`<option value="${E(c.id)}" ${wch===c.id?'selected':''}>#${E(c.name)}</option>`).join('')}</select>
-    <label>Welcome Message <small style="font-weight:400">(use {user} and {server})</small></label>
-    <input id="seng_txt" value="${E(m.welcomeTxt||'@{user} Welcome to **{server}**!')}">
+    <label>Welcome Channel</label><select id="seng_ch">${tchs.map(c=>`<option value="${E(c.id)}" ${wch===c.id?'selected':''}>#${E(c.name)}</option>`).join('')}</select>
+    <label>Welcome Message <small style="font-weight:400">(use {user} and {server})</small></label><input id="seng_txt" value="${E(m.welcomeTxt||'@{user} Welcome to **{server}**!')}">
     <label>Welcome Banner Image</label>
     <div style="display:flex;gap:8px;align-items:center"><input type="file" id="swelf" accept="image/*" hidden><button type="button" class="btn g" onclick="document.getElementById('swelf').click()">Upload Welcome Image</button>${m.welcomeImg?'<button type="button" class="btn g" data-srmwel>Remove Image</button>':''}</div>
-    ${m.welcomeImg?`<img src="${m.welcomeImg}" style="max-width:260px;border-radius:10px;border:1px solid var(--bd)">`:''}
-    <label>Default Notification Settings</label>
-    <select id="seng_n"><option value="all" ${m.notif==='all'?'selected':''}>All Messages</option><option value="mentions" ${m.notif!=='all'?'selected':''}>Only @mentions</option></select>
+    ${m.welcomeImg?`<img src="${m.welcomeImg}" style="max-width:240px;border-radius:10px;border:1px solid var(--bd)">`:''}
+    <div class="prow"><div><b>Display Activity Feed in this server</b><small>Show games &amp; apps activity from members.</small></div><label class="rsw"><input type="checkbox" id="seng_af" ${m.actFeed!==false?'checked':''}><i></i></label></div>
+    <label>Default Notification Settings</label><select id="seng_n"><option value="all" ${m.notif==='all'?'selected':''}>All Messages</option><option value="mentions" ${m.notif!=='all'?'selected':''}>Only @mentions</option></select>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div><label>Inactive Channel</label><select id="seng_ich"><option value="">No Inactive Channel</option>${vchs.map(c=>`<option value="${E(c.id)}" ${m.inactCh===c.id?'selected':''}>🔊 ${E(c.name)}</option>`).join('')}</select></div>
+      <div><label>Inactive Timeout</label><select id="seng_itm">${['1m','5m','15m','30m','1h'].map(t=>`<option ${m.inactTime===t?'selected':''}>${t}</option>`).join('')}</select></div>
+    </div>
+    <div class="prow" style="border:0"><div><b>Enable Server Widget</b><small>Embed live online members &amp; invite widget on websites.</small></div><label class="rsw"><input type="checkbox" id="seng_wg" ${m.widget?'checked':''}><i></i></label></div>
     <div class="acts"><button class="btn g" data-testwel>Test Welcome</button><button class="btn g" data-cl>Close</button><button class="btn" data-saveeng>Save</button></div>`;
+  }else if(ssTab==='boost'){
+    body=`<h3>Boost Perks</h3><p style="color:var(--mu);font-size:13px">Server Banner Background, Server Invite Background, and Custom Invite Link perks for <b>${E(v.name)}</b>.</p>
+    <div class="prow"><div><b>Show Boost progress bar</b><small>Display boost level progress bar in channel list.</small></div><label class="rsw"><input type="checkbox" checked><i></i></label></div>
+    <div class="act-card"><b>✨ Level 1–3 Perks Unlocked</b><small>Custom Banner, Server Icon, Tag &amp; Unlimited Emoji/Stickers are free in VortexChat!</small></div>`;
+  }else if(ssTab==='emoji'){
+    const ems=m.emojis||[];
+    body=`<h3>Emoji — ${ems.length}/50</h3><p style="color:var(--mu);font-size:13px">Upload custom emojis anyone in this server can use.</p>
+    <div><input type="file" id="semf" accept="image/*" hidden><button type="button" class="btn" onclick="document.getElementById('semf').click()">Upload Emoji</button></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px">${ems.length?ems.map((em,i)=>`<div class="frow" style="padding:6px 8px;background:var(--bg2);border-radius:8px"><img src="${em.url}" style="width:26px;height:26px;object-fit:contain"><span style="flex:1;font-size:12px;overflow:hidden;text-overflow:ellipsis">:${E(em.name)}:</span><button class="ib" data-rmsem="${i}">🗑</button></div>`).join(''):'<p class="empty" style="padding:14px">No Emoji uploaded yet.</p>'}</div>`;
+  }else if(ssTab==='stickers'){
+    const stks=m.stickers||[];
+    body=`<h3>Stickers — ${stks.length}</h3><p style="color:var(--mu);font-size:13px">Upload custom stickers for your server.</p>
+    <div><input type="file" id="sstkf" accept="image/*" hidden><button type="button" class="btn" onclick="document.getElementById('sstkf').click()">Upload Sticker</button></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px">${stks.length?stks.map((st,i)=>`<div class="frow" style="padding:8px;background:var(--bg2);border-radius:8px;flex-direction:column"><img src="${st.url}" style="width:64px;height:64px;object-fit:contain"><small>${E(st.name)}</small><button class="ib" data-rmstk="${i}">🗑</button></div>`).join(''):'<p class="empty" style="padding:14px">No Stickers yet.</p>'}</div>`;
+  }else if(ssTab==='soundboard'){
+    const snds=m.sounds||[];
+    body=`<h3>Soundboard — ${snds.length}</h3><p style="color:var(--mu);font-size:13px">Upload custom sound reactions for voice channels.</p>
+    <div><input type="file" id="ssndf" accept="audio/*" hidden><button type="button" class="btn" onclick="document.getElementById('ssndf').click()">Upload Sound</button></div>
+    <div style="display:flex;flex-direction:column;gap:6px">${snds.length?snds.map((sn,i)=>`<div class="frow" style="padding:8px 10px;background:var(--bg2);border-radius:8px"><b style="flex:1">🔊 ${E(sn.name)}</b><audio src="${sn.url}" controls style="height:28px"></audio><button class="ib" data-rmsnd="${i}">🗑</button></div>`).join(''):'<p class="empty" style="padding:14px">No Sounds yet.</p>'}</div>`;
   }else if(ssTab==='roles'){
     if(editRoleIdx!==null&&roles[editRoleIdx]){
       const er=roles[editRoleIdx],isEv=er.name==='@everyone',mRoles=m.memberRoles||{},ms=v.members||[];
@@ -1669,11 +2368,24 @@ function openSrvSettings(tab){
       }).join('')}</div>`;
     }
   }else if(ssTab==='members'){
-    const ms=v.members||[];
-    body=`<h3>Members — ${ms.length}</h3>${ms.map(x=>`<div class="frow">${av(x.name,'s',x.id)}<div class="finfo"><b>${E(x.name)}</b><small>${x.username?'@'+E(x.username):x.status}</small></div>${x.id!==curUser.id?`<button class="btn g" data-banu="${E(x.name)}">Ban</button>`:''}</div>`).join('')}`;
+    const ms=v.members||[],mRoles=m.memberRoles||{};
+    body=`<h3>Members — ${ms.length}</h3>${ms.map(x=>{
+      const rlist=(mRoles[x.id]||[]).join(', ')||'Member';
+      return `<div class="frow">${av(x.name,'s',x.id)}<div class="finfo"><b>${E(x.name)}</b><small>${x.username?'@'+E(x.username)+' · ':''}${E(rlist)}</small></div>${x.id!==curUser.id?`<button class="btn g" data-banu="${E(x.name)}">Ban</button>`:''}</div>`;
+    }).join('')}`;
   }else if(ssTab==='invites'){
     body=`<h3>Invites</h3><p style="color:var(--mu);font-size:13px">Share this invite code with friends so they can join <b>${E(v.name)}</b>:</p>
     <div style="display:flex;gap:8px"><input readonly value="${E(v.id)}" style="flex:1"><button class="btn" data-cpinv="${E(v.id)}">Copy Code</button></div>`;
+  }else if(ssTab==='access'){
+    const am=m.accessMode||'invite',rls=m.rules||[];
+    body=`<h3>Access</h3><p style="color:var(--mu);font-size:13px">How can people join your server?</p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+      ${[['invite','🔒 Invite Only'],['apply','📝 Apply to Join'],['discover','🌐 Discoverable']].map(([k,l])=>`<button type="button" class="btn ${am===k?'':'g'}" data-accm="${k}">${l}</button>`).join('')}
+    </div>
+    <div class="prow"><div><b>🔞 Age-Restricted Server</b><small>Users must confirm they are of legal age.</small></div><label class="rsw"><input type="checkbox" id="acc_nsfw" ${m.nsfwSrv?'checked':''}><i></i></label></div>
+    <label>Server Rules</label>
+    <div style="display:flex;gap:8px"><input id="acc_rlin" placeholder="Add a rule (e.g. Be respectful)" style="flex:1"><button class="btn" data-addrule>＋ Add Rule</button></div>
+    <div style="display:flex;flex-direction:column;gap:6px">${rls.map((rl,i)=>`<div class="frow" style="padding:6px 10px;background:var(--bg2);border-radius:8px"><span style="flex:1">${i+1}. ${E(rl)}</span><button class="ib" data-rmrule="${i}">✕</button></div>`).join('')}</div>`;
   }else if(ssTab==='hooks'){
     const bots=m.bots||[];
     body=`<h3>Bots &amp; Integrations</h3>
@@ -1684,8 +2396,40 @@ function openSrvSettings(tab){
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="cb_name" placeholder="Bot name (e.g. HelperBot)"><input id="cb_trig" placeholder="Trigger word (e.g. !ip)"></div>
     <div style="display:flex;gap:8px"><input id="cb_rep" placeholder="Bot reply (use {user} or {server})" style="flex:1"><button class="btn" data-addcbot>Create Bot</button></div>
     ${bots.filter(b=>b.trigger).length?`<label>Your Custom Bots</label>`+bots.filter(b=>b.trigger).map(b=>`<div class="bot-card"><div class="bav" style="background:${E(b.color)}">🤖</div><div class="binf"><b>${E(b.name)} <span class="bot-tag">BOT</span></b><small>Trigger: <code>${E(b.trigger)}</code> → ${E(b.reply)}</small></div><button class="btn d" data-rmbot="${E(b.id)}">Remove</button></div>`).join(''):''}`;
+  }else if(ssTab==='safety'){
+    const sf=m.safety||{};
+    body=`<h3>Safety Setup</h3>
+    <div class="prow"><div><b>🛡 Raid Protection &amp; CAPTCHA</b><small>Protect against sudden join raids.</small></div><label class="rsw"><input type="checkbox" id="sf_raid" ${sf.raid?'checked':''}><i></i></label></div>
+    <div class="prow"><div><b>🚫 DM &amp; Spam Protection</b><small>Block spam links and suspicious DMs.</small></div><label class="rsw"><input type="checkbox" id="sf_spam" ${sf.spam?'checked':''}><i></i></label></div>
+    <label>AutoMod Blocked Words (comma separated)</label><input id="sf_auto" placeholder="badword1, spamlink" value="${E(sf.automod||'')}">
+    <div class="acts"><button class="btn g" data-cl>Close</button><button class="btn" data-savesf>Save Safety</button></div>`;
+  }else if(ssTab==='audit'){
+    const logs=m.auditLog||[];
+    body=`<h3>Audit Log</h3><p style="color:var(--mu);font-size:12px">Recent server changes and moderation actions.</p>
+    <div style="display:flex;flex-direction:column;gap:6px;max-height:360px;overflow-y:auto">${logs.length?logs.map(l=>`<div class="frow" style="padding:8px 10px;background:var(--bg2);border-radius:8px">${av(l.u,'s',l.uid)}<div class="finfo"><b>${E(l.u)}</b> <small>${E(l.act)}</small></div><small style="color:var(--mu)">${tm(l.t)}</small></div>`).join(''):'<p class="empty" style="padding:16px">No audit log entries yet.</p>'}</div>`;
   }else if(ssTab==='bans'){
     body=`<h3>Bans — ${bans.length}</h3>${bans.length?bans.map((b,i)=>`<div class="frow"><b style="flex:1">${E(b)}</b><button class="btn g" data-unban="${i}">Unban</button></div>`).join(''):'<p class="empty" style="padding:14px">No banned users.</p>'}`;
+  }else if(ssTab==='community'){
+    const tchs=v.ch.filter(c=>c.type==='text'),cm=m.comm||{};
+    body=`<h3>Community Overview</h3>
+    <label>Rules or Guidelines Channel</label><select id="cm_rl">${tchs.map(c=>`<option value="${E(c.id)}" ${cm.rulesCh===c.id?'selected':''}>#${E(c.name)}</option>`).join('')}</select>
+    <label>Community Updates Channel</label><select id="cm_up">${tchs.map(c=>`<option value="${E(c.id)}" ${cm.updCh===c.id?'selected':''}>#${E(c.name)}</option>`).join('')}</select>
+    <label>Server Primary Language</label><select id="cm_lang">${['English','Sinhala','Tamil','Hindi','Japanese'].map(l=>`<option ${(cm.lang||'English')===l?'selected':''}>${l}</option>`).join('')}</select>
+    <div class="acts"><button class="btn g" data-cl>Close</button><button class="btn" data-savecomm>Save Community</button></div>`;
+  }else if(ssTab==='insights'){
+    const msgCnt=v.ch.reduce((a,c)=>a+(c.msgs?c.msgs.length:0),0);
+    body=`<h3>Server Insights</h3>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">
+      <div class="act-card"><b>${(v.members||[]).length}</b><small>Total Members</small></div>
+      <div class="act-card"><b>${(v.members||[]).filter(x=>x.status!=='offline').length}</b><small>Online Right Now</small></div>
+      <div class="act-card"><b>${v.ch.length}</b><small>Channels</small></div>
+      <div class="act-card"><b>${msgCnt}</b><small>Loaded Messages</small></div>
+    </div>`;
+  }else if(ssTab==='template'){
+    const tplJson=JSON.stringify({name:v.name,channels:v.ch.map(c=>({name:c.name,type:c.type})),roles:roles.map(r=>({name:r.name,color:r.color}))},null,2);
+    body=`<h3>Server Template</h3><p style="color:var(--mu);font-size:13px">Copy this server template to clone channels &amp; roles.</p>
+    <textarea readonly rows="7" style="font-family:monospace;font-size:12px">${E(tplJson)}</textarea>
+    <div class="acts"><button class="btn" data-cpinv="${E(tplJson)}">Copy Template</button></div>`;
   }
   mdEl.innerHTML=`<div class="ss-grid">
     <div class="ss-nav">
@@ -1693,25 +2437,41 @@ function openSrvSettings(tab){
       <button class="${ssTab==='profile'?'on':''}" data-sset="profile">Server Profile</button>
       <button class="${ssTab==='tag'?'on':''}" data-sset="tag">Server Tag</button>
       <button class="${ssTab==='engage'?'on':''}" data-sset="engage">Engagement</button>
+      <button class="${ssTab==='boost'?'on':''}" data-sset="boost">Boost Perks</button>
+      <div class="cat">Expression</div>
+      <button class="${ssTab==='emoji'?'on':''}" data-sset="emoji">Emoji</button>
+      <button class="${ssTab==='stickers'?'on':''}" data-sset="stickers">Stickers</button>
+      <button class="${ssTab==='soundboard'?'on':''}" data-sset="soundboard">Soundboard</button>
       <div class="cat">People</div>
       <button class="${ssTab==='members'?'on':''}" data-sset="members">Members</button>
       <button class="${ssTab==='roles'?'on':''}" data-sset="roles">Roles</button>
       <button class="${ssTab==='invites'?'on':''}" data-sset="invites">Invites</button>
-      <div class="cat">Apps & Moderation</div>
+      <button class="${ssTab==='access'?'on':''}" data-sset="access">Access</button>
+      <div class="cat">Apps</div>
       <button class="${ssTab==='hooks'?'on':''}" data-sset="hooks">Integrations</button>
+      <div class="cat">Moderation</div>
+      <button class="${ssTab==='safety'?'on':''}" data-sset="safety">Safety Setup</button>
+      <button class="${ssTab==='audit'?'on':''}" data-sset="audit">Audit Log</button>
       <button class="${ssTab==='bans'?'on':''}" data-sset="bans">Bans</button>
+      <div class="cat">Community</div>
+      <button class="${ssTab==='community'?'on':''}" data-sset="community">Community Overview</button>
+      <button class="${ssTab==='insights'?'on':''}" data-sset="insights">Server Insights</button>
+      <button class="${ssTab==='template'?'on':''}" data-sset="template">Server Template</button>
       <button class="dng" data-del style="margin-top:8px">🗑 Delete Server</button>
     </div>
     <div class="ss-body">${body}</div>
   </div>`;
   $('#ov').style.display='grid';
-  const sicf=$('#sicf');if(sicf)sicf.onchange=e=>{const f=e.target.files[0];if(f)resizeImgFile(f,160,url=>{const mt=getSrvMeta(v.id);mt.icon=url;saveSrvMeta(v.id,mt);openSrvSettings('profile');rail()})};
-  const sbanf=$('#sbanf');if(sbanf)sbanf.onchange=e=>{const f=e.target.files[0];if(f)resizeImgFile(f,480,url=>{const mt=getSrvMeta(v.id);mt.bannerImg=url;saveSrvMeta(v.id,mt);openSrvSettings('profile')})};
-  const swelf=$('#swelf');if(swelf)swelf.onchange=e=>{const f=e.target.files[0];if(f)resizeImgFile(f,520,url=>{const mt=getSrvMeta(v.id);mt.welcomeImg=url;saveSrvMeta(v.id,mt);openSrvSettings('engage')})};
+  const sicf=$('#sicf');if(sicf)sicf.onchange=e=>{const f=e.target.files[0];if(f)resizeImgFile(f,160,url=>{const mt=getSrvMeta(v.id);mt.icon=url;saveSrvMeta(v.id,mt);saveCloudSrvCfg(v.id,mt);openSrvSettings('profile');rail()})};
+  const sbanf=$('#sbanf');if(sbanf)sbanf.onchange=e=>{const f=e.target.files[0];if(f)resizeImgFile(f,480,url=>{const mt=getSrvMeta(v.id);mt.bannerImg=url;saveSrvMeta(v.id,mt);saveCloudSrvCfg(v.id,mt);openSrvSettings('profile')})};
+  const swelf=$('#swelf');if(swelf)swelf.onchange=e=>{const f=e.target.files[0];if(f)resizeImgFile(f,520,url=>{const mt=getSrvMeta(v.id);mt.welcomeImg=url;saveSrvMeta(v.id,mt);saveCloudSrvCfg(v.id,mt);openSrvSettings('engage')})};
+  const semf=$('#semf');if(semf)semf.onchange=e=>{const f=e.target.files[0];if(f)resizeImgFile(f,96,url=>{const mt=getSrvMeta(v.id);mt.emojis=mt.emojis||[];mt.emojis.push({name:f.name.replace(/\.[^.]+$/,'').slice(0,16),url});saveSrvMeta(v.id,mt);saveCloudSrvCfg(v.id,mt);openSrvSettings('emoji')})};
+  const sstkf=$('#sstkf');if(sstkf)sstkf.onchange=e=>{const f=e.target.files[0];if(f)resizeImgFile(f,256,url=>{const mt=getSrvMeta(v.id);mt.stickers=mt.stickers||[];mt.stickers.push({name:f.name.replace(/\.[^.]+$/,'').slice(0,20),url});saveSrvMeta(v.id,mt);saveCloudSrvCfg(v.id,mt);openSrvSettings('stickers')})};
+  const ssndf=$('#ssndf');if(ssndf)ssndf.onchange=e=>{const f=e.target.files[0];if(f){const r=new FileReader();r.onload=()=>{const mt=getSrvMeta(v.id);mt.sounds=mt.sounds||[];mt.sounds.push({name:f.name.replace(/\.[^.]+$/,'').slice(0,24),url:r.result});saveSrvMeta(v.id,mt);openSrvSettings('soundboard')};r.readAsDataURL(f)}};
 }
 let updInfo=null;
 const cmpVer=(a,b)=>{const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0};
-const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.3.6'}catch(e){return'1.3.6'}})();
+const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.5.1'}catch(e){return'1.5.1'}})();
 async function checkAppUpdate(){
   if(!sb)return;
   try{
@@ -1801,6 +2561,20 @@ async function logout(){
   curUser=null;S.voiceAt=null;authMode='login';renderAuth();
 }
 
+
+document.addEventListener('change',e=>{
+  const t=e.target,d=t.dataset;
+  if(d.ustg){
+    if(d.ustg.startsWith('conns_')){const k=d.ustg.slice(6),u=getUS(),c=Object.assign({},u.conns);c[k]=t.checked;saveUS({conns:c});return}
+    saveUS({[d.ustg]:t.checked});
+    if(d.ustg==='muteAllSnd'||d.ustg==='sndMsg'||d.ustg==='sndRing')showToast('Notification sound updated');
+  }
+  if(d.ussel){saveUS({[d.ussel]:t.value});showToast('Saved!')}
+  if(d.usnum){saveUS({[d.usnum]:+t.value});if(d.usnum==='fontSize')document.body.style.fontSize=t.value+'px';return openUserSettings(usTab)}
+  if(d.usinp){saveUS({[d.usinp]:t.value})}
+  if(t.id==='uring'&&usTab==='notif'){S.ringtone=t.value;save();showToast('Ringtone updated')}
+});
+
 document.addEventListener('click',async e=>{
   if(e.target.id==='lb'||e.target.closest('[data-lbclose]'))return closeLb();
   const vi=e.target.closest('[data-viewimg]');if(vi)return openLb('image',vi.dataset.viewimg,vi.dataset.vname||'image.png');
@@ -1889,7 +2663,46 @@ document.addEventListener('click',async e=>{
   }
   if(d.acc){await sb.from('friends').update({status:'accepted'}).eq('id',d.acc);if(rtCh){try{rtCh.send({type:'broadcast',event:'frsync',payload:{}})}catch(e){}}await syncFriendsAndDMs();return all()}
   if(d.dec||d.rmf){await sb.from('friends').delete().eq('id',d.dec||d.rmf);if(rtCh){try{rtCh.send({type:'broadcast',event:'frsync',payload:{}})}catch(e){}}await syncFriendsAndDMs();return all()}
-  if(d.ch){statusMode=false;return go(S.cur[0],d.ch)}
+  if(d.ch){
+    statusMode=false;
+    const v=sv(),tc=v&&v.ch.find(x=>x.id===d.ch);
+    if(tc&&tc.type==='voice'){
+      if(!S.voiceAt||S.voiceAt.c!==tc.id){return joinVoiceChannel(v.id,tc.id)}
+      return go(S.cur[0],d.ch);
+    }
+    return go(S.cur[0],d.ch);
+  }
+  if('vdisc' in d){await leaveCall();return all()}
+  if('vopen' in d){if(S.voiceAt)return go(S.voiceAt.s,S.voiceAt.c);return}
+  if('vcam' in d){return toggleCam()}
+  if('vscr' in d){return toggleScreen()}
+  if(d.setvcst){
+    const cm=getChMeta(d.setvcst);
+    return modal(`<h3>Set Channel Status</h3><label>Voice Status</label><input id="vc_st_inp" value="${E(cm.vcStatus||'')}" placeholder="e.g. Playing Free Fire / Chilling"><div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" data-savevcst="${E(d.setvcst)}">Save</button></div>`);
+  }
+  if(d.savevcst){
+    const cm=getChMeta(d.savevcst);cm.vcStatus=$('#vc_st_inp').value.trim();saveChMeta(d.savevcst,cm);
+    closeM();side();return showToast('Channel status updated!');
+  }
+  if('vcact' in d){
+    return modal(`<h3>❖ Choose an Activity</h3><p style="color:var(--mu);font-size:13px">Launch an activity for everyone in this voice channel:</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0">
+      <button class="btn g" data-vsb>🔊 Soundboard</button>
+      <button class="btn g" data-vscr>🖥 Screen Share</button>
+      <button class="btn g" data-vcam>📷 Camera Stage</button>
+      <button class="btn g" data-sinvite>👤+ Invite Friends</button>
+    </div>
+    <div class="acts"><button class="btn g" data-cl>Close</button></div>`);
+  }
+  if('vsb' in d){
+    const v=sv(),mt=getSrvMeta(v.id),sbs=mt.soundboard||[];
+    return modal(`<h3>🔊 Soundboard</h3>${sbs.length?sbs.map((s,i)=>`<button class="btn g" style="width:100%;justify-content:flex-start;margin-bottom:6px" data-playsb="${i}">🔊 ${E(s.name)}</button>`).join(''):'<div class="ss-help">No sounds added yet. Add sounds in Server Settings → Soundboard.</div>'}<div class="acts"><button class="btn g" data-cl>Close</button></div>`);
+  }
+  if(d.playsb!==undefined){
+    const v=sv(),mt=getSrvMeta(v.id),s=(mt.soundboard||[])[+d.playsb];
+    if(s&&s.url){const a=new Audio(s.url);a.play().catch(()=>{})}
+    return;
+  }
   if(d.dm){
     closeM();
     const f=fnd(d.dm)||(d.uid&&S.profiles[d.uid]?{id:d.uid,name:S.profiles[d.uid].display_name}:null);
@@ -1961,7 +2774,151 @@ document.addEventListener('click',async e=>{
     const mt=s?await getCloudWelcomeCfg(s.id):{};
     return go(srv.id,(s&&mt.welcomeCh&&s.ch.find(c=>c.id===mt.welcomeCh)?mt.welcomeCh:(s&&s.ch[0]?s.ch[0].id:'')));
   }
-  if(d.newch){$('#srv_menu').classList.remove('on');return modal(`<h3>Create ${d.newch} channel</h3><label>Channel name</label><input id="cn" placeholder="new-channel"><div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" data-mc="${d.newch}">Create channel</button></div>`)}
+  if('newchpick' in d){
+    $('#srv_menu').classList.remove('on');
+    const mt=getSrvMeta(sv().id),cats=mt.categories||[];
+    return modal(`<h3>Create Channel</h3>
+    <label>Channel Type</label>
+    <select id="ncht"><option value="text"># Text Channel</option><option value="voice">🔊 Voice Channel</option></select>
+    <label>Channel Name</label><input id="cn" placeholder="new-channel">
+    ${cats.length?`<label>Category (Optional)</label><select id="nchcat"><option value="">Default (No Category)</option>${cats.map(ct=>`<option value="${E(ct.id)}">${E(ct.name)}</option>`).join('')}</select>`:''}
+    <div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" data-mcpick>Create Channel</button></div>`);
+  }
+  if('mcpick' in d){
+    const n=$('#cn').value.trim().toLowerCase().replace(/\s+/g,'-');if(!n)return $('#cn').focus();
+    const tp=$('#ncht').value||'text',catEl=$('#nchcat'),catId=catEl?catEl.value:'';
+    const cid=(tp==='voice'?'v':'c')+Date.now();
+    await sb.from('channels').insert({id:cid,server_id:sv().id,name:n,type:tp});
+    if(catId){const mt=getSrvMeta(sv().id);mt.chCats=mt.chCats||{};mt.chCats[cid]=catId;saveSrvMeta(sv().id,mt);saveCloudSrvCfg(sv().id,mt)}
+    await syncServers();closeM();return go(sv().id,cid);
+  }
+  if(d.newch){
+    $('#srv_menu').classList.remove('on');
+    window._pendingCatId=d.catid||'';
+    return modal(`<h3>Create ${d.newch} channel</h3><label>Channel name</label><input id="cn" placeholder="new-channel"><div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" data-mc="${d.newch}">Create channel</button></div>`);
+  }
+  if('newcat' in d){
+    $('#srv_menu').classList.remove('on');
+    return modal(`<h3>Create Category</h3><label>Category Name</label><input id="cat_name" placeholder="e.g. INFORMATION"><div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" data-savecat>Create Category</button></div>`);
+  }
+  if('savecat' in d){
+    const nm=$('#cat_name').value.trim();if(!nm)return $('#cat_name').focus();
+    const v=sv(),mt=getSrvMeta(v.id);mt.categories=mt.categories||[];
+    mt.categories.push({id:'cat_'+Date.now(),name:nm});
+    saveSrvMeta(v.id,mt);saveCloudSrvCfg(v.id,mt);addAudit(v.id,'Create Category',nm);
+    closeM();chans();return showToast('Category created!');
+  }
+  if('newevent' in d){
+    $('#srv_menu').classList.remove('on');
+    return modal(`<h3>Create Server Event</h3>
+    <label>Event Topic</label><input id="ev_title" placeholder="e.g. Gaming Night / Voice Hangout">
+    <label>Date & Time</label><input id="ev_time" type="datetime-local">
+    <label>Location / Channel</label><input id="ev_loc" placeholder="#general or Voice Channel">
+    <label>Description</label><textarea id="ev_desc" placeholder="Tell members about this event..."></textarea>
+    <div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" data-saveevent>Create Event</button></div>`);
+  }
+  if('saveevent' in d){
+    const title=$('#ev_title').value.trim();if(!title)return $('#ev_title').focus();
+    const v=sv(),mt=getSrvMeta(v.id);mt.events=mt.events||[];
+    mt.events.push({id:'ev_'+Date.now(),title,time:$('#ev_time').value||'',loc:$('#ev_loc').value.trim()||'Server Voice',desc:$('#ev_desc').value.trim(),by:curUser.name,interested:[curUser.name]});
+    saveSrvMeta(v.id,mt);saveCloudSrvCfg(v.id,mt);addAudit(v.id,'Create Event',title);
+    closeM();chans();return showToast('Event created!');
+  }
+  if('viewevents' in d){
+    const v=sv(),mt=getSrvMeta(v.id),evs=mt.events||[];
+    return modal(`<h3>📅 Server Events (${evs.length})</h3>
+    ${evs.length?evs.map((ev,i)=>`<div class="ss-card"><b>${E(ev.title)}</b><div class="ss-help">${E(ev.time||'Upcoming')} • ${E(ev.loc)}</div>${ev.desc?`<div style="font-size:13px;margin-top:4px">${E(ev.desc)}</div>`:''}<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="padding:6px 10px;font-size:12px" data-rsvpev="${i}">⭐ Interested (${(ev.interested||[]).length})</button><button class="btn g" style="padding:6px 10px;font-size:12px;color:var(--er)" data-delev="${i}">🗑</button></div></div>`).join(''):'<div class="ss-help">No upcoming events yet.</div>'}
+    <div class="acts"><button class="btn" data-newevent>＋ Create Event</button><button class="btn g" data-cl>Close</button></div>`);
+  }
+  if(d.rsvpev!==undefined){
+    const v=sv(),mt=getSrvMeta(v.id),ev=mt.events&&mt.events[+d.rsvpev];if(!ev)return;
+    ev.interested=ev.interested||[];const idx=ev.interested.indexOf(curUser.name);
+    if(idx===-1)ev.interested.push(curUser.name);else ev.interested.splice(idx,1);
+    saveSrvMeta(v.id,mt);saveCloudSrvCfg(v.id,mt);return document.querySelector('[data-viewevents]')&&$('[data-viewevents]').click();
+  }
+  if(d.delev!==undefined){
+    const v=sv(),mt=getSrvMeta(v.id);mt.events=(mt.events||[]).filter((_,i)=>i!==+d.delev);
+    saveSrvMeta(v.id,mt);saveCloudSrvCfg(v.id,mt);chans();closeM();return showToast('Event removed');
+  }
+  if('toggleshowall' in d){
+    const v=sv(),mt=getSrvMeta(v.id);mt.showAllChannels=!mt.showAllChannels;
+    saveSrvMeta(v.id,mt);$('#srv_menu').classList.remove('on');chans();
+    return showToast(mt.showAllChannels?'Showing all channels':'Showing accessible channels');
+  }
+  if('togglehidemuted' in d){
+    const v=sv(),mt=getSrvMeta(v.id);mt.hideMuted=!mt.hideMuted;
+    saveSrvMeta(v.id,mt);$('#srv_menu').classList.remove('on');chans();
+    return showToast(mt.hideMuted?'Muted channels hidden':'Muted channels visible');
+  }
+  if('srvnotif' in d){
+    $('#srv_menu').classList.remove('on');
+    const v=sv(),mt=getSrvMeta(v.id),np=mt.notifPref||{level:'mentions',mute:false,supEveryone:false};
+    return modal(`<h3>🔔 Notification Settings — ${E(v.name)}</h3>
+    <label style="display:flex;align-items:center;justify-content:space-between"><span>Mute Server</span><input type="checkbox" id="snp_mute" ${np.mute?'checked':''} style="width:auto"></label>
+    <label>Server Notification Level</label>
+    <select id="snp_lvl"><option value="all" ${np.level==='all'?'selected':''}>All Messages</option><option value="mentions" ${np.level==='mentions'?'selected':''}>Only @mentions</option><option value="none" ${np.level==='none'?'selected':''}>Nothing</option></select>
+    <label style="display:flex;align-items:center;justify-content:space-between"><span>Suppress @everyone and @here</span><input type="checkbox" id="snp_sup" ${np.supEveryone?'checked':''} style="width:auto"></label>
+    <div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" data-savesrvnotif>Save</button></div>`);
+  }
+  if('savesrvnotif' in d){
+    const v=sv(),mt=getSrvMeta(v.id);mt.notifPref={mute:$('#snp_mute').checked,level:$('#snp_lvl').value,supEveryone:$('#snp_sup').checked};
+    saveSrvMeta(v.id,mt);closeM();return showToast('Notification settings saved!');
+  }
+  if('srvpriv' in d){
+    $('#srv_menu').classList.remove('on');
+    const v=sv(),mt=getSrvMeta(v.id),pr=mt.privPref||{dms:true,activity:true};
+    return modal(`<h3>🛡 Privacy Settings — ${E(v.name)}</h3>
+    <label style="display:flex;align-items:center;justify-content:space-between"><span>Direct Messages from server members</span><input type="checkbox" id="spr_dms" ${pr.dms?'checked':''} style="width:auto"></label>
+    <label style="display:flex;align-items:center;justify-content:space-between"><span>Share Activity Status in this server</span><input type="checkbox" id="spr_act" ${pr.activity?'checked':''} style="width:auto"></label>
+    <div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" data-savesrvpriv>Save</button></div>`);
+  }
+  if('savesrvpriv' in d){
+    const v=sv(),mt=getSrvMeta(v.id);mt.privPref={dms:$('#spr_dms').checked,activity:$('#spr_act').checked};
+    saveSrvMeta(v.id,mt);closeM();return showToast('Privacy settings saved!');
+  }
+  if('persrvprof' in d){
+    $('#srv_menu').classList.remove('on');
+    const v=sv(),mt=getSrvMeta(v.id),pp=(mt.perSrvProf&&mt.perSrvProf[curUser.id])||{};
+    return modal(`<h3>✏ Edit Per-server Profile</h3>
+    <label>Server Nickname</label><input id="psp_nick" value="${E(pp.nick||curUser.name)}" placeholder="Display name in ${E(v.name)}">
+    <label>Server Bio</label><textarea id="psp_bio" placeholder="Bio shown only in this server">${E(pp.bio||'')}</textarea>
+    <div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" data-savepsp>Save Profile</button></div>`);
+  }
+  if('savepsp' in d){
+    const v=sv(),mt=getSrvMeta(v.id);mt.perSrvProf=mt.perSrvProf||{};
+    mt.perSrvProf[curUser.id]={nick:$('#psp_nick').value.trim()||curUser.name,bio:$('#psp_bio').value.trim()};
+    saveSrvMeta(v.id,mt);saveCloudSrvCfg(v.id,mt);closeM();return showToast('Per-server profile saved!');
+  }
+  if('secact' in d){
+    $('#srv_menu').classList.remove('on');
+    const v=sv(),mt=getSrvMeta(v.id),sf=mt.safety||{};
+    return modal(`<h3>🔒 Security Actions</h3><p style="color:var(--mu);font-size:13px">Take quick emergency actions to protect <b>${E(v.name)}</b>.</p>
+    <label style="display:flex;align-items:center;justify-content:space-between"><span>Pause Invites</span><input type="checkbox" id="sa_inv" ${mt.invitesPaused?'checked':''} style="width:auto"></label>
+    <label style="display:flex;align-items:center;justify-content:space-between"><span>Pause Direct Messages</span><input type="checkbox" id="sa_dm" ${sf.dmPaused?'checked':''} style="width:auto"></label>
+    <label style="display:flex;align-items:center;justify-content:space-between"><span>Enable Raid Protection</span><input type="checkbox" id="sa_raid" ${sf.raid?'checked':''} style="width:auto"></label>
+    <div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" style="background:var(--er)" data-savesecact>Apply Security Actions</button></div>`);
+  }
+  if('savesecact' in d){
+    const v=sv(),mt=getSrvMeta(v.id);mt.invitesPaused=$('#sa_inv').checked;mt.safety=mt.safety||{};
+    mt.safety.dmPaused=$('#sa_dm').checked;mt.safety.raid=$('#sa_raid').checked;
+    saveSrvMeta(v.id,mt);saveCloudSrvCfg(v.id,mt);addAudit(v.id,'Security Actions','Updated emergency locks');
+    closeM();return showToast('Security actions applied!');
+  }
+  if('repraid' in d){
+    $('#srv_menu').classList.remove('on');
+    const v=sv();
+    return modal(`<h3>🛡 Report Raid</h3><p style="color:var(--mu);font-size:13px">Report suspicious join/spam raid activity on <b>${E(v.name)}</b> and automatically lock invites + enable Raid Protection.</p>
+    <label>Details</label><textarea id="rr_note" placeholder="Describe what happened..."></textarea>
+    <div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" style="background:var(--er)" data-sendraid>Report & Lock Server</button></div>`);
+  }
+  if('sendraid' in d){
+    const v=sv(),mt=getSrvMeta(v.id);mt.invitesPaused=true;mt.safety=mt.safety||{};mt.safety.raid=true;
+    saveSrvMeta(v.id,mt);saveCloudSrvCfg(v.id,mt);addAudit(v.id,'Raid Reported',$('#rr_note').value.trim()||'Emergency lock');
+    closeM();return showToast('Raid reported & server protected!');
+  }
+  if('cpsub' in d){const w=$('#srv_cp_wrap');if(w)w.classList.toggle('open');return}
+  if('cpsid' in d){try{navigator.clipboard.writeText(sv().id)}catch(e){}$('#srv_menu').classList.remove('on');return showToast('Copied Server ID!')}
+  if('cpsicon' in d){const v=sv(),mt=getSrvMeta(v.id),u=mt.icon||(location.origin+location.pathname.replace(/[^/]*$/,'')+'logo.png');try{navigator.clipboard.writeText(u)}catch(e){}$('#srv_menu').classList.remove('on');return showToast('Copied Server Icon Image Link!')}
   if(d.mctx){const r=t.getBoundingClientRect();return openMemberMenu(d.mctx,d.mname,r.left-226,r.top)}
   if('mc_prof' in d){$('#mctx').classList.remove('on');return viewMemberProfile(ctxUid,ctxName)}
   if('mc_men' in d){$('#mctx').classList.remove('on');$('#in').value+='@'+ctxName+' ';$('#in').focus();return}
@@ -1984,14 +2941,32 @@ document.addEventListener('click',async e=>{
   if('savecs' in d){
     const c=sv().ch.find(x=>x.id===csTargetId);if(!c)return;
     const nm=$('#cs_name').value.trim().toLowerCase().replace(/\s+/g,'-')||c.name;
-    const mt=getChMeta(c.id);mt.topic=$('#cs_topic').value.trim();mt.slow=parseInt($('#cs_slow').value||'0',10)||0;
+    const mt=getChMeta(c.id);
+    if($('#cs_topic'))mt.topic=$('#cs_topic').value.trim();
+    mt.slow=parseInt($('#cs_slow').value||'0',10)||0;
+    if($('#cs_br'))mt.bitrate=parseInt($('#cs_br').value||'64',10)||64;
+    const vqEl=document.querySelector('input[name="cs_vq"]:checked');if(vqEl)mt.vidQual=vqEl.value;
+    if($('#cs_ul'))mt.userLimit=parseInt($('#cs_ul').value||'0',10)||0;
+    if($('#cs_reg'))mt.region=$('#cs_reg').value;
+    const visEl=document.querySelector('input[name="cs_vis"]:checked');if(visEl)mt.vis=visEl.value;
+    if($('#cs_ann'))mt.announce=$('#cs_ann').checked;
+    if($('#cs_inact'))mt.inact=$('#cs_inact').value;
     saveChMeta(c.id,mt);
     if(sb&&nm!==c.name){await sb.from('channels').update({name:nm}).eq('id',c.id);await syncServers()}
     closeM();return all();
   }
-  if('savecp' in d){
-    const mt=getChMeta(csTargetId);mt.readonly=$('#cs_ro').checked;saveChMeta(csTargetId,mt);closeM();return all();
+  if(d.chov){
+    const mt=getChMeta(csTargetId);mt.overrides=mt.overrides||{};mt.overrides[csRole]=mt.overrides[csRole]||{};
+    if(d.val==='inherit')delete mt.overrides[csRole][d.chov];else mt.overrides[csRole][d.chov]=d.val;
+    saveChMeta(csTargetId,mt);return openChSettings(csTargetId,'perms');
   }
+  if('savecp' in d){
+    const mt=getChMeta(csTargetId);if($('#cs_priv'))mt.private=$('#cs_priv').checked;saveChMeta(csTargetId,mt);closeM();return all();
+  }
+  if('togpinv' in d){const mt=getChMeta(csTargetId);mt.pausedInvites=!mt.pausedInvites;saveChMeta(csTargetId,mt);return openChSettings(csTargetId,'invites')}
+  if(d.tpf){const tp=$('#cs_topic');if(tp){const w=d.tpf==='b'?'**':(d.tpf==='i'?'*':(d.tpf==='u'?'__':'~~'));tp.value+=w+'text'+w;tp.focus()}return}
+  if('addchwh' in d){const nm=$('#cs_whn')?$('#cs_whn').value.trim():'';if(!nm)return;const mt=getChMeta(csTargetId);mt.webhooks=mt.webhooks||[];mt.webhooks.push({name:nm,url:'https://vortexchat.app/webhook/'+Date.now()});saveChMeta(csTargetId,mt);return openChSettings(csTargetId,'integrations')}
+  if(d.rmchwh!==undefined){const mt=getChMeta(csTargetId);if(mt.webhooks)mt.webhooks.splice(+d.rmchwh,1);saveChMeta(csTargetId,mt);return openChSettings(csTargetId,'integrations')}
   if('delch' in d){
     const v=sv();
     if(sb){const{error}=await sb.from('channels').delete().eq('id',csTargetId);if(error){alert('Delete failed: '+error.message);return}}
@@ -2003,6 +2978,7 @@ document.addEventListener('click',async e=>{
     const n=$('#cn').value.trim().toLowerCase().replace(/\s+/g,'-');if(!n)return $('#cn').focus();
     const cid=(d.mc==='voice'?'v':'c')+Date.now();
     await sb.from('channels').insert({id:cid,server_id:sv().id,name:n,type:d.mc});
+    if(window._pendingCatId){const mt=getSrvMeta(sv().id);mt.chCats=mt.chCats||{};mt.chCats[cid]=window._pendingCatId;saveSrvMeta(sv().id,mt);saveCloudSrvCfg(sv().id,mt);window._pendingCatId=''}
     await syncServers();closeM();return go(sv().id,cid);
   }
   if('menu' in d)return toggleSrvMenu();
@@ -2011,9 +2987,9 @@ document.addEventListener('click',async e=>{
   if(d.sbc){const mt=getSrvMeta(sv().id);mt.banner=d.sbc;saveSrvMeta(sv().id,mt);return openSrvSettings('profile')}
   if('srmic' in d){const mt=getSrvMeta(sv().id);delete mt.icon;saveSrvMeta(sv().id,mt);rail();return openSrvSettings('profile')}
   if('srmban' in d){const mt=getSrvMeta(sv().id);delete mt.bannerImg;saveSrvMeta(sv().id,mt);return openSrvSettings('profile')}
-  if('savetag' in d){const mt=getSrvMeta(sv().id);mt.tag=$('#stag').value.trim().toUpperCase().slice(0,4);saveSrvMeta(sv().id,mt);return openSrvSettings('tag')}
+  if('savetag' in d){const v=sv(),mt=getSrvMeta(v.id);mt.tag=$('#stag').value.trim().toUpperCase().slice(0,4);saveSrvMeta(v.id,mt);addAudit(v.id,'updated server tag');await saveCloudSrvCfg(v.id,mt);return openSrvSettings('tag')}
   if('srmwel' in d){const mt=getSrvMeta(sv().id);delete mt.welcomeImg;saveSrvMeta(sv().id,mt);return openSrvSettings('engage')}
-  if('saveeng' in d){const mt=getSrvMeta(sv().id);mt.welcome=$('#seng_w').checked;mt.welcomeCh=$('#seng_ch')?$('#seng_ch').value:'';mt.welcomeTxt=$('#seng_txt')?$('#seng_txt').value:'';mt.notif=$('#seng_n').value;saveSrvMeta(sv().id,mt);await saveCloudWelcomeCfg(sv().id,mt);return openSrvSettings('engage')}
+  if('saveeng' in d){const mt=getSrvMeta(sv().id);mt.welcome=$('#seng_w').checked;mt.welcomeCh=$('#seng_ch')?$('#seng_ch').value:'';mt.welcomeTxt=$('#seng_txt')?$('#seng_txt').value:'';mt.notif=$('#seng_n').value;if($('#seng_af'))mt.actFeed=$('#seng_af').checked;if($('#seng_ich'))mt.inactCh=$('#seng_ich').value;if($('#seng_itm'))mt.inactTime=$('#seng_itm').value;if($('#seng_wg'))mt.widget=$('#seng_wg').checked;saveSrvMeta(sv().id,mt);addAudit(sv().id,'updated engagement settings');await saveCloudWelcomeCfg(sv().id,mt);return openSrvSettings('engage')}
   if('testwel' in d){const v=sv();const mt=getSrvMeta(v.id);mt.welcome=$('#seng_w').checked;mt.welcomeCh=$('#seng_ch')?$('#seng_ch').value:'';mt.welcomeTxt=$('#seng_txt')?$('#seng_txt').value:'';saveSrvMeta(v.id,mt);await saveCloudWelcomeCfg(v.id,mt);await sendWelcomeMsg(v,S.me.name);closeM();return go(v.id,mt.welcomeCh||(v.ch.find(c=>c.type==='text')||{}).id||'')}
   if('addrole' in d){const rn=$('#rname').value.trim();if(!rn)return;const mt=getSrvMeta(sv().id);mt.roles=getSrvRoles(sv().id);if(mt.roles.some(r=>r.name.toLowerCase()===rn.toLowerCase()))return alert('Role already exists.');mt.roles.push({name:rn,color:$('#rcol').value,perms:{...DEF_ROLE_PERMS}});saveSrvMeta(sv().id,mt);await saveCloudSrvCfg(sv().id,mt);editRoleIdx=mt.roles.length-1;roleEditTab='perms';return openSrvSettings('roles')}
   if(d.edrole!==undefined){editRoleIdx=+d.edrole;roleEditTab='perms';permQ='';return openSrvSettings('roles')}
@@ -2030,12 +3006,27 @@ document.addEventListener('click',async e=>{
   if('addcbot' in d){const nm=$('#cb_name').value.trim(),tr=$('#cb_trig').value.trim(),rp=$('#cb_rep').value.trim();if(!nm||!tr||!rp)return;const mt=getSrvMeta(sv().id);mt.bots=mt.bots||[];mt.bots.push({id:'cb'+Date.now(),name:nm,color:'#5865f2',trigger:tr,reply:rp});saveSrvMeta(sv().id,mt);return openSrvSettings('hooks')}
   if(d.banu){const mt=getSrvMeta(sv().id);mt.bans=mt.bans||[];if(!mt.bans.includes(d.banu))mt.bans.push(d.banu);saveSrvMeta(sv().id,mt);return openSrvSettings('members')}
   if(d.unban){const mt=getSrvMeta(sv().id);if(mt.bans){mt.bans.splice(+d.unban,1);saveSrvMeta(sv().id,mt)}return openSrvSettings('bans')}
-  if('rs' in d){const nm=($('#srn')&&$('#srn').value.trim())||($('#rn')&&$('#rn').value.trim());if(nm&&sb){await sb.from('servers').update({name:nm}).eq('id',sv().id);await syncServers()}closeM();return all()}
+  if('rs' in d){const v=sv(),mt=getSrvMeta(v.id);if($('#sr_tr'))mt.traits=$('#sr_tr').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,5);if($('#sr_desc'))mt.desc=$('#sr_desc').value.trim();if($('#sr_games'))mt.games=$('#sr_games').value.trim();if($('#sr_priv'))mt.privateProf=$('#sr_priv').checked;saveSrvMeta(v.id,mt);addAudit(v.id,'updated server profile');await saveCloudSrvCfg(v.id,mt);const nm=($('#srn')&&$('#srn').value.trim())||($('#rn')&&$('#rn').value.trim());if(nm&&sb){await sb.from('servers').update({name:nm}).eq('id',v.id);await syncServers()}closeM();return all()}
+  if(d.tbadge){const mt=getSrvMeta(sv().id);mt.tagBadge=d.tbadge;saveSrvMeta(sv().id,mt);return openSrvSettings('tag')}
+  if(d.tcol){const mt=getSrvMeta(sv().id);mt.tagColor=d.tcol;saveSrvMeta(sv().id,mt);return openSrvSettings('tag')}
+  if(d.rmsem!==undefined){const mt=getSrvMeta(sv().id);mt.emojis.splice(+d.rmsem,1);saveSrvMeta(sv().id,mt);await saveCloudSrvCfg(sv().id,mt);return openSrvSettings('emoji')}
+  if(d.rmstk!==undefined){const mt=getSrvMeta(sv().id);mt.stickers.splice(+d.rmstk,1);saveSrvMeta(sv().id,mt);await saveCloudSrvCfg(sv().id,mt);return openSrvSettings('stickers')}
+  if(d.rmsnd!==undefined){const mt=getSrvMeta(sv().id);mt.sounds.splice(+d.rmsnd,1);saveSrvMeta(sv().id,mt);return openSrvSettings('soundboard')}
+  if(d.accm){const mt=getSrvMeta(sv().id);mt.accessMode=d.accm;saveSrvMeta(sv().id,mt);await saveCloudSrvCfg(sv().id,mt);return openSrvSettings('access')}
+  if('addrule' in d){const rl=$('#acc_rlin')?$('#acc_rlin').value.trim():'';if(!rl)return;const mt=getSrvMeta(sv().id);mt.rules=mt.rules||[];mt.rules.push(rl);if($('#acc_nsfw'))mt.nsfwSrv=$('#acc_nsfw').checked;saveSrvMeta(sv().id,mt);await saveCloudSrvCfg(sv().id,mt);return openSrvSettings('access')}
+  if(d.rmrule!==undefined){const mt=getSrvMeta(sv().id);mt.rules.splice(+d.rmrule,1);saveSrvMeta(sv().id,mt);await saveCloudSrvCfg(sv().id,mt);return openSrvSettings('access')}
+  if('savesf' in d){const v=sv(),mt=getSrvMeta(v.id);mt.safety={raid:$('#sf_raid').checked,spam:$('#sf_spam').checked,automod:$('#sf_auto').value.trim()};saveSrvMeta(v.id,mt);addAudit(v.id,'updated safety setup');await saveCloudSrvCfg(v.id,mt);return openSrvSettings('safety')}
+  if('savecomm' in d){const v=sv(),mt=getSrvMeta(v.id);mt.comm={rulesCh:$('#cm_rl')?$('#cm_rl').value:'',updCh:$('#cm_up')?$('#cm_up').value:'',lang:$('#cm_lang')?$('#cm_lang').value:'English'};saveSrvMeta(v.id,mt);await saveCloudSrvCfg(v.id,mt);return openSrvSettings('community')}
   if('del' in d){const v=sv();if(sb){if(v.owner===curUser.id)await sb.from('servers').delete().eq('id',v.id);else await sb.from('server_members').delete().eq('server_id',v.id).eq('user_id',curUser.id)}await syncServers();closeM();return go('home','')}
   if('ppop' in d)return togglePpop();
   if(d.qst){S.me.status=d.qst;$('#ppop').classList.remove('on');if(presCh)presCh.track({user_id:curUser.id,status:S.me.status});if(sb&&curUser)await sb.from('profiles').update({status:S.me.status}).eq('id',curUser.id);return all()}
   if('copyid' in d){try{navigator.clipboard.writeText(S.me.username?'@'+S.me.username:S.me.id)}catch(e){}$('#ppop').classList.remove('on');return}
-  if('set' in d)return openProfileEditor();
+  if('set' in d)return openUserSettings('account');
+  if('about' in d)return openAboutModal();
+  if(d.ustab)return openUserSettings(d.ustab);
+  if(d.settheme){S.theme=d.settheme;save();all();return openUserSettings('appear')}
+  if('reqdata' in d){const b=new Blob([JSON.stringify({user:S.me,settings:getUS()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='vortexchat-data.json';a.click();return showToast('Data exported!')}
+  if(d.unblk){const u=getUS();saveUS({blocked:(u.blocked||[]).filter(x=>x!==d.unblk)});return openUserSettings('msgperm')}
   if('testring' in d){const v=$('#uring')?$('#uring').value:S.ringtone;playRingTone(v);return}
   if(d.bc){S.me.banner=d.bc;[...t.parentNode.children].forEach(b=>b.classList.toggle('on',b===t));const ban=$('#pe_prev .p-ban');if(ban)ban.style.background=d.bc;return}
   if('avpop' in d){const m=$('#av_menu');if(m)m.classList.toggle('on');return}
