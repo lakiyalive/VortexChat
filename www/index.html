@@ -470,7 +470,7 @@ function renderAtt(raw){
     try{
       const f=JSON.parse(raw);
       if((f.type||'').startsWith('image/'))return `<img src="${E(f.url)}" alt="${E(f.name||'image')}" data-viewimg="${E(f.url)}" data-vname="${E(f.name||'image.png')}">`;
-      if((f.type||'').startsWith('video/'))return `<div style="margin-top:6px"><video src="${E(f.url)}" controls style="max-width:340px;max-height:240px;border-radius:10px;display:block"></video><button type="button" class="btn g" style="margin-top:4px;padding:4px 10px;font-size:11px" data-viewvid="${E(f.url)}" data-vname="${E(f.name||'video.mp4')}">⛶ View Fullscreen</button></div>`;
+      if((f.type||'').startsWith('video/'))return `<div style="margin-top:6px"><video src="${E(f.url)}" controls preload="metadata" style="max-width:340px;max-height:240px;border-radius:10px;display:block;background:#000"></video><button type="button" class="btn g" style="margin-top:4px;padding:4px 10px;font-size:11px" data-viewvid="${E(f.url)}" data-vname="${E(f.name||'video.mp4')}">⛶ View Fullscreen</button></div>`;
       if((f.type||'').startsWith('audio/'))return `<audio src="${E(f.url)}" controls style="margin-top:6px;max-width:320px;display:block"></audio>`;
       return `<div class="fcard"><span class="fic">📄</span><div class="fnm"><b>${E(f.name||'File')}</b><small>${fmtBytes(f.size)}</small></div><a href="${E(f.url)}" target="_blank" rel="noopener noreferrer" download="${E(f.name||'file')}">⬇ Download</a></div>`;
     }catch(e){}
@@ -569,9 +569,25 @@ async function react(m,e){
 const ICE={iceServers:[
   {urls:'stun:stun.l.google.com:19302'},
   {urls:'stun:stun1.l.google.com:19302'},
-  {urls:'stun:stun.cloudflare.com:3478'},
-  {urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'}
+  {urls:'stun:stun.cloudflare.com:3478'}
 ]};
+let cachedIce=null,cachedIceAt=0;
+async function loadIceConfig(){
+  if(cachedIce&&Date.now()-cachedIceAt<1800000)return cachedIce;
+  try{
+    if(sb){
+      const{data}=await sb.from('app_updates').select('download_url').eq('id',3).maybeSingle();
+      if(data&&data.download_url&&data.download_url.startsWith('http')){
+        const r=await fetch(data.download_url);
+        if(r.ok){
+          const arr=await r.json();
+          if(Array.isArray(arr)&&arr.length){cachedIce={iceServers:[...ICE.iceServers,...arr]};cachedIceAt=Date.now();return cachedIce}
+        }
+      }
+    }
+  }catch(e){}
+  return ICE;
+}
 let bigTileId=null;
 let rtc={active:false,room:null,peerId:null,label:'',peers:{},pcs:{},pendingIce:{},streams:{},localStream:null,scrStream:null,camOn:false,scrOn:false,ch:null,ringCh:null,incoming:null};
 
@@ -630,7 +646,7 @@ async function ensureLocalMedia(withVideo){
 
 function createPeer(pid,pname,initiator){
   if(rtc.pcs[pid])return rtc.pcs[pid];
-  const pc=new RTCPeerConnection(ICE);
+  const pc=new RTCPeerConnection(cachedIce||ICE);
   rtc.pcs[pid]=pc;
   rtc.peers[pid]={id:pid,name:pname};
   rtc.pendingIce[pid]=[];
@@ -752,6 +768,7 @@ async function toggleScreen(){
 
 async function joinCallRoom(roomId,label,withVideo){
   if(rtc.active)await leaveCall();
+  await loadIceConfig();
   const ok=await ensureLocalMedia(withVideo);
   if(!ok)return;
   rtc.active=true;rtc.room=roomId;rtc.label=label;
