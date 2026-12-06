@@ -1,0 +1,4 @@
+window.DRIFTHUB_CONFIG = {
+  SUPABASE_URL: "https://hbinnlghbsnynitkzzws.supabase.co",
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhiaW5ubGdoYnNueW5pdGt6endzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzOTUyMjEsImV4cCI6MjExMTk3MTIyMX0.Bxg79TLsaUCeLWe6GpR5x_bzqPonYd37rsO5_BaNUn4"
+};
