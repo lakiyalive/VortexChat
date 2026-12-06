@@ -422,7 +422,7 @@ let S=DEFAULT_S(),reply=null,find='',emoCb=null,curUser=null,authMode='login',au
 function getSbCfg(){
   const w=window.DRIFTHUB_CONFIG||{};
   let l={};try{l=JSON.parse(localStorage.getItem('drifthub_sb_cfg')||'{}')}catch(e){}
-  return{url:(l.url||w.SUPABASE_URL||'').trim(),key:(l.key||w.SUPABASE_ANON_KEY||'').trim()};
+  return{url:(l.url||w.SUPABASE_URL||'https://hbinnlghbsnynitkzzws.supabase.co').trim(),key:(l.key||w.SUPABASE_ANON_KEY||'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhiaW5ubGdoYnNueW5pdGt6endzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzOTUyMjEsImV4cCI6MjExMTk3MTIyMX0.Bxg79TLsaUCeLWe6GpR5x_bzqPonYd37rsO5_BaNUn4').trim()};
 }
 function initSb(){
   const c=getSbCfg();
