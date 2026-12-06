@@ -621,7 +621,7 @@ function updateCallUI(){
 }
 
 async function ensureLocalMedia(withVideo){
-  const audioCfg=S.micId?{deviceId:{ideal:S.micId},echoCancellation:true,noiseSuppression:true,autoGainControl:true}:{echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+  const audioCfg=S.micId?{deviceId:{ideal:S.micId},echoCancellation:true,noiseSuppression:true,autoGainControl:true,latency:{ideal:0.01}}:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,latency:{ideal:0.01}};
   if(!rtc.localStream){
     try{
       rtc.localStream=await navigator.mediaDevices.getUserMedia({audio:audioCfg,video:!!withVideo});
@@ -646,7 +646,7 @@ async function ensureLocalMedia(withVideo){
 
 function createPeer(pid,pname,initiator){
   if(rtc.pcs[pid])return rtc.pcs[pid];
-  const pc=new RTCPeerConnection(cachedIce||ICE);
+  const pc=new RTCPeerConnection({...(cachedIce||ICE),bundlePolicy:'max-bundle',rtcpMuxPolicy:'require'});
   rtc.pcs[pid]=pc;
   rtc.peers[pid]={id:pid,name:pname};
   rtc.pendingIce[pid]=[];
@@ -657,6 +657,7 @@ function createPeer(pid,pname,initiator){
   }
   pc.onicecandidate=e=>{if(e.candidate&&rtc.ch)rtc.ch.send({type:'broadcast',event:'ice',payload:{to:pid,from:curUser.id,c:e.candidate}})};
   pc.ontrack=e=>{
+    try{if(e.receiver&&'playoutDelayHint' in e.receiver)e.receiver.playoutDelayHint=0}catch(ex){}
     if(!rtc.streams[pid])rtc.streams[pid]=new MediaStream();
     if(!rtc.streams[pid].getTracks().some(t=>t.id===e.track.id))rtc.streams[pid].addTrack(e.track);
     e.track.onmute=()=>updateCallUI();
