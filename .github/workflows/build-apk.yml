@@ -61,6 +61,6 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk ../VortexChat-1.2.3.apk
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.2.3-apk
-          name: VortexChat Android v1.2.3
-          files: VortexChat-1.2.3.apk
+          tag_name: v1.2.4-apk
+          name: VortexChat Android v1.2.4
+          files: VortexChat-1.2.4.apk
