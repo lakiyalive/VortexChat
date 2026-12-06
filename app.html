@@ -318,19 +318,28 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
 .stv-reply input{flex:1;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:9px 14px}
 #mobnav{display:none}
 @media(max-width:760px){
-  html,body{height:100dvh;overflow:hidden}
-  #nav{width:84vw;max-width:320px;box-shadow:12px 0 40px rgba(0,0,0,.65);transition:transform .2s ease}
-  #main{padding-bottom:58px}
-  #top{height:52px;padding:0 10px;gap:8px}
-  #top #q{width:95px;font-size:13px;padding:5px 8px}
-  #cmp{margin:0 8px 8px;padding:8px 10px}
+  html,body{height:100dvh;overflow:hidden;background:#0b0c0e}
+  #rail{background:#111214;width:68px}
+  #side{background:#16171b;flex:1;width:auto}
+  #nav{display:flex;position:fixed;inset:0 0 58px 0;width:100vw!important;max-width:100vw!important;z-index:30;transform:translateX(-100%);transition:transform .2s ease}
+  body.nv #nav{transform:translateX(0)!important}
+  #main{width:100vw;padding-bottom:58px;background:#0b0c0e}
+  #top{height:54px;padding:0 10px;gap:8px;background:#111214}
+  #top #q{width:92px;font-size:13px;padding:5px 8px}
+  #cmp{margin:0 8px 8px;padding:8px 10px;border-radius:22px}
   #in{font-size:16px}
   #vctl button{width:50px;height:50px;font-size:20px}
-  #mobnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;height:58px;background:#1e1f22;border-top:1px solid #2b2d31;z-index:35;padding-bottom:env(safe-area-inset-bottom)}
+  .mob-hdr{padding:12px 14px 8px;display:flex;flex-direction:column;gap:10px}
+  .mob-hdr-top{display:flex;align-items:center;justify-content:space-between}
+  .mob-hdr-top b{font-size:20px;font-weight:800}
+  .mob-act-row{display:flex;gap:8px;align-items:center}
+  .mob-pill{flex:1;background:#232428;color:#dbdee1;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
+  .mob-ic{width:36px;height:36px;border-radius:50%;background:#232428;color:#dbdee1;display:grid;place-items:center;font-size:16px;flex:0 0 auto}
+  .ch-dm-sub{font-size:12px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  #mobnav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;bottom:0;left:0;right:0;height:58px;background:#111214;border-top:1px solid #232428;z-index:35;padding-bottom:env(safe-area-inset-bottom)}
   #mobnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:18px;color:var(--mu);font-weight:700}
   #mobnav button span{font-size:10px}
   #mobnav button.on{color:#fff}
-  body.nv #mobnav{display:none}
 }
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#1747a6"/></linearGradient></defs></svg>
@@ -344,8 +353,7 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
 <input id="in" autocomplete="off"><button class="ib" id="emb" title="Emoji">😊</button><button class="ib" id="snd" title="Send">➤</button></div></div></section>
 <aside id="mem"></aside></div></main>
 <nav id="mobnav" aria-label="Mobile Navigation">
-  <button type="button" data-mb_srv><span>🏠</span><span>Servers</span></button>
-  <button type="button" data-mb_dm><span>💬</span><span>Messages</span></button>
+  <button type="button" data-mb_srv><span>🏠</span><span>Home</span></button>
   <button type="button" data-mb_fr><span>👥</span><span>Friends</span></button>
   <button type="button" data-mb_st><span>⭕</span><span>Status</span></button>
   <button type="button" data-set><span>👤</span><span>You</span></button>
@@ -442,13 +450,24 @@ function hasPerm(key,sid){
   return myRoles.some(r=>r.perms&&r.perms[key]);
 }
 function side(){
-  const v=sv(),home=v.id==='home';
+  const v=sv(),home=v.id==='home',isMob=innerWidth<=760;
   $('#sh').className=home?'':'srv';
-  $('#sh').innerHTML=home?`<button class="find-btn" data-find>Find or start a conversation</button>`:`<button data-menu style="display:flex;align-items:center;justify-content:space-between;width:100%;font-weight:800;font-size:15px;text-align:left"><span>${E(v.name)}</span><span>⌄</span></button>`;
+  if(home&&isMob){
+    $('#sh').style.height='auto';$('#sh').style.padding='12px 14px 6px';
+    $('#sh').innerHTML=`<div style="width:100%"><div class="mob-hdr-top"><b>Messages</b><button class="mob-ic" data-newdm title="New Message">＋</button></div><div class="mob-act-row" style="margin-top:10px"><button class="mob-ic" data-find title="Search">🔍</button><button class="mob-pill" data-mb_addf>👥 Add Friends</button></div></div>`;
+  }else{
+    $('#sh').style.height='';$('#sh').style.padding='';
+    $('#sh').innerHTML=home?`<button class="find-btn" data-find>Find or start a conversation</button>`:`<button data-menu style="display:flex;align-items:center;justify-content:space-between;width:100%;font-weight:800;font-size:15px;text-align:left"><span>${E(v.name)}</span><span>⌄</span></button>`;
+  }
   const canCh=home?false:hasPerm('manageCh',v.id);
-  const row=c=>{const btn=`<button class="ch ${c.id===S.cur[1]?'on':''}" data-ch="${E(c.id)}">${c.type==='voice'?'🔊':c.type==='dm'?'':'#'}${c.type==='dm'?av(c.name,'s',c.peerId):''}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${E(c.name)}</span>${c.unread?`<span class="bd">${c.unread}</span>`:''}</button>`;return (home?btn:`<div class="ch-row">${btn}${canCh?`<button class="ch-ed" data-edch="${E(c.id)}" title="Edit Channel">⚙</button>`:''}</div>`)+(c.type==='voice'&&c.voice&&c.voice.length?`<div class="vp">${c.voice.map(u=>`<span>${av(u,'s')}${E(u)}</span>`).join('')}</div>`:'')};
+  const row=c=>{
+    const last=c.type==='dm'&&c.msgs&&c.msgs.length?c.msgs[c.msgs.length-1]:null;
+    const sub=last?(last.txt?last.txt:(last.img?'Sent an attachment':'')):'';
+    const btn=`<button class="ch ${c.id===S.cur[1]?'on':''}" data-ch="${E(c.id)}" ${c.type==='dm'&&isMob?'style="padding:9px 8px"':''}>${c.type==='voice'?'🔊':c.type==='dm'?'':'#'}${c.type==='dm'?av(c.name,'',c.peerId):''}<span style="min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b style="display:block;font-weight:${c.type==='dm'?'700':'600'};font-size:${c.type==='dm'&&isMob?'15px':'14px'}">${E(c.name)}</b>${isMob&&sub?`<small class="ch-dm-sub">${E(sub)}</small>`:''}</span>${c.unread?`<span class="bd">${c.unread}</span>`:''}</button>`;
+    return (home?btn:`<div class="ch-row">${btn}${canCh?`<button class="ch-ed" data-edch="${E(c.id)}" title="Edit Channel">⚙</button>`:''}</div>`)+(c.type==='voice'&&c.voice&&c.voice.length?`<div class="vp">${c.voice.map(u=>`<span>${av(u,'s')}${E(u)}</span>`).join('')}</div>`:'');
+  };
   $('#chs').innerHTML=home?
-    `<button class="nav-item ${!S.cur[1]?'on':''}" data-friends>👥 <span>Friends</span>${(S.pending||[]).filter(p=>p.dir==='in').length?`<span class="bd" style="margin-left:auto;background:var(--er);color:#fff;border-radius:9px;font-size:11px;padding:0 6px">${S.pending.filter(p=>p.dir==='in').length}</span>`:''}</button><div class="cat"><span>DIRECT MESSAGES</span><button data-newdm title="Create Message">＋</button></div>`+(v.ch.length?v.ch.map(row).join(''):`<div style="color:var(--mu);font-size:12px;padding:6px 8px">No direct messages yet</div>`):
+    (isMob?'':`<button class="nav-item ${!S.cur[1]?'on':''}" data-friends>👥 <span>Friends</span>${(S.pending||[]).filter(p=>p.dir==='in').length?`<span class="bd" style="margin-left:auto;background:var(--er);color:#fff;border-radius:9px;font-size:11px;padding:0 6px">${S.pending.filter(p=>p.dir==='in').length}</span>`:''}</button><div class="cat"><span>DIRECT MESSAGES</span><button data-newdm title="Create Message">＋</button></div>`)+(v.ch.length?v.ch.map(row).join(''):`<div style="color:var(--mu);font-size:13px;padding:16px 8px">No direct messages yet. Tap <b>Add Friends</b> above!</div>`):
     `<div class="cat"><span>TEXT CHANNELS</span>${canCh?`<button data-newch="text" title="New text channel">＋</button>`:''}</div>`+v.ch.filter(c=>c.type==='text').map(row).join('')+`<div class="cat"><span>VOICE CHANNELS</span>${canCh?`<button data-newch="voice" title="New voice channel">＋</button>`:''}</div>`+v.ch.filter(c=>c.type==='voice').map(row).join('');
   const va=S.voiceAt;$('#vc').style.display=va?'block':'none';if(va)$('#vc').innerHTML=`<b>Voice connected</b><small>${E(va.name)} / ${E(va.sv)}</small>`;
   $('#up').innerHTML=`<button data-ppop style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-align:left" title="Profile">${av(S.me.name,'',S.me.id)}<div class="nm"><b>${E(S.me.name)}</b><small>${E(S.me.activity||(S.me.username?'@'+S.me.username:S.me.status))}</small></div></button><button class="ib ${S.mute?'off':''}" data-mute title="Mute">🎙</button><button class="ib ${S.deaf?'off':''}" data-deaf title="Deafen">🎧</button><button class="ib" data-set title="Edit Profile & Settings">⚙</button>`;
@@ -458,11 +477,11 @@ function topbar(){
   const c=ch(),dm=c&&c.type==='dm',isFr=sv().id==='home'&&!c;
   if(isFr){
     const pinCount=(S.pending||[]).filter(p=>p.dir==='in').length;
-    $('#top').innerHTML=`<button class="ib" id="burger" data-burger>☰</button><span>👥 Friends</span><div class="ftabs"><button class="ftab ${ftab==='online'?'on':''}" data-ftab="online">Online</button><button class="ftab ${ftab==='all'?'on':''}" data-ftab="all">All</button><button class="ftab ${ftab==='pending'?'on':''}" data-ftab="pending">Pending${pinCount?`<span class="bd">${pinCount}</span>`:''}</button><button class="ftab add ${ftab==='add'?'on':''}" data-ftab="add">Add Friend</button></div><span class="sp"></span><button class="ib" data-newdm title="Create Message">💬</button>`;
+    $('#top').innerHTML=`<button class="ib" id="burger" data-burger>←</button><span>👥 Friends</span><div class="ftabs"><button class="ftab ${ftab==='online'?'on':''}" data-ftab="online">Online</button><button class="ftab ${ftab==='all'?'on':''}" data-ftab="all">All</button><button class="ftab ${ftab==='pending'?'on':''}" data-ftab="pending">Pending${pinCount?`<span class="bd">${pinCount}</span>`:''}</button><button class="ftab add ${ftab==='add'?'on':''}" data-ftab="add">Add Friend</button></div><span class="sp"></span><button class="ib" data-newdm title="Create Message">💬</button>`;
     return;
   }
   const cmeta=!dm&&c?getChMeta(c.id):{};
-  $('#top').innerHTML=`<button class="ib" id="burger" data-burger>☰</button><span>${(c.type==='voice'?'🔊':dm?'@':'#')+' '+E(c.name)}</span>${cmeta.topic?`<small style="color:var(--mu);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px">· ${E(cmeta.topic)}</small>`:''}<span class="sp"></span>${dm?`<button class="ib" data-call="audio" title="Start Voice Call">📞</button><button class="ib" data-call="video" title="Start Video Call">📹</button>`:(hasPerm('manageCh')?`<button class="ib" data-edch="${E(c.id)}" title="Edit Channel">⚙</button>`:'')}<button class="ib" data-pins title="Pinned messages">📌</button>${sv().id==='home'?'':`<button class="ib" data-mem title="Members">👥</button>`}<input id="q" placeholder="Search" value="${E(find)}" aria-label="Search messages">`;
+  $('#top').innerHTML=`<button class="ib" id="burger" data-burger>←</button><span>${(c.type==='voice'?'🔊':dm?'@':'#')+' '+E(c.name)}</span>${cmeta.topic?`<small style="color:var(--mu);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px">· ${E(cmeta.topic)}</small>`:''}<span class="sp"></span>${dm?`<button class="ib" data-call="audio" title="Start Voice Call">📞</button><button class="ib" data-call="video" title="Start Video Call">📹</button>`:(hasPerm('manageCh')?`<button class="ib" data-edch="${E(c.id)}" title="Edit Channel">⚙</button>`:'')}<button class="ib" data-pins title="Pinned messages">📌</button>${sv().id==='home'?'':`<button class="ib" data-mem title="Members">👥</button>`}<input id="q" placeholder="Search" value="${E(find)}" aria-label="Search messages">`;
   $('#q').oninput=e=>{find=e.target.value;msgs(1)};
 }
 
@@ -576,7 +595,7 @@ function timeAgo(ts){
 function renderStatusView(){
   if(!statusMode)return;
   $('#mem').style.display='none';$('#cmp').style.display='none';$('#typ').style.display='none';
-  $('#top').innerHTML=`<button class="ib" id="burger" data-burger>☰</button><span>⭕ Status Updates (24h)</span><span class="sp"></span><button class="btn" style="padding:5px 12px;font-size:12px" data-addst>＋ Add Status</button><button class="btn g" style="padding:5px 10px;font-size:12px" data-sv="home">← Chat</button>`;
+  $('#top').innerHTML=`<button class="ib" id="burger" data-burger>←</button><span>⭕ Status Updates (24h)</span><span class="sp"></span><button class="btn" style="padding:5px 12px;font-size:12px" data-addst>＋ Add Status</button><button class="btn g" style="padding:5px 10px;font-size:12px" data-sv="home">← Chat</button>`;
   const mine=statuses.filter(x=>x.uid===curUser.id);
   const byUser={};
   statuses.filter(x=>x.uid!==curUser.id).forEach(x=>{if(!byUser[x.uid])byUser[x.uid]={uid:x.uid,name:x.name,items:[]};byUser[x.uid].items.push(x)});
@@ -1255,7 +1274,7 @@ async function enterApp(user){
   await Promise.all([syncFriendsAndDMs(),syncServers()]);
   setupRealtime();
   checkAppUpdate();
-  $('#auth').style.display='none';
+  $('#auth').style.display='none';if(innerWidth<=760)document.body.classList.add('nv');
   window.addEventListener('beforeunload',()=>{if(presCh){try{presCh.untrack()}catch(e){}}});
 document.documentElement.dataset.theme=S.theme;
   all();
@@ -1692,7 +1711,7 @@ function openSrvSettings(tab){
 }
 let updInfo=null;
 const cmpVer=(a,b)=>{const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0};
-const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.3.5'}catch(e){return'1.3.5'}})();
+const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.3.6'}catch(e){return'1.3.6'}})();
 async function checkAppUpdate(){
   if(!sb)return;
   try{
@@ -1798,6 +1817,7 @@ document.addEventListener('click',async e=>{
   if('mb_srv' in d){document.body.classList.add('nv');return}
   if('mb_dm' in d){statusMode=false;document.body.classList.remove('nv');const dm=S.sv[0].ch[0];if(dm)return go('home',dm.id);return go('home','')}
   if('mb_fr' in d){statusMode=false;document.body.classList.remove('nv');ftab='online';return go('home','')}
+  if('mb_addf' in d){statusMode=false;document.body.classList.remove('nv');ftab='add';return go('home','')}
   if('mb_st' in d){document.body.classList.remove('nv');statusMode=true;await syncStatuses();all();return}
   if('status' in d){statusMode=true;await syncStatuses();all();return}
   if('addst' in d)return openAddStatusModal();
