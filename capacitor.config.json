@@ -1,8 +1,9 @@
 {
-  "appId": "app.vortexchat.mobile",
+  "appId": "com.vortexchat.live",
   "appName": "VortexChat",
   "webDir": "www",
   "server": {
+    "url": "https://lakiyalive.github.io/VortexChat/app.html",
     "androidScheme": "https"
   }
 }
