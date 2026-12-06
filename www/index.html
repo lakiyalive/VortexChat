@@ -286,6 +286,16 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
 .rsw i:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
 .rsw input:checked+i{background:var(--ok)}
 .rsw input:checked+i:before{transform:translateX(18px)}
+#upbar{display:none;align-items:center;gap:12px;background:#1e1f22;border:1px solid #2b2d31;border-radius:10px;padding:10px 12px;margin-bottom:8px}
+#upbar.on{display:flex}
+#upbar .uf-ic{width:34px;height:38px;border-radius:6px;background:linear-gradient(135deg,#c7d2fe,#818cf8);display:grid;place-items:center;font-size:18px;flex:0 0 auto}
+#upbar .uf-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+#upbar .uf-txt{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#upbar .uf-txt span{color:var(--mu);font-weight:500}
+#upbar .uf-track{height:6px;background:#2b2d31;border-radius:999px;overflow:hidden}
+#upbar .uf-fill{height:100%;width:0%;background:var(--ac);border-radius:999px;transition:width .12s ease}
+#upbar .uf-x{color:var(--mu);font-size:16px;padding:4px 6px;border-radius:6px}
+#upbar .uf-x:hover{color:#fff;background:var(--hv)}
 #rail{background:#1e1f22}
 .sv{border-radius:50%;background:#313338;transition:border-radius .15s,background .15s}
 .sv:hover,.sv.on{border-radius:16px;background:var(--ac)}
@@ -307,7 +317,7 @@ body.nv #nav{transform:none}#burger{display:grid}#q{width:100px}.m img{max-width
 <div id="up"></div></aside></div>
 <main id="main"><div id="upd"><span id="upd_tx"></span><span class="sp"></span><button id="upd_go" data-updnow>Update Now</button><button class="dim" data-updclose>Later</button></div><header id="top"></header>
 <div id="bd"><section id="ctr"><div id="callbar"><div id="call-grid"></div><button type="button" id="unblock_av" class="btn" style="display:none;align-self:center;padding:6px 14px;font-size:12px" onclick="document.querySelectorAll('#call-grid video,#call-grid audio').forEach(el=>el.play().catch(()=>{}));this.style.display='none'">🔊 Tap to Hear &amp; See Call</button><div id="vctl" style="padding:4px 0"><button id="c_mute" data-mute title="Mute">🎙</button><button id="c_deaf" data-deaf title="Deafen">🎧</button><button id="c_cam" data-cam title="Camera">📷</button><button id="c_scr" data-scr title="Share screen">🖥</button><button class="lv" data-hangup title="End call">📞</button></div></div><div id="msgs"></div><div id="typ"></div>
-<div id="cmp"><div id="slash"></div><div id="rpl"></div><div class="row">
+<div id="cmp"><div id="upbar"></div><div id="slash"></div><div id="rpl"></div><div class="row">
 <button class="ib" id="att" title="Attach file (max 100 MB)">＋</button><input type="file" id="file" hidden>
 <input id="in" autocomplete="off"><button class="ib" id="emb" title="Emoji">😊</button><button class="ib" id="snd" title="Send">➤</button></div></div></section>
 <aside id="mem"></aside></div></main>
@@ -1892,26 +1902,46 @@ document.addEventListener('input',e=>{
 });
 $('#in').addEventListener('input',e=>renderSlash(e.target.value));
 $('#in').addEventListener('keydown',e=>{if(e.key==='Enter'){send(e.target.value);e.target.value='';$('#slash').classList.remove('on')}});
+let activeUploadXhr=null;
 $('#file').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';
   if(!f||!sb||!curUser)return;
   if(f.size>100*1024*1024){alert('File size must be under 100 MB.');return}
-  $('#typ').textContent='Uploading '+f.name+' ('+fmtBytes(f.size)+')...';
+  const ub=$('#upbar');
+  ub.innerHTML=`<div class="uf-ic">📄</div><div class="uf-mid"><div class="uf-txt">${E(f.name)} <span>— ${fmtBytes(f.size)}</span></div><div class="uf-track"><div class="uf-fill" id="up_fill"></div></div></div><button type="button" class="uf-x" id="up_cancel" title="Cancel upload">✕</button>`;
+  ub.classList.add('on');
   try{
     const safeName=f.name.replace(/[^a-zA-Z0-9._-]/g,'_');
     const path=curUser.id+'/'+Date.now()+'_'+safeName;
-    const{error}=await sb.storage.from('chat-files').upload(path,f,{upsert:false});
-    if(error){
-      $('#typ').textContent='';
-      alert('Upload failed: '+error.message);
-      return;
-    }
+    const cfg=getSbCfg();
+    const{data:{session}}=await sb.auth.getSession();
+    const token=(session&&session.access_token)||cfg.key;
+    await new Promise((resolve,reject)=>{
+      const xhr=new XMLHttpRequest();
+      activeUploadXhr=xhr;
+      xhr.open('POST',cfg.url.replace(/\/$/,'')+'/storage/v1/object/chat-files/'+path);
+      xhr.setRequestHeader('apikey',cfg.key);
+      xhr.setRequestHeader('Authorization','Bearer '+token);
+      xhr.setRequestHeader('x-upsert','false');
+      xhr.upload.onprogress=ev=>{
+        if(ev.lengthComputable){
+          const pct=Math.min(100,Math.round((ev.loaded/ev.total)*100));
+          const fl=$('#up_fill');if(fl)fl.style.width=pct+'%';
+        }
+      };
+      xhr.onload=()=>{activeUploadXhr=null;if(xhr.status>=200&&xhr.status<300)resolve();else{let msg='Upload failed ('+xhr.status+')';try{msg=JSON.parse(xhr.responseText).message||msg}catch(ex){}reject(new Error(msg))}};
+      xhr.onerror=()=>{activeUploadXhr=null;reject(new Error('Network error during upload'))};
+      xhr.onabort=()=>{activeUploadXhr=null;reject(new Error('CANCELLED'))};
+      const uc=$('#up_cancel');if(uc)uc.onclick=()=>xhr.abort();
+      const fd=new FormData();fd.append('cacheControl','3600');fd.append('',f);
+      xhr.send(fd);
+    });
+    ub.classList.remove('on');ub.innerHTML='';
     const{data:{publicUrl}}=sb.storage.from('chat-files').getPublicUrl(path);
-    $('#typ').textContent='';
     await send('',JSON.stringify({url:publicUrl,name:f.name,size:f.size,type:f.type||'application/octet-stream'}));
   }catch(err){
-    $('#typ').textContent='';
-    alert('Upload error: '+err.message);
+    ub.classList.remove('on');ub.innerHTML='';
+    if(err.message!=='CANCELLED')alert('Upload error: '+err.message);
   }
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(bigTileId){bigTileId=null;updateCallUI()}closeM();closeLb();$('#emo').style.display='none';$('#slash').classList.remove('on')}});
