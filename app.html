@@ -589,7 +589,7 @@ async function loadIceConfig(){
   return ICE;
 }
 let bigTileId=null;
-let rtc={active:false,room:null,peerId:null,label:'',peers:{},pcs:{},pendingIce:{},streams:{},localStream:null,scrStream:null,camOn:false,scrOn:false,ch:null,ringCh:null,incoming:null};
+let rtc={active:false,room:null,peerId:null,label:'',peers:{},pcs:{},pendingIce:{},streams:{},peerVidOn:{},localStream:null,scrStream:null,camOn:false,scrOn:false,ch:null,ringCh:null,incoming:null};
 
 function updateCallUI(){
   const bar=$('#callbar'),grid=$('#call-grid');
@@ -607,7 +607,7 @@ function updateCallUI(){
     const v=$('#vid_'+x.id),a=$('#aud_'+x.id);
     if(v&&x.stream){
       v.srcObject=x.stream;
-      const hasVideo=x.stream.getVideoTracks().some(t=>t.readyState==='live'&&t.enabled);
+      const hasVideo=x.stream.getVideoTracks().some(t=>t.readyState==='live'&&t.enabled&&!t.muted)&&(x.self||rtc.peerVidOn[x.id]!==false);
       v.style.display=hasVideo?'block':'none';
       v.muted=true;
       if(hasVideo)v.play().catch(()=>{const b=$('#unblock_av');if(b)b.style.display='inline-flex'});
@@ -653,7 +653,7 @@ function createPeer(pid,pname,initiator){
   if(rtc.localStream){
     rtc.localStream.getAudioTracks().forEach(t=>pc.addTrack(t,rtc.localStream));
     const vTrack=rtc.scrOn&&rtc.scrStream?rtc.scrStream.getVideoTracks()[0]:(rtc.camOn?rtc.localStream.getVideoTracks()[0]:null);
-    if(vTrack)pc.addTrack(vTrack,rtc.scrOn&&rtc.scrStream?rtc.scrStream:rtc.localStream);
+    if(vTrack)pc._vSender=pc.addTrack(vTrack,rtc.scrOn&&rtc.scrStream?rtc.scrStream:rtc.localStream);
   }
   pc.onicecandidate=e=>{if(e.candidate&&rtc.ch)rtc.ch.send({type:'broadcast',event:'ice',payload:{to:pid,from:curUser.id,c:e.candidate}})};
   pc.ontrack=e=>{
@@ -676,22 +676,24 @@ function createPeer(pid,pname,initiator){
 
 function removePeer(pid){
   if(rtc.pcs[pid]){try{rtc.pcs[pid].close()}catch(e){}delete rtc.pcs[pid]}
-  delete rtc.peers[pid];delete rtc.streams[pid];delete rtc.pendingIce[pid];
+  delete rtc.peers[pid];delete rtc.streams[pid];delete rtc.peerVidOn[pid];delete rtc.pendingIce[pid];
   updateCallUI();
 }
 
 async function replaceVideoTrack(newTrack){
   for(const pid of Object.keys(rtc.pcs)){
     const pc=rtc.pcs[pid];
-    const sender=pc.getSenders().find(s=>s.track&&s.track.kind==='video');
+    const sender=pc._vSender||pc.getSenders().find(s=>s.track&&s.track.kind==='video');
     if(sender){
+      pc._vSender=sender;
       await sender.replaceTrack(newTrack||null);
     }else if(newTrack){
-      pc.addTrack(newTrack,rtc.scrOn&&rtc.scrStream?rtc.scrStream:rtc.localStream);
+      pc._vSender=pc.addTrack(newTrack,rtc.scrOn&&rtc.scrStream?rtc.scrStream:rtc.localStream);
       const o=await pc.createOffer();await pc.setLocalDescription(o);
       if(rtc.ch)rtc.ch.send({type:'broadcast',event:'offer',payload:{to:pid,from:curUser.id,name:S.me.name,sdp:pc.localDescription}});
     }
   }
+  if(rtc.ch)rtc.ch.send({type:'broadcast',event:'vstate',payload:{from:curUser.id,on:!!newTrack}});
   updateCallUI();
 }
 
@@ -801,6 +803,7 @@ async function joinCallRoom(roomId,label,withVideo){
       if(pc.remoteDescription)await pc.addIceCandidate(new RTCIceCandidate(payload.c)).catch(()=>{});
       else rtc.pendingIce[payload.from].push(payload.c);
     })
+    .on('broadcast',({event:'vstate'}),({payload})=>{if(payload&&payload.from){rtc.peerVidOn[payload.from]=!!payload.on;updateCallUI()}})
     .on('broadcast',({event:'leave'}),({payload})=>{removePeer(payload.from)})
     .subscribe(status=>{
       if(status==='SUBSCRIBED'){
