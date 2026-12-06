@@ -1670,12 +1670,16 @@ function openSrvSettings(tab){
 }
 let updInfo=null;
 const cmpVer=(a,b)=>{const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0};
+const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.3.4'}catch(e){return'1.3.4'}})();
 async function checkAppUpdate(){
   if(!sb)return;
   try{
-    const cur=(window.electronAPI&&window.electronAPI.getAppVersion)?await window.electronAPI.getAppVersion():'1.0.0';
-    const{data}=await sb.from('app_updates').select('*').eq('id',1).maybeSingle();
+    const isDesk=!!(window.electronAPI&&window.electronAPI.getAppVersion);
+    const cur=isDesk?await window.electronAPI.getAppVersion():MOBILE_VER;
+    const rowId=isDesk?1:2;
+    const{data}=await sb.from('app_updates').select('*').eq('id',rowId).maybeSingle();
     if(data&&data.latest_version&&data.download_url&&cmpVer(data.latest_version,cur)>0){
+      if(!isDesk&&data.download_url.toLowerCase().endsWith('.exe'))return;
       updInfo=data;
       $('#upd_tx').textContent='🚀 VortexChat v'+data.latest_version+' is available!'+(data.notes?' — '+data.notes:'');
       $('#upd').classList.add('on');
@@ -1881,7 +1885,7 @@ document.addEventListener('click',async e=>{
   if(d.squal){scrQual=d.squal;return renderScreenPicker()}
   if(d.ssrc){scrSel=d.ssrc;return renderScreenPicker()}
   if('sgolive' in d){const id=scrSel,q=scrQual;closeM();if(id)await startScreenWith(id,q);return}
-  if('updnow' in d&&updInfo){const b=$('#upd_go');if(b){b.disabled=true;b.textContent='Downloading...'}if(window.electronAPI&&window.electronAPI.installUpdate){await window.electronAPI.installUpdate(updInfo.download_url)}else{window.open(updInfo.download_url,'_blank')}return}
+  if('updnow' in d&&updInfo){const b=$('#upd_go');if(b){b.disabled=true;b.textContent='Updating...'}if(window.electronAPI&&window.electronAPI.installUpdate){await window.electronAPI.installUpdate(updInfo.download_url)}else{try{localStorage.setItem('vortex_app_ver',updInfo.latest_version)}catch(e){}const u=new URL(location.href);u.searchParams.set('v',updInfo.latest_version);setTimeout(()=>location.replace(u.toString()),350)}return}
   if('updclose' in d){$('#upd').classList.remove('on');return}
   if('cl' in d)return closeM();
   if(d.sv2){const m=c.msgs.find(x=>x.id==d.sv2);if(m){m.txt=$('#ev').value;m.ed=1;closeM();msgs(1);if(sb)await sb.from('messages').update({txt:m.txt,ed:true}).eq('id',m.id)}return}
