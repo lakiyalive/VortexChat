@@ -296,6 +296,22 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
 #upbar .uf-fill{height:100%;width:0%;background:var(--ac);border-radius:999px;transition:width .12s ease}
 #upbar .uf-x{color:var(--mu);font-size:16px;padding:4px 6px;border-radius:6px}
 #upbar .uf-x:hover{color:#fff;background:var(--hv)}
+.m-wrap{padding:18px;max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.m-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.m-tabs button{padding:7px 14px;border-radius:8px;font-weight:700;font-size:13px;background:var(--bg2);color:var(--mu)}
+.m-tabs button.on{background:var(--ac);color:#fff}
+.m-row{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--bg2);border:1px solid var(--bd);border-radius:10px}
+.m-row img{width:64px;height:44px;border-radius:6px;object-fit:cover;background:#000;flex:0 0 auto}
+.m-row .m-inf{flex:1;min-width:0}
+.m-row .m-inf b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-row .m-inf small{color:var(--mu);font-size:12px}
+#mplayer{display:none;align-items:center;gap:10px;padding:8px 12px;background:#1e1f22;border-top:1px solid var(--bd)}
+#mplayer.on{display:flex}
+#mplayer .mp-inf{flex:1;min-width:0}
+#mplayer .mp-inf b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mplayer .mp-inf small{color:var(--mu);font-size:11px}
+#m_embed_box{width:100%;aspect-ratio:16/9;max-height:320px;background:#000;border-radius:12px;overflow:hidden;border:1px solid var(--bd)}
+#m_embed_box iframe{width:100%;height:100%;border:0}
 #rail{background:#1e1f22}
 .sv{border-radius:50%;background:#313338;transition:border-radius .15s,background .15s}
 .sv:hover,.sv.on{border-radius:16px;background:var(--ac)}
@@ -317,7 +333,7 @@ body.nv #nav{transform:none}#burger{display:grid}#q{width:100px}.m img{max-width
 <div id="up"></div></aside></div>
 <main id="main"><div id="upd"><span id="upd_tx"></span><span class="sp"></span><button id="upd_go" data-updnow>Update Now</button><button class="dim" data-updclose>Later</button></div><header id="top"></header>
 <div id="bd"><section id="ctr"><div id="callbar"><div id="call-grid"></div><button type="button" id="unblock_av" class="btn" style="display:none;align-self:center;padding:6px 14px;font-size:12px" onclick="document.querySelectorAll('#call-grid video,#call-grid audio').forEach(el=>el.play().catch(()=>{}));this.style.display='none'">🔊 Tap to Hear &amp; See Call</button><div id="vctl" style="padding:4px 0"><button id="c_mute" data-mute title="Mute">🎙</button><button id="c_deaf" data-deaf title="Deafen">🎧</button><button id="c_cam" data-cam title="Camera">📷</button><button id="c_scr" data-scr title="Share screen">🖥</button><button class="lv" data-hangup title="End call">📞</button></div></div><div id="msgs"></div><div id="typ"></div>
-<div id="cmp"><div id="upbar"></div><div id="slash"></div><div id="rpl"></div><div class="row">
+<div id="mplayer"></div><div id="cmp"><div id="upbar"></div><div id="slash"></div><div id="rpl"></div><div class="row">
 <button class="ib" id="att" title="Attach file (max 100 MB)">＋</button><input type="file" id="file" hidden>
 <input id="in" autocomplete="off"><button class="ib" id="emb" title="Emoji">😊</button><button class="ib" id="snd" title="Send">➤</button></div></div></section>
 <aside id="mem"></aside></div></main>
@@ -371,7 +387,7 @@ function rail(){
   $('#rail').innerHTML=S.sv.map(v=>v.id==='home'?
     `<button class="sv ${S.cur[0]==='home'?'on':''}" data-sv="home" title="Home">${LG(30)}</button><div class="sep"></div>`:
     `<button class="sv ${v.id===S.cur[0]?'on':''}" data-sv="${E(v.id)}" title="${E(v.name)}">${getSrvMeta(v.id).icon?`<img src="${getSrvMeta(v.id).icon}" alt="">`:E(v.name.split(' ').map(w=>w[0]).join('').slice(0,3))}</button>`
-  ).join('')+`<button class="sv" data-add title="Create or join a server">＋</button>`;
+  ).join('')+`<button class="sv ${musicMode?'on':''}" data-music title="VortexChat Music">🎵</button><button class="sv" data-add title="Create or join a server">＋</button>`;
 }
 
 const ROLE_PERMS=[
@@ -524,7 +540,112 @@ function msgs(keep){
   if(!keep)el.scrollTop=el.scrollHeight;
 }
 
-function all(){rail();side();topbar();members();msgs();const c=ch(),v=sv(),cm=c&&v.id!=='home'?getChMeta(c.id):{},canSend=c?(c.type==='dm'||(hasPerm('send')&&!(cm.readonly&&!hasPerm('admin')))):true,canAtt=c?(c.type==='dm'||hasPerm('attach')):true;$('#in').disabled=!canSend;$('#snd').disabled=!canSend;$('#att').disabled=!canSend||!canAtt;$('#in').placeholder=!canSend?'You do not have permission to send messages in this channel.':(c?(c.type==='dm'?'Message @'+c.name:'Message #'+c.name):'Message');save()}
+
+let musicMode=(S.cur[0]==='music'),musicTab='search',musicQ='',musicResults=[],musicLoading=false,musicErr='',nowSong=null,curPlIdx=0;
+function getPls(){try{return JSON.parse(localStorage.getItem('drifthub_playlists')||'[{"name":"My Favorites","songs":[]}]')}catch(e){return[{name:'My Favorites',songs:[]}]}}
+function savePls(pls){try{localStorage.setItem('drifthub_playlists',JSON.stringify(pls))}catch(e){}}
+let pls=getPls();
+function ytIdFromUrl(u){
+  const m=String(u||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+  return m?m[1]:null;
+}
+async function searchYouTubeSongs(q){
+  q=(q||'').trim();if(!q)return;
+  musicQ=q;musicErr='';
+  const directId=ytIdFromUrl(q);
+  if(directId){
+    musicResults=[{id:directId,title:'YouTube Track ('+directId+')',author:'YouTube',thumb:'https://i.ytimg.com/vi/'+directId+'/hqdefault.jpg'}];
+    renderMusicView();return;
+  }
+  musicLoading=true;renderMusicView();
+  const apis=[
+    'https://pipedapi.kavin.rocks/search?q='+encodeURIComponent(q)+'&filter=music_songs',
+    'https://api.piped.private.coffee/search?q='+encodeURIComponent(q)+'&filter=music_songs',
+    'https://invidious.fdn.fr/api/v1/search?q='+encodeURIComponent(q)+'&type=video',
+    'https://inv.nadeko.net/api/v1/search?q='+encodeURIComponent(q)+'&type=video'
+  ];
+  let found=null;
+  for(const url of apis){
+    try{
+      const ctrl=new AbortController();const tid=setTimeout(()=>ctrl.abort(),5500);
+      const res=await fetch(url,{signal:ctrl.signal});clearTimeout(tid);
+      if(!res.ok)continue;
+      const d=await res.json();
+      const items=Array.isArray(d)?d:(d.items||[]);
+      if(items.length){
+        found=items.slice(0,20).map(it=>{
+          const vid=it.videoId||(it.url?ytIdFromUrl('https://youtube.com'+it.url)||it.url.split('v=')[1]:'');
+          if(!vid)return null;
+          return{id:vid,title:it.title||'Song',author:it.uploaderName||it.author||'YouTube',thumb:'https://i.ytimg.com/vi/'+vid+'/hqdefault.jpg'};
+        }).filter(Boolean);
+        if(found.length)break;
+      }
+    }catch(e){}
+  }
+  musicLoading=false;
+  if(found&&found.length){musicResults=found}
+  else{musicResults=[];musicErr='Could not reach public search servers right now. You can paste any YouTube song link above (e.g. https://youtu.be/...) to play & save it to playlists!'}
+  renderMusicView();
+}
+function playMusicTrack(song,plIndex,songIndex){
+  if(!song||!song.id)return;
+  nowSong={...song,plIndex,songIndex};
+  const mp=$('#mplayer');
+  if(mp){
+    mp.classList.add('on');
+    mp.innerHTML=`<img src="${E(song.thumb)}" style="width:36px;height:36px;border-radius:6px;object-fit:cover"><div class="mp-inf"><b>🎵 ${E(song.title)}</b><small>${E(song.author||'YouTube')}</small></div>${plIndex!==undefined?`<button class="ib" data-mnext title="Next song">⏭</button>`:''}<button class="ib" data-mopen title="Open player">📺</button><button class="ib" data-mstop title="Stop">✕</button>`;
+  }
+  let bg=$('#m_bg_frame');
+  if(!bg){bg=document.createElement('iframe');bg.id='m_bg_frame';bg.allow='autoplay; encrypted-media';bg.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-99px';document.body.appendChild(bg)}
+  const src='https://www.youtube.com/embed/'+encodeURIComponent(song.id)+'?autoplay=1&rel=0';
+  if(musicMode&&musicTab==='player'){renderMusicView()}else{bg.src=src}
+}
+function stopMusicTrack(){
+  nowSong=null;
+  const mp=$('#mplayer');if(mp){mp.classList.remove('on');mp.innerHTML=''}
+  const bg=$('#m_bg_frame');if(bg)bg.src='about:blank';
+  if(musicMode)renderMusicView();
+}
+function renderMusicView(){
+  if(!musicMode)return;
+  $('#mem').style.display='none';
+  $('#cmp').style.display='none';
+  $('#typ').style.display='none';
+  $('#top').innerHTML=`<button class="ib" id="burger" data-burger>☰</button><span>🎵 VortexChat Music</span><span class="sp"></span><button class="btn g" style="padding:5px 10px;font-size:12px" data-sv="home">← Back to Chat</button>`;
+  const el=$('#msgs');
+  let body='';
+  if(musicTab==='search'){
+    body=`<div style="display:flex;gap:8px"><input id="m_q" placeholder="Search any YouTube song or paste YouTube link..." value="${E(musicQ)}" style="flex:1"><button class="btn" id="m_go">Search</button></div>
+    ${musicLoading?'<p class="empty" style="padding:20px">Searching YouTube songs...</p>':''}
+    ${musicErr?`<p style="color:var(--wa);font-size:13px">${E(musicErr)} <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(musicQ)}" target="_blank" rel="noopener noreferrer" style="color:var(--ac2);text-decoration:underline">Open on YouTube ↗</a></p>`:''}
+    <div style="display:flex;flex-direction:column;gap:8px">${musicResults.map((r,idx)=>`<div class="m-row"><img src="${E(r.thumb)}" alt=""><div class="m-inf"><b>${E(r.title)}</b><small>${E(r.author)}</small></div><button class="btn" style="padding:6px 12px;font-size:12px" data-mplay="${idx}">▶ Play</button><button class="btn g" style="padding:6px 10px;font-size:12px" data-maddpl="${idx}">＋ Playlist</button></div>`).join('')}</div>`;
+  }else if(musicTab==='playlists'){
+    const pl=pls[curPlIdx]||pls[0];
+    body=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <select id="m_plsel" style="flex:1">${pls.map((p,i)=>`<option value="${i}" ${i===curPlIdx?'selected':''}>${E(p.name)} (${p.songs.length} songs)</option>`).join('')}</select>
+      <input id="m_newpl" placeholder="New playlist name" style="width:170px">
+      <button class="btn" data-mcreatepl>＋ Create</button>
+    </div>
+    ${pl&&pl.songs.length?`<div style="display:flex;gap:8px"><button class="btn" data-mplayall>▶ Play Playlist</button>${pls.length>1?`<button class="btn d" data-mdelpl>Delete Playlist</button>`:''}</div>
+    <div style="display:flex;flex-direction:column;gap:8px">${pl.songs.map((r,si)=>`<div class="m-row"><img src="${E(r.thumb)}" alt=""><div class="m-inf"><b>${E(r.title)}</b><small>${E(r.author)}</small></div><button class="btn" style="padding:6px 12px;font-size:12px" data-mplsong="${si}">▶ Play</button><button class="ib" data-mrmsong="${si}" title="Remove">🗑</button></div>`).join('')}</div>`:'<p class="empty" style="padding:20px">This playlist is empty. Search for songs and click <b>＋ Playlist</b> to add them!</p>'}`;
+  }else{
+    body=nowSong?`<div id="m_embed_box"><iframe src="https://www.youtube.com/embed/${encodeURIComponent(nowSong.id)}?autoplay=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe></div>
+    <div class="m-row"><div class="m-inf"><b>${E(nowSong.title)}</b><small>${E(nowSong.author)}</small></div>${nowSong.plIndex!==undefined?`<button class="btn" data-mnext>⏭ Next Song</button>`:''}<button class="btn d" data-mstop>⏹ Stop</button></div>`:'<p class="empty" style="padding:24px">No song playing right now. Search or pick a song from your playlist!</p>';
+  }
+  el.innerHTML=`<div class="m-wrap">
+    <div class="m-tabs">
+      <button class="${musicTab==='search'?'on':''}" data-mtab="search">🔍 Search Songs</button>
+      <button class="${musicTab==='playlists'?'on':''}" data-mtab="playlists">📃 Playlists (${pls.length})</button>
+      <button class="${musicTab==='player'?'on':''}" data-mtab="player">▶ Now Playing</button>
+    </div>
+    ${body}
+  </div>`;
+  const mq=$('#m_q'),mgo=$('#m_go'),plsel=$('#m_plsel');
+  if(mgo&&mq){mgo.onclick=()=>searchYouTubeSongs(mq.value);mq.onkeydown=e=>{if(e.key==='Enter')searchYouTubeSongs(mq.value)}}
+  if(plsel)plsel.onchange=()=>{curPlIdx=+plsel.value;renderMusicView()};
+  if(musicTab==='player'&&nowSong){const bg=$('#m_bg_frame');if(bg)bg.src='about:blank'}
+}
+function all(){if(musicMode){rail();side();renderMusicView();return}rail();side();topbar();members();msgs();const c=ch(),v=sv(),cm=c&&v.id!=='home'?getChMeta(c.id):{},canSend=c?(c.type==='dm'||(hasPerm('send')&&!(cm.readonly&&!hasPerm('admin')))):true,canAtt=c?(c.type==='dm'||hasPerm('attach')):true;$('#in').disabled=!canSend;$('#snd').disabled=!canSend;$('#att').disabled=!canSend||!canAtt;$('#in').placeholder=!canSend?'You do not have permission to send messages in this channel.':(c?(c.type==='dm'?'Message @'+c.name:'Message #'+c.name):'Message');save()}
 function go(s,c){S.cur=[s,c];const x=ch();if(x)x.unread=0;reply=null;rp();find='';$('#typ').textContent='';document.body.classList.remove('nv');all();if(x&&x.type!=='voice')loadRoomMessages(x)}
 function rp(){const e=$('#rpl');e.style.display=reply?'block':'none';e.innerHTML=reply?`Replying to <b>${E(reply.u)}</b> <button data-x>✕</button>`:''}
 
@@ -1582,14 +1703,11 @@ function openSrvSettings(tab){
 }
 let updInfo=null;
 const cmpVer=(a,b)=>{const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0};
-const ANDROID_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.2.1'}catch(e){return'1.2.1'}})();
 async function checkAppUpdate(){
   if(!sb)return;
   try{
-    const isDesk=!!(window.electronAPI&&window.electronAPI.getAppVersion);
-    const cur=isDesk?await window.electronAPI.getAppVersion():ANDROID_VER;
-    const rowId=isDesk?1:2;
-    const{data}=await sb.from('app_updates').select('*').eq('id',rowId).maybeSingle();
+    const cur=(window.electronAPI&&window.electronAPI.getAppVersion)?await window.electronAPI.getAppVersion():'1.0.0';
+    const{data}=await sb.from('app_updates').select('*').eq('id',1).maybeSingle();
     if(data&&data.latest_version&&data.download_url&&cmpVer(data.latest_version,cur)>0){
       updInfo=data;
       $('#upd_tx').textContent='🚀 VortexChat v'+data.latest_version+' is available!'+(data.notes?' — '+data.notes:'');
@@ -1684,6 +1802,18 @@ document.addEventListener('click',async e=>{
   if(!t)return;
   const d=t.dataset,c=ch();
   if('logout' in d)return logout();
+  if('music' in d){musicMode=true;all();return}
+  if(d.mtab){musicTab=d.mtab;renderMusicView();return}
+  if(d.mplay!==undefined){const r=musicResults[+d.mplay];if(r){musicTab='player';playMusicTrack(r)}return}
+  if(d.maddpl!==undefined){const r=musicResults[+d.maddpl];if(!r)return;const pl=pls[curPlIdx]||pls[0];if(!pl.songs.some(x=>x.id===r.id)){pl.songs.push(r);savePls(pls)}alert('Added "'+r.title+'" to '+pl.name);return}
+  if('mcreatepl' in d){const nm=$('#m_newpl')?$('#m_newpl').value.trim():'';if(!nm)return;pls.push({name:nm,songs:[]});curPlIdx=pls.length-1;savePls(pls);renderMusicView();return}
+  if('mdelpl' in d){if(pls.length>1){pls.splice(curPlIdx,1);curPlIdx=0;savePls(pls);renderMusicView()}return}
+  if('mplayall' in d){const pl=pls[curPlIdx];if(pl&&pl.songs.length){musicTab='player';playMusicTrack(pl.songs[0],curPlIdx,0)}return}
+  if(d.mplsong!==undefined){const pl=pls[curPlIdx];if(pl&&pl.songs[+d.mplsong]){musicTab='player';playMusicTrack(pl.songs[+d.mplsong],curPlIdx,+d.mplsong)}return}
+  if(d.mrmsong!==undefined){const pl=pls[curPlIdx];if(pl){pl.songs.splice(+d.mrmsong,1);savePls(pls);renderMusicView()}return}
+  if('mnext' in d&&nowSong&&nowSong.plIndex!==undefined){const pl=pls[nowSong.plIndex];if(pl&&pl.songs.length){const ni=(nowSong.songIndex+1)%pl.songs.length;playMusicTrack(pl.songs[ni],nowSong.plIndex,ni)}return}
+  if('mopen' in d){musicMode=true;musicTab='player';all();return}
+  if('mstop' in d){stopMusicTrack();return}
   if('savesb' in d){
     const url=$('#sb_url').value.trim(),key=$('#sb_key').value.trim();
     if(!url||!key)return;
@@ -1691,8 +1821,8 @@ document.addEventListener('click',async e=>{
     closeM();renderAuth();return;
   }
   if(t.closest('#emo')){if(emoCb)emoCb(t.textContent);em.style.display='none';return}
-  if(d.sv){const v=S.sv.find(x=>x.id===d.sv);return go(v.id,v.id==='home'?'':(v.ch[0]?v.ch[0].id:''))}
-  if('friends' in d)return go('home','');
+  if(d.sv){musicMode=false;const v=S.sv.find(x=>x.id===d.sv);return go(v.id,v.id==='home'?'':(v.ch[0]?v.ch[0].id:''))}
+  if('friends' in d){musicMode=false;return go('home','')}
   if(d.ftab){ftab=d.ftab;return all()}
   if('find' in d||'newdm' in d){
     const fr=S.friends||[];const dms=S.sv[0].ch;
@@ -1719,7 +1849,7 @@ document.addEventListener('click',async e=>{
   }
   if(d.acc){await sb.from('friends').update({status:'accepted'}).eq('id',d.acc);if(rtCh){try{rtCh.send({type:'broadcast',event:'frsync',payload:{}})}catch(e){}}await syncFriendsAndDMs();return all()}
   if(d.dec||d.rmf){await sb.from('friends').delete().eq('id',d.dec||d.rmf);if(rtCh){try{rtCh.send({type:'broadcast',event:'frsync',payload:{}})}catch(e){}}await syncFriendsAndDMs();return all()}
-  if(d.ch)return go(S.cur[0],d.ch);
+  if(d.ch){musicMode=false;return go(S.cur[0],d.ch)}
   if(d.dm){
     closeM();
     const f=fnd(d.dm)||(d.uid&&S.profiles[d.uid]?{id:d.uid,name:S.profiles[d.uid].display_name}:null);
@@ -1761,7 +1891,7 @@ document.addEventListener('click',async e=>{
   if(d.squal){scrQual=d.squal;return renderScreenPicker()}
   if(d.ssrc){scrSel=d.ssrc;return renderScreenPicker()}
   if('sgolive' in d){const id=scrSel,q=scrQual;closeM();if(id)await startScreenWith(id,q);return}
-  if('updnow' in d&&updInfo){const b=$('#upd_go');if(b){b.disabled=true;b.textContent='Updating...'}if(window.electronAPI&&window.electronAPI.installUpdate){await window.electronAPI.installUpdate(updInfo.download_url)}else{try{localStorage.setItem('vortex_app_ver',updInfo.latest_version)}catch(e){}const u=new URL(location.href);u.searchParams.set('v',updInfo.latest_version);setTimeout(()=>location.replace(u.toString()),400)}return}
+  if('updnow' in d&&updInfo){const b=$('#upd_go');if(b){b.disabled=true;b.textContent='Downloading...'}if(window.electronAPI&&window.electronAPI.installUpdate){await window.electronAPI.installUpdate(updInfo.download_url)}else{window.open(updInfo.download_url,'_blank')}return}
   if('updclose' in d){$('#upd').classList.remove('on');return}
   if('cl' in d)return closeM();
   if(d.sv2){const m=c.msgs.find(x=>x.id==d.sv2);if(m){m.txt=$('#ev').value;m.ed=1;closeM();msgs(1);if(sb)await sb.from('messages').update({txt:m.txt,ed:true}).eq('id',m.id)}return}
