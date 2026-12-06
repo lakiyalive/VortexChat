@@ -306,7 +306,7 @@ body.nv #nav{transform:none}#burger{display:grid}#q{width:100px}.m img{max-width
 <aside id="side"><div id="sh"></div><div id="chs"></div><div id="vc"></div>
 <div id="up"></div></aside></div>
 <main id="main"><div id="upd"><span id="upd_tx"></span><span class="sp"></span><button id="upd_go" data-updnow>Update Now</button><button class="dim" data-updclose>Later</button></div><header id="top"></header>
-<div id="bd"><section id="ctr"><div id="callbar"><div id="call-grid"></div><div id="vctl" style="padding:4px 0"><button id="c_mute" data-mute title="Mute">🎙</button><button id="c_deaf" data-deaf title="Deafen">🎧</button><button id="c_cam" data-cam title="Camera">📷</button><button id="c_scr" data-scr title="Share screen">🖥</button><button class="lv" data-hangup title="End call">📞</button></div></div><div id="msgs"></div><div id="typ"></div>
+<div id="bd"><section id="ctr"><div id="callbar"><div id="call-grid"></div><button type="button" id="unblock_av" class="btn" style="display:none;align-self:center;padding:6px 14px;font-size:12px" onclick="document.querySelectorAll('#call-grid video,#call-grid audio').forEach(el=>el.play().catch(()=>{}));this.style.display='none'">🔊 Tap to Hear &amp; See Call</button><div id="vctl" style="padding:4px 0"><button id="c_mute" data-mute title="Mute">🎙</button><button id="c_deaf" data-deaf title="Deafen">🎧</button><button id="c_cam" data-cam title="Camera">📷</button><button id="c_scr" data-scr title="Share screen">🖥</button><button class="lv" data-hangup title="End call">📞</button></div></div><div id="msgs"></div><div id="typ"></div>
 <div id="cmp"><div id="slash"></div><div id="rpl"></div><div class="row">
 <button class="ib" id="att" title="Attach file (max 100 MB)">＋</button><input type="file" id="file" hidden>
 <input id="in" autocomplete="off"><button class="ib" id="emb" title="Emoji">😊</button><button class="ib" id="snd" title="Send">➤</button></div></div></section>
@@ -581,7 +581,7 @@ function updateCallUI(){
   const peerList=Object.values(rtc.peers).map(p=>({id:p.id,name:p.name,stream:rtc.streams[p.id]||null,self:false,scr:false,ringing:false}));
   if(rtc.peerId&&!rtc.peers[rtc.peerId]){const rp=S.profiles[rtc.peerId]||fnd(rtc.peerId);peerList.push({id:rtc.peerId,name:rp?(rp.display_name||rp.name):rtc.label.replace(/^@/,''),stream:null,self:false,scr:false,ringing:true})}
   const entries=[{id:S.me.id,name:S.me.name,stream:rtc.scrOn?rtc.scrStream:(rtc.camOn?rtc.localStream:null),self:true,scr:rtc.scrOn,ringing:false},...peerList];
-  grid.innerHTML=entries.map(x=>`<div class="tile ${x.scr?'scr':''} ${x.ringing?'ringing':''} ${bigTileId===x.id?'big':''}" data-u="${E(x.name)}">${x.stream?`<button type="button" class="tile-z" data-ztile="${E(x.id)}" title="Resize">${bigTileId===x.id?'🗕 Shrink':'⛶ Fullscreen'}</button>`:''}${av(x.name,'',x.id)}<video id="vid_${E(x.id)}" autoplay playsinline muted style="display:none"></video>${x.self?'':`<audio id="aud_${E(x.id)}" autoplay playsinline></audio>`}<em>${E(x.name)}${x.self?(S.mute?' (Muted)':' (You)'):(x.ringing?' · Ringing...':'')}</em></div>`).join('');
+  grid.innerHTML=entries.map(x=>`<div class="tile ${x.scr?'scr':''} ${x.ringing?'ringing':''} ${bigTileId===x.id?'big':''}" data-u="${E(x.name)}">${x.stream?`<button type="button" class="tile-z" data-ztile="${E(x.id)}" title="Resize">${bigTileId===x.id?'🗕 Shrink':'⛶ Fullscreen'}</button>`:''}${av(x.name,'',x.id)}<video id="vid_${E(x.id)}" autoplay playsinline muted poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" style="display:none"></video>${x.self?'':`<audio id="aud_${E(x.id)}" autoplay playsinline></audio>`}<em>${E(x.name)}${x.self?(S.mute?' (Muted)':' (You)'):(x.ringing?' · Ringing...':'')}</em></div>`).join('');
   entries.forEach(x=>{
     const v=$('#vid_'+x.id),a=$('#aud_'+x.id);
     if(v&&x.stream){
@@ -589,12 +589,12 @@ function updateCallUI(){
       const hasVideo=x.stream.getVideoTracks().some(t=>t.readyState==='live'&&t.enabled);
       v.style.display=hasVideo?'block':'none';
       v.muted=true;
-      if(hasVideo)v.play().catch(()=>{});
+      if(hasVideo)v.play().catch(()=>{const b=$('#unblock_av');if(b)b.style.display='inline-flex'});
     }
     if(a&&x.stream){
       a.srcObject=x.stream;
       a.muted=!!S.deaf;
-      a.play().catch(()=>{});
+      a.play().catch(()=>{const b=$('#unblock_av');if(b)b.style.display='inline-flex'});
     }
   });
 }
