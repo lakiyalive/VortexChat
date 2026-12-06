@@ -368,7 +368,9 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
   #side{background:#121216;flex:1;width:auto;border-top-left-radius:18px;overflow:hidden}
   #nav{display:flex;position:fixed;inset:0 0 calc(58px + env(safe-area-inset-bottom,0px)) 0;width:100vw!important;max-width:100vw!important;z-index:30;transform:translateX(-100%);transition:transform .2s ease;background:#000}
   body.nv #nav{transform:translateX(0)!important}
-  #main{width:100vw;padding-bottom:calc(58px + env(safe-area-inset-bottom,0px));background:#0b0c10}
+  #main{width:100vw;padding-bottom:env(safe-area-inset-bottom,0px);background:#0b0c10}
+  body.nv #main,body.mob-keep-nav #main{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+  body:not(.nv):not(.mob-keep-nav) #mobnav{display:none}
   #top{height:54px;padding:0 10px;gap:8px;background:#0e0f13;border-bottom:1px solid #1e1f24}
   #top #q{display:none}
   #cmp{margin:0 8px 8px;padding:8px 10px;border-radius:22px;background:#1a1b20}
@@ -769,7 +771,21 @@ function openStatusViewer(uid,idx=0){
   if(item.kind==='video'){const vd=$('#stv_vid');if(vd)vd.onended=goNext}
   else{stTimer=setTimeout(goNext,6000)}
 }
-function all(){if(statusMode){rail();side();renderStatusView();return}rail();side();topbar();members();msgs();const c=ch(),v=sv(),cm=c&&v.id!=='home'?getChMeta(c.id):{},canSend=c?(c.type==='dm'||hasChPerm('send',c.id)):true,canAtt=c?(c.type==='dm'||hasChPerm('attach',c.id)):true;$('#in').disabled=!canSend;$('#snd').disabled=!canSend;$('#att').disabled=!canSend||!canAtt;$('#in').placeholder=!canSend?'You do not have permission to send messages in this channel.':(c?(c.type==='dm'?'Message @'+c.name:'Message #'+c.name):'Message');save()}
+function updateMobNav(){
+  if(innerWidth>760)return;
+  const isNv=document.body.classList.contains('nv');
+  const isFr=sv().id==='home'&&!ch()&&!statusMode;
+  document.body.classList.toggle('mob-keep-nav',isFr||statusMode);
+  const mb=$('#mobnav');
+  if(mb){
+    const btns=mb.querySelectorAll('button');
+    if(btns[0])btns[0].classList.toggle('on',isNv);
+    if(btns[1])btns[1].classList.toggle('on',!isNv&&isFr);
+    if(btns[2])btns[2].classList.toggle('on',!isNv&&statusMode);
+    if(btns[3])btns[3].classList.toggle('on',false);
+  }
+}
+function all(){updateMobNav();if(statusMode){rail();side();renderStatusView();return}rail();side();topbar();members();msgs();const c=ch(),v=sv(),cm=c&&v.id!=='home'?getChMeta(c.id):{},canSend=c?(c.type==='dm'||hasChPerm('send',c.id)):true,canAtt=c?(c.type==='dm'||hasChPerm('attach',c.id)):true;$('#in').disabled=!canSend;$('#snd').disabled=!canSend;$('#att').disabled=!canSend||!canAtt;$('#in').placeholder=!canSend?'You do not have permission to send messages in this channel.':(c?(c.type==='dm'?'Message @'+c.name:'Message #'+c.name):'Message');save()}
 function go(s,c){S.cur=[s,c];const x=ch();if(x)x.unread=0;reply=null;rp();find='';$('#typ').textContent='';document.body.classList.remove('nv');all();if(x&&x.type!=='voice')loadRoomMessages(x)}
 function rp(){const e=$('#rpl');e.style.display=reply?'block':'none';e.innerHTML=reply?`Replying to <b>${E(reply.u)}</b> <button data-x>✕</button>`:''}
 
@@ -1609,7 +1625,7 @@ function openAboutModal(){
   const mdEl=$('#md');mdEl.classList.remove('pe-modal','ss-modal');
   mdEl.innerHTML=`<div style="text-align:center;margin-bottom:10px">${LG(52)}</div>
   <h3 style="text-align:center;margin-bottom:2px">About VortexChat</h3>
-  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.5.2 • Real-time Chat, Voice, Video & Gaming</p>
+  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.5.3 • Real-time Chat, Voice, Video & Gaming</p>
   <div class="dev-card">
     <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2)">Developers</div>
     <div class="dev-names">LAKINDU NIMSARA<br>&amp;<br>UMAYANGANA METHUSHALANI</div>
@@ -1777,7 +1793,7 @@ function openUserSettings(tab){
       ${LG(52)}
       <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2);margin-top:8px">Developers</div>
       <div class="dev-names">LAKINDU NIMSARA &amp; UMAYANGANA METHUSHALANI</div>
-      <div style="color:var(--mu);font-size:12.5px">Version 1.5.2</div>
+      <div style="color:var(--mu);font-size:12.5px">Version 1.5.3</div>
     </div>
     <div class="ss-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <div><b>Developer Phone &amp; WhatsApp</b><span>078 530 5993</span></div>
@@ -2536,7 +2552,7 @@ function openSrvSettings(tab){
 }
 let updInfo=null;
 const cmpVer=(a,b)=>{const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0};
-const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.5.2'}catch(e){return'1.5.2'}})();
+const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.5.3'}catch(e){return'1.5.3'}})();
 async function checkAppUpdate(){
   if(!sb)return;
   try{
@@ -2639,6 +2655,17 @@ document.addEventListener('change',e=>{
   if(d.usinp){saveUS({[d.usinp]:t.value})}
   if(t.id==='uring'&&usTab==='notif'){S.ringtone=t.value;save();showToast('Ringtone updated')}
 });
+
+
+let _tx0=0,_ty0=0;
+document.addEventListener('touchstart',e=>{if(e.touches.length===1){_tx0=e.touches[0].clientX;_ty0=e.touches[0].clientY}},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(innerWidth>760||!e.changedTouches.length)return;
+  const dx=e.changedTouches[0].clientX-_tx0,dy=Math.abs(e.changedTouches[0].clientY-_ty0);
+  if(dx>75&&dy<45&&!document.body.classList.contains('nv')&&$('#ov').style.display!=='grid'){
+    document.body.classList.add('nv');all();
+  }
+},{passive:true});
 
 document.addEventListener('click',async e=>{
   if(e.target.id==='lb'||e.target.closest('[data-lbclose]'))return closeLb();
@@ -2777,7 +2804,7 @@ document.addEventListener('click',async e=>{
     if(!x){x={id:'dm_'+f.id,roomId:rid,peerId:f.id,name:f.name,type:'dm',msgs:[]};home.ch.push(x)}
     return go('home',x.id);
   }
-  if('burger' in d)return document.body.classList.toggle('nv');
+  if('burger' in d){document.body.classList.toggle('nv');return all()}
   if('mem' in d){S.mem=!S.mem;return all()}
   if('mute' in d){S.mute=!S.mute;if(S.mute===0)S.deaf=0;if(rtc.localStream)rtc.localStream.getAudioTracks().forEach(t=>t.enabled=!S.mute);updateCallUI();return all()}
   if('deaf' in d){S.deaf=!S.deaf;if(S.deaf)S.mute=1;if(rtc.localStream)rtc.localStream.getAudioTracks().forEach(t=>t.enabled=!S.mute);updateCallUI();return all()}
