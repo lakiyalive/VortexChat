@@ -76,10 +76,19 @@ input,select{font:inherit;color:var(--tx);background:var(--bg0);border:1px solid
 .trn-meta{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;background:var(--bg0);border-radius:10px;padding:8px 10px}
 .trn-meta div b{display:block;font-size:13px;color:var(--tx)}
 
-.trn-player-wrap{background:#000;border:1px solid rgba(229,72,77,.5);border-radius:14px;overflow:hidden;margin-bottom:4px}
+.trn-player-wrap{background:#000;border:1px solid rgba(229,72,77,.5);border-radius:14px;overflow:hidden;margin-bottom:4px;flex-shrink:0}
 .trn-player-hdr{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:rgba(229,72,77,.15);font-size:13px;font-weight:800}
-.trn-player-16x9{position:relative;width:100%;padding-top:56.25%;background:#000}
-.trn-player-16x9 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.trn-player-16x9{position:relative;width:100%;height:520px;background:#000;display:flex}
+@media(max-width:760px){.trn-player-16x9{height:260px}}
+.trn-player-16x9 iframe{width:100%;height:100%;border:0;display:block}
+.trn-player-16x9 webview{flex:1;width:100%;height:100%;border:0;display:inline-flex}
+
+
+.trn-teams{background:var(--bg0);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.trn-team-row{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700}
+.trn-team-logo{width:26px;height:26px;border-radius:6px;object-fit:cover;background:var(--bg3);flex:none}
+#vrec.rec{background:var(--er)!important;color:#fff!important;animation:pulseRec 1s infinite}
+@keyframes pulseRec{0%,100%{opacity:1}50%{opacity:.65}}
 
 .trn-room{background:rgba(35,165,90,.12);border:1px solid rgba(35,165,90,.35);border-radius:10px;padding:8px 10px;font-size:12.5px}
 
@@ -451,7 +460,7 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
 <div id="bd"><section id="ctr"><div id="callbar"><div id="call-grid"></div><button type="button" id="unblock_av" class="btn" style="display:none;align-self:center;padding:6px 14px;font-size:12px" onclick="document.querySelectorAll('#call-grid video,#call-grid audio').forEach(el=>el.play().catch(()=>{}));this.style.display='none'">🔊 Tap to Hear &amp; See Call</button><div id="vctl" style="padding:4px 0"><button id="c_mute" data-mute title="Mute">🎙</button><button id="c_deaf" data-deaf title="Deafen">🎧</button><button id="c_cam" data-cam title="Camera">📷</button><button id="c_scr" data-scr title="Share screen">🖥</button><button class="lv" data-hangup title="End call">📞</button></div></div><div id="msgs"></div><div id="typ"></div>
 <div id="cmp"><div id="upbar"></div><div id="slash"></div><div id="rpl"></div><div class="row">
 <button class="ib" id="att" title="Attach file (max 100 MB)">＋</button><input type="file" id="file" hidden>
-<input id="in" autocomplete="off"><button class="ib" id="emb" title="Emoji">😊</button><button class="ib" id="snd" title="Send">➤</button></div></div></section>
+<input id="in" autocomplete="off"><button class="ib" id="emb" title="Emoji">😊</button><button class="ib" id="vrec" title="Record Voice Message">🎙</button><button class="ib" id="snd" title="Send">➤</button></div></div></section>
 <aside id="mem"></aside></div></main>
 <nav id="mobnav" aria-label="Mobile Navigation">
   <button type="button" data-mb_srv><span>🏠</span><span>Home</span></button>
@@ -732,13 +741,13 @@ function msgs(keep){
 
 
 
-let activeLiveTid=null;
+let activeLiveTid=null,altLiveMode=false;
 function getLiveEmbedUrl(raw){
   const u=String(raw||'').trim();if(!u)return null;
   let m=u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
-  if(m)return{type:'yt',src:'https://www.youtube.com/embed/'+m[1]+'?autoplay=1&rel=0&playsinline=1'};
+  if(m)return{type:'yt',src:'https://www.youtube-nocookie.com/embed/'+m[1]+'?autoplay=1&rel=0&playsinline=1'};
   m=u.match(/youtube\.com\/channel\/(UC[A-Za-z0-9_-]+)/);
-  if(m)return{type:'yt',src:'https://www.youtube.com/embed/live_stream?channel='+m[1]+'&autoplay=1'};
+  if(m)return{type:'yt',src:'https://www.youtube-nocookie.com/embed/live_stream?channel='+m[1]+'&autoplay=1'};
   if(/facebook\.com|fb\.watch/i.test(u)){
     return{type:'fb',src:'https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(u)+'&show_text=false&autoplay=true'};
   }
@@ -748,12 +757,38 @@ function getLiveEmbedUrl(raw){
 }
 
 let tournMode=false,tournList=[],previewEveryone=false;
+let tournOrgCfg={pin:'LAKIYA2026',kicked:[]},tournOrgLogins=[];
+function isMainOwner(){
+  const em=(curUser&&curUser.email||'').toLowerCase();
+  return em==='lakindunimsara790@gmail.com';
+}
 function isAppOwner(){
-  const em=(curUser&&curUser.email||'').toLowerCase(),un=(S.me.username||'').toLowerCase();
-  return em==='lakindunimsara790@gmail.com'||un==='lakindunimsara'||un==='lakindunimsars'||un==='lakiyalive'||localStorage.getItem('vx_owner_pin')==='1';
+  if(isMainOwner())return true;
+  if(!curUser)return false;
+  if((tournOrgCfg.kicked||[]).includes(curUser.id))return false;
+  return localStorage.getItem('vx_owner_pin_val')===tournOrgCfg.pin;
+}
+async function syncTournOrgCfg(){
+  if(!sb)return;
+  try{
+    const{data}=await sb.from('app_updates').select('*').eq('id',6).maybeSingle();
+    if(data){
+      let k=[];try{k=JSON.parse(data.notes||'[]')}catch(e){}
+      tournOrgCfg={pin:String(data.latest_version||'LAKIYA2026'),kicked:Array.isArray(k)?k:[]};
+    }
+    const{data:logs}=await sb.from('messages').select('*').eq('room_id','tournaments:orgs').order('created_at',{ascending:false}).limit(40);
+    const seen=new Set();tournOrgLogins=[];
+    (logs||[]).forEach(r=>{
+      if(r.sender_id&&!seen.has(r.sender_id)&&r.sender_id!==(curUser&&curUser.id)){
+        seen.add(r.sender_id);
+        tournOrgLogins.push({uid:r.sender_id,name:r.sender_name||'User',ts:r.created_at});
+      }
+    });
+  }catch(e){}
 }
 async function syncTournaments(){
   if(!sb)return;
+  await syncTournOrgCfg();
   try{
     const{data}=await sb.from('messages').select('*').eq('room_id','tournaments:all').order('created_at',{ascending:false}).limit(40);
     tournList=[];
@@ -781,15 +816,17 @@ function renderTournView(){
   el.innerHTML=`<div class="trn-wrap">
     <div class="trn-hdr">
       <div><h3 style="margin:0">🏆 Live Tournaments</h3><small style="color:var(--mu)">Join squads, pay entry fee, and get Room ID &amp; Password right here.</small></div>
-      ${own?`<button class="btn" data-newtourn>＋ Host Tournament</button>`:`<button class="btn g" data-ownerunlock style="font-size:12px">🔑 Organizer Login</button>`}
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${isMainOwner()?`<button class="btn g" data-mgtorgs>🔑 Organizers &amp; PIN</button>`:''}${own?`<button class="btn" data-newtourn>＋ Host Tournament</button>`:`<button class="btn g" data-ownerunlock style="font-size:12px">🔑 Organizer Login</button>`}</div>
     </div>
     ${(()=>{
       const lt=activeLiveTid&&tournList.find(x=>x.tid===activeLiveTid&&x.liveUrl);
       const emb=lt?getLiveEmbedUrl(lt.liveUrl):null;
       if(!lt||!emb)return '';
       return `<div class="trn-player-wrap">
-        <div class="trn-player-hdr"><span>🔴 LIVE: ${E(lt.title)}</span><div style="display:flex;gap:8px;align-items:center"><a href="${E(lt.liveUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--ac2);font-size:12px;text-decoration:none">Open App ↗</a><button class="btn g" style="padding:3px 8px;font-size:12px" data-closelive>✕ Close</button></div></div>
-        ${emb.type==='ext'?`<div style="padding:20px;text-align:center"><p style="color:var(--mu);font-size:13px;margin-bottom:10px">This live stream opens in the external player:</p><a class="btn" href="${E(emb.src)}" target="_blank" rel="noopener noreferrer">▶ Watch Live Stream</a></div>`:`<div class="trn-player-16x9"><iframe src="${E(emb.src)}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`}
+        <div class="trn-player-hdr"><span>🔴 LIVE: ${E(lt.title)}</span><div style="display:flex;gap:6px;align-items:center">${window.electronAPI?`<button class="btn g" style="padding:3px 8px;font-size:11.5px" data-altlive>🔄 ${altLiveMode?'Embed':'Full YT'}</button>`:''}<a href="${E(lt.liveUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--ac2);font-size:12px;text-decoration:none">Open Browser ↗</a><button class="btn g" style="padding:3px 8px;font-size:12px" data-closelive>✕ Close</button></div></div>
+        ${window.electronAPI
+          ?`<div class="trn-player-16x9"><webview partition="persist:vortex_yt" src="${E((altLiveMode||emb.type==='ext')?lt.liveUrl:emb.src)}" allowpopups style="width:100%;height:520px" useragent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"></webview></div>`
+          :(emb.type==='ext'?`<div style="padding:20px;text-align:center"><p style="color:var(--mu);font-size:13px;margin-bottom:10px">This live stream opens in the external player:</p><a class="btn" href="${E(emb.src)}" target="_blank" rel="noopener noreferrer">▶ Watch Live Stream</a></div>`:`<div class="trn-player-16x9"><iframe src="${E(emb.src)}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`)}
       </div>`;
     })()}
     ${tournList.length?`<div class="trn-grid">${tournList.map((t,i)=>{
@@ -806,8 +843,9 @@ function renderTournView(){
           <div><span style="color:var(--mu)">Entry Fee</span><b>${E(t.fee||'LKR 100')}</b></div>
           <div><span style="color:var(--mu)">Prize Pool</span><b style="color:var(--ok)">${E(t.prize||'LKR 2,000')}</b></div>
           <div><span style="color:var(--mu)">Schedule</span><b>${E(t.time||'Tonight 8:00 PM')}</b></div>
-          <div><span style="color:var(--mu)">Slots</span><b>${regs.length} / ${E(t.slots||12)} Teams</b></div>
+          <div><span style="color:var(--mu)">Approved Teams</span><b style="color:var(--ok)">${regs.filter(r=>r.approved).length} / ${E(t.slots||12)} Teams</b></div>
         </div>
+        ${(()=>{const app=regs.filter(r=>r.approved);return app.length?`<div class="trn-teams"><div style="font-size:11px;font-weight:800;color:var(--mu);text-transform:uppercase">Approved Teams (${app.length})</div>${app.map(r=>`<div class="trn-team-row">${r.logoUrl?`<img class="trn-team-logo" src="${E(r.logoUrl)}" alt="">`:`<span class="trn-team-logo" style="display:grid;place-items:center;font-size:12px">🛡️</span>`}<span>${E(r.team)}</span></div>`).join('')}</div>`:''})()}
         ${t.status==='LIVE'&&t.liveUrl?`<button class="btn" style="background:var(--er)" data-watchlive="${E(t.tid)}">🔴 Watch Live Stream</button>`:''}
         ${myReg?(myReg.approved
           ?(t.roomId?`<div class="trn-room"><b>🔓 Room Details Unlocked</b><div>Room ID: <code>${E(t.roomId)}</code><br>Password: <code>${E(t.roomPass||'TBA')}</code></div></div>`:`<div class="trn-room">✓ Approved (${E(myReg.team)}). Room ID &amp; Password will appear here 10 mins before match!</div>`)
@@ -1433,6 +1471,66 @@ setInterval(pollRunningGame,8000);
 
 
 const _msgBurst=[];
+
+async function uploadSmallAsset(file,maxMb){
+  if(!file)return '';
+  if(file.size>(maxMb||8)*1024*1024)throw new Error(file.name+' exceeds '+maxMb+' MB limit.');
+  if(cloudStorageCfg){
+    try{const u=await uploadToCloudinary(file,file.name);if(u)return u}catch(e){}
+  }
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+  const path=curUser.id+'/trn_'+Date.now()+'_'+safeName;
+  const buf=await file.arrayBuffer();
+  const blob=new Blob([buf],{type:file.type||'application/octet-stream'});
+  const cfg=getSbCfg(),{data:{session}}=await sb.auth.getSession(),token=(session&&session.access_token)||cfg.key;
+  await new Promise((resolve,reject)=>{
+    const xhr=new XMLHttpRequest();
+    xhr.open('POST',cfg.url.replace(/\/$/,'')+'/storage/v1/object/chat-files/'+path);
+    xhr.setRequestHeader('apikey',cfg.key);
+    xhr.setRequestHeader('Authorization','Bearer '+token);
+    xhr.setRequestHeader('x-upsert','false');
+    if(file.type)xhr.setRequestHeader('Content-Type',file.type);
+    xhr.onload=()=>xhr.status>=200&&xhr.status<300?resolve():reject(new Error('Upload failed'));
+    xhr.onerror=()=>reject(new Error('Network error'));
+    xhr.send(blob);
+  });
+  return sb.storage.from('chat-files').getPublicUrl(path).data.publicUrl;
+}
+let _vrec=null,_vchunks=[],_vsec=0,_vtimer=null;
+async function toggleVoiceRec(){
+  const c=ch(),btn=$('#vrec');if(!c||c.type==='voice')return;
+  if(sv().id!=='home'&&!hasChPerm('voiceMsg',c.id)){return alert('You do not have permission to send voice messages in this channel.')}
+  if(_vrec&&_vrec.state==='recording'){
+    _vrec.stop();return;
+  }
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    _vchunks=[];_vsec=0;
+    const mime=MediaRecorder.isTypeSupported('audio/webm')?'audio/webm':(MediaRecorder.isTypeSupported('audio/mp4')?'audio/mp4':'');
+    _vrec=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
+    _vrec.ondataavailable=e=>{if(e.data&&e.data.size>0)_vchunks.push(e.data)};
+    _vrec.onstop=async()=>{
+      clearInterval(_vtimer);
+      stream.getTracks().forEach(t=>t.stop());
+      if(btn){btn.classList.remove('rec');btn.textContent='🎙';btn.title='Record Voice Message'}
+      $('#typ').textContent='';
+      const type=(_vrec&&_vrec.mimeType)||'audio/webm';
+      const blob=new Blob(_vchunks,{type});
+      if(blob.size<500)return;
+      const ext=type.includes('mp4')?'m4a':'webm';
+      const f=new File([blob],'voice_'+Date.now()+'.'+ext,{type});
+      try{
+        showToast('Uploading voice message...');
+        const url=await uploadSmallAsset(f,25);
+        if(url)await send('',JSON.stringify({__f:1,url,name:'Voice Message ('+_vsec+'s)',type:'audio/'+ext,size:f.size}));
+      }catch(err){alert(err&&err.message?err.message:'Voice upload failed')}
+    };
+    _vrec.start();
+    if(btn){btn.classList.add('rec');btn.textContent='⏹';btn.title='Stop & Send Voice Message'}
+    _vtimer=setInterval(()=>{_vsec++;$('#typ').textContent='🔴 Recording voice... '+_vsec+'s (tap ⏹ to send)'},1000);
+  }catch(e){alert('Microphone access denied or unavailable.')}
+}
+
 function safeUrl(u){
   const s=String(u||'').trim();
   if(/^https?:\/\//i.test(s)||/^data:image\/(png|jpeg|jpg|gif|webp);base64,/i.test(s))return s;
@@ -1750,7 +1848,7 @@ function togglePpop(){
   p.classList.add('on');
 }
 
-const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.8.2.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
+const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.9.3.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
 let usTab='account';
 function getUS(){
   S.us=S.us||{};
@@ -1816,7 +1914,7 @@ function openAboutModal(){
   const mdEl=$('#md');mdEl.classList.remove('pe-modal','ss-modal');
   mdEl.innerHTML=`<div style="text-align:center;margin-bottom:10px">${LG(52)}</div>
   <h3 style="text-align:center;margin-bottom:2px">About VortexChat</h3>
-  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.8.2 • Real-time Chat, Voice, Video & Gaming</p>
+  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.9.3 • Real-time Chat, Voice, Video & Gaming</p>
   <div class="dev-card">
     <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2)">Developers</div>
     <div class="dev-names">LAKINDU NIMSARA<br>&amp;<br>UMAYANGANA METHUSHALANI</div>
@@ -2008,7 +2106,7 @@ function openUserSettings(tab){
       ${LG(52)}
       <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2);margin-top:8px">Developers</div>
       <div class="dev-names">LAKINDU NIMSARA &amp; UMAYANGANA METHUSHALANI</div>
-      <div style="color:var(--mu);font-size:12.5px">Version 1.8.2</div>
+      <div style="color:var(--mu);font-size:12.5px">Version 1.9.3</div>
     </div>
     <div class="ss-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <div><b>Developer Phone &amp; WhatsApp</b><span>078 530 5993</span></div>
@@ -2770,7 +2868,7 @@ function openSrvSettings(tab){
 }
 let updInfo=null;
 const cmpVer=(a,b)=>{const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0};
-const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.8.2'}catch(e){return'1.8.2'}})();
+const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.9.3'}catch(e){return'1.9.3'}})();
 
 
 let cloudStorageCfg=null;
@@ -3474,14 +3572,59 @@ document.addEventListener('click',async e=>{
   if('copyid' in d){try{navigator.clipboard.writeText(S.me.username?'@'+S.me.username:S.me.id)}catch(e){}$('#ppop').classList.remove('on');return}
   if('set' in d)return openUserSettings('account');
   
+  if(t.id==='vrec')return toggleVoiceRec();
   if('tourn' in d){tournMode=true;statusMode=false;document.body.classList.remove('nv');await syncTournaments();return all()}
   if('tournback' in d){tournMode=false;activeLiveTid=null;return all()}
   if(d.watchlive){activeLiveTid=d.watchlive;return renderTournView()}
-  if('closelive' in d){activeLiveTid=null;return renderTournView()}
+  if('altlive' in d){altLiveMode=!altLiveMode;return renderTournView()}
+  if('closelive' in d){activeLiveTid=null;altLiveMode=false;return renderTournView()}
   if('ownerunlock' in d){
+    await syncTournOrgCfg();
+    if(curUser&&(tournOrgCfg.kicked||[]).includes(curUser.id))return alert('Your Organizer access was removed by the Owner.');
     const pin=prompt('Enter Organizer PIN:');
-    if(pin==='LAKIYA2026'){localStorage.setItem('vx_owner_pin','1');showToast('Organizer Mode Enabled!');return renderTournView()}
+    if(pin&&pin===tournOrgCfg.pin){
+      localStorage.setItem('vx_owner_pin_val',pin);
+      if(sb&&curUser){try{await sb.from('messages').insert({room_id:'tournaments:orgs',sender_id:curUser.id,sender_name:S.me.name,sender_color:S.me.color,txt:'org_login'})}catch(e){}}
+      showToast('Organizer Mode Enabled!');return renderTournView();
+    }
     return showToast('Invalid PIN');
+  }
+  if('mgtorgs' in d){
+    if(!isMainOwner())return alert('Only the Main Owner can manage Organizers and PIN.');
+    await syncTournOrgCfg();
+    const activeOrgs=tournOrgLogins.filter(o=>!(tournOrgCfg.kicked||[]).includes(o.uid));
+    return modal(`<h3>🔑 Manage Organizers &amp; PIN</h3>
+    <label>Current Secret Organizer PIN</label>
+    <div style="display:flex;gap:8px;margin-bottom:10px"><input id="org_pin_inp" value="${E(tournOrgCfg.pin)}" placeholder="Enter new PIN"><button class="btn" data-saveorgpin>Save PIN</button></div>
+    <p class="ss-help">Changing the PIN immediately logs out anyone using the old PIN. Organizers cannot kick you.</p>
+    <h4 style="margin:10px 0 6px">Logged-in Organizers (${activeOrgs.length})</h4>
+    <div style="max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:6px">
+      ${activeOrgs.length?activeOrgs.map(o=>`<div class="ss-row"><div><b>${E(o.name)}</b><span>Logged in with PIN</span></div><button class="btn" style="background:var(--er);padding:5px 10px;font-size:12px" data-kickorg="${E(o.uid)}">Kick</button></div>`).join(''):'<div class="ss-help">No other organizers logged in right now.</div>'}
+    </div>
+    ${(tournOrgCfg.kicked||[]).length?`<h4 style="margin:10px 0 6px">Kicked (${tournOrgCfg.kicked.length})</h4><div style="display:flex;gap:6px;flex-wrap:wrap">${tournOrgCfg.kicked.map(uid=>`<button class="btn g" style="font-size:11.5px;padding:4px 8px" data-unkickorg="${E(uid)}">Restore ${E(uid.slice(0,6))}…</button>`).join('')}</div>`:''}
+    <div class="acts"><button class="btn g" data-cl>Close</button></div>`);
+  }
+  if('saveorgpin' in d){
+    if(!isMainOwner())return;
+    const np=$('#org_pin_inp').value.trim();if(!np)return $('#org_pin_inp').focus();
+    await sb.from('app_updates').upsert({id:6,latest_version:np,notes:JSON.stringify(tournOrgCfg.kicked||[]),download_url:'org_cfg'});
+    tournOrgCfg.pin=np;
+    closeM();return showToast('Organizer PIN updated!');
+  }
+  if(d.kickorg){
+    if(!isMainOwner())return;
+    const kicked=[...new Set([...(tournOrgCfg.kicked||[]),d.kickorg])];
+    await sb.from('app_updates').upsert({id:6,latest_version:tournOrgCfg.pin,notes:JSON.stringify(kicked),download_url:'org_cfg'});
+    tournOrgCfg.kicked=kicked;
+    if(rtCh){try{rtCh.send({type:'broadcast',event:'tournsync',payload:{}})}catch(e){}}
+    showToast('Organizer kicked!');return document.querySelector('[data-mgtorgs]')?.click();
+  }
+  if(d.unkickorg){
+    if(!isMainOwner())return;
+    const kicked=(tournOrgCfg.kicked||[]).filter(u=>u!==d.unkickorg);
+    await sb.from('app_updates').upsert({id:6,latest_version:tournOrgCfg.pin,notes:JSON.stringify(kicked),download_url:'org_cfg'});
+    tournOrgCfg.kicked=kicked;
+    showToast('Organizer restored');return document.querySelector('[data-mgtorgs]')?.click();
   }
   if('newtourn' in d){
     return modal(`<h3>🏆 Create Tournament</h3>
@@ -3517,17 +3660,33 @@ document.addEventListener('click',async e=>{
     <label>Team / Squad Name</label><input id="tj_team" placeholder="e.g. Team Viper">
     <label>Leader In-Game Name / UID</label><input id="tj_ign" placeholder="e.g. LAKIYA_FF (123456789)">
     <label>WhatsApp Number</label><input id="tj_wa" placeholder="07XXXXXXXX">
-    <div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" data-submittourn="${E(tr.tid)}">Submit Registration</button></div>`);
+    <label>Team Logo (Max 8 MB)</label><input type="file" id="tj_logo" accept="image/*">
+    <label>Payment Receipt / Slip Photo (Private — Only Organizer Sees, Max 8 MB)</label><input type="file" id="tj_slip" accept="image/*">
+    <div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" data-submittourn="${E(tr.tid)}">Submit &amp; Send to WhatsApp</button></div>`);
   }
   if(d.submittourn){
     const tr=tournList.find(x=>x.tid===d.submittourn);if(!tr)return;
     const team=$('#tj_team').value.trim(),ign=$('#tj_ign').value.trim(),wa=$('#tj_wa').value.trim();
     if(!team||!ign)return alert('Please enter Team Name and In-Game ID.');
-    const regs=[...(tr.regs||[])];
-    const free=String(tr.fee||'').toUpperCase()==='FREE'||String(tr.fee)==='0';
-    regs.push({uid:curUser.id,name:S.me.name,team,ign,wa,approved:free});
-    await saveTournamentObj({...tr,regs});
-    closeM();renderTournView();return showToast(free?'Registered!':'Registered! Send slip on WhatsApp to unlock Room ID.');
+    const logoFile=$('#tj_logo')&&$('#tj_logo').files[0];
+    const slipFile=$('#tj_slip')&&$('#tj_slip').files[0];
+    if(logoFile&&logoFile.size>8*1024*1024)return alert('Team Logo must be under 8 MB.');
+    if(slipFile&&slipFile.size>8*1024*1024)return alert('Payment Receipt must be under 8 MB.');
+    t.disabled=true;t.textContent='Uploading...';
+    try{
+      const logoUrl=logoFile?await uploadSmallAsset(logoFile,8):'';
+      const slipUrl=slipFile?await uploadSmallAsset(slipFile,8):'';
+      const regs=[...(tr.regs||[])];
+      const free=String(tr.fee||'').toUpperCase()==='FREE'||String(tr.fee)==='0';
+      regs.push({uid:curUser.id,name:S.me.name,team,ign,wa,logoUrl,slipUrl,approved:free});
+      await saveTournamentObj({...tr,regs});
+      closeM();renderTournView();
+      const waMsg=`🏆 *Tournament Registration*\nTournament: ${tr.title}\nTeam: ${team}\nLeader UID: ${ign}\nWhatsApp: ${wa||'N/A'}${logoUrl?'\nTeam Logo: '+logoUrl:''}${slipUrl?'\nPayment Receipt: '+slipUrl:''}`;
+      const waLink='https://wa.me/94785305993?text='+encodeURIComponent(waMsg);
+      modal(`<h3>✅ Registration Submitted!</h3><p style="color:var(--mu);font-size:13px">Your Team Logo &amp; Private Payment Receipt have been uploaded. Tap below to send them straight to the Organizer's WhatsApp:</p><div style="margin:12px 0"><a class="wa-btn" style="width:100%;justify-content:center" href="${waLink}" target="_blank" rel="noopener noreferrer">${WA_SVG} Send Logo &amp; Receipt to WhatsApp</a></div><div class="acts"><button class="btn g" data-cl>Done</button></div>`);
+    }catch(err){alert(err&&err.message?err.message:'Upload failed')}
+    finally{t.disabled=false;t.textContent='Submit & Send to WhatsApp'}
+    return;
   }
   if(d.mgttourn){
     const tr=tournList.find(x=>x.tid===d.mgttourn);if(!tr)return;
@@ -3543,7 +3702,7 @@ document.addEventListener('click',async e=>{
     <button class="btn" style="margin-top:8px" data-savetm="${E(tr.tid)}">Save Room &amp; Status</button>
     <h4 style="margin:12px 0 6px">Registered Teams (${regs.length})</h4>
     <div style="max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:6px">
-      ${regs.length?regs.map((r,idx)=>`<div class="ss-row"><div><b>${E(r.team)}</b><span>${E(r.ign)} • ${E(r.wa||'No WA')}</span></div><div style="display:flex;gap:4px">${r.approved?'<span style="color:var(--ok);font-weight:700">✓ Paid</span>':`<button class="btn" style="padding:4px 8px;font-size:11.5px" data-apptr="${E(tr.tid)}" data-idx="${idx}">Approve</button>`}<button class="btn g" style="padding:4px 8px;font-size:11.5px;color:var(--er)" data-rmtr="${E(tr.tid)}" data-idx="${idx}">✕</button></div></div>`).join(''):'<div class="ss-help">No teams registered yet.</div>'}
+      ${regs.length?regs.map((r,idx)=>`<div class="ss-row"><div style="display:flex;align-items:center;gap:8px">${r.logoUrl?`<img src="${E(r.logoUrl)}" style="width:28px;height:28px;border-radius:6px;object-fit:cover">`:''}<div><b>${E(r.team)}</b><span>${E(r.ign)} • ${E(r.wa||'No WA')}${r.slipUrl?` • <a href="${E(r.slipUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--ac2)">View Receipt ↗</a>`:''}</span></div></div><div style="display:flex;gap:4px">${r.approved?'<span style="color:var(--ok);font-weight:700">✓ Paid</span>':`<button class="btn" style="padding:4px 8px;font-size:11.5px" data-apptr="${E(tr.tid)}" data-idx="${idx}">Approve</button>`}<button class="btn g" style="padding:4px 8px;font-size:11.5px;color:var(--er)" data-rmtr="${E(tr.tid)}" data-idx="${idx}">✕</button></div></div>`).join(''):'<div class="ss-help">No teams registered yet.</div>'}
     </div>
     <div class="acts"><button class="btn g" data-cl>Close</button></div>`);
   }
