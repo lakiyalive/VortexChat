@@ -542,7 +542,7 @@ function rail(){
   $('#rail').innerHTML=S.sv.map(v=>v.id==='home'?
     `<button class="sv ${S.cur[0]==='home'?'on':''}" data-sv="home" title="Home">${LG(30)}</button><div class="sep"></div>`:
     `<button class="sv ${v.id===S.cur[0]?'on':''}" data-sv="${E(v.id)}" title="${E(v.name)}">${getSrvMeta(v.id).icon?`<img src="${getSrvMeta(v.id).icon}" alt="">`:E(v.name.split(' ').map(w=>w[0]).join('').slice(0,3))}</button>`
-  ).join('')+`<button class="sv ${statusMode?'on':''}" data-status title="Status (24h Stories)">⭕</button><button class="sv ${tournMode?'on':''}" data-tourn title="Tournaments &amp; Scrims">🏆</button><button class="sv" data-add title="Create or join a server">＋</button><div class="rail-bot"><button class="sv" data-about title="About VortexChat & Developers">ⓘ</button></div>`;
+  ).join('')+`<button class="sv ${statusMode?'on':''}" data-status title="Status (24h Stories)">⭕</button><button class="sv ${tournMode?'on':''}" data-tourn title="Tournaments &amp; Scrims">🏆</button><button class="sv ${sqMode?'on':''}" data-squads title="Squad Finder &amp; Rewards">🎮</button><button class="sv" data-add title="Create or join a server">＋</button><div class="rail-bot"><button class="sv" data-about title="About VortexChat & Developers">ⓘ</button></div>`;
 }
 
 const ROLE_PERMS=[
@@ -589,7 +589,7 @@ function side(){applyVoicePresence();
   $('#sh').className=home?'':'srv';
   if(home&&isMob){
     $('#sh').style.height='auto';$('#sh').style.padding='12px 14px 6px';
-    $('#sh').innerHTML=`<div style="width:100%"><div class="mob-hdr-top"><b>Messages</b><button class="mob-ic" data-newdm title="New Message">＋</button></div><div class="mob-act-row" style="margin-top:10px"><button class="mob-ic" data-find title="Search">🔍</button><button class="mob-pill" data-mb_addf>👥 Add Friends</button><button class="mob-pill" data-tourn style="flex:0 0 auto;padding:8px 12px">🏆</button></div></div>`;
+    $('#sh').innerHTML=`<div style="width:100%"><div class="mob-hdr-top"><b>Messages</b><button class="mob-ic" data-newdm title="New Message">＋</button></div><div class="mob-act-row" style="margin-top:10px"><button class="mob-ic" data-find title="Search">🔍</button><button class="mob-pill" data-mb_addf>👥 Add Friends</button><button class="mob-pill" data-tourn style="flex:0 0 auto;padding:8px 12px">🏆</button><button class="mob-pill" data-squads style="flex:0 0 auto;padding:8px 12px">🎮</button></div></div>`;
   }else if(!home&&isMob){
     $('#sh').style.height='auto';$('#sh').style.padding='12px 14px 8px';
     $('#sh').innerHTML=`<div style="width:100%"><div class="mob-srv-bar"><button class="mob-srv-ttl" data-mobsrvsheet><span>${E(v.name)}</span><span style="color:var(--mu)">›</span></button><div style="display:flex;gap:6px"><button class="mob-ic" data-sinvite title="Invite">👥</button><button class="mob-ic" data-viewevents title="Events">📅</button></div></div><div class="mob-act-row" style="margin-top:8px"><button class="mob-pill" data-find>🔍 Search</button></div><div class="mob-srv-pills"><button data-sset="boost">🚀 Server Boosts</button><button data-toggleshowall>📺 All Channels</button></div></div>`;
@@ -621,7 +621,7 @@ function side(){applyVoicePresence();
       return out;
     })();
   const va=S.voiceAt;$('#vc').style.display=va?'block':'none';
-  if(va)$('#vc').innerHTML=`<div class="vc-top"><span class="vc-st">📶 Voice Connected <span id="vc_ping" style="font-size:11px;font-weight:600;color:var(--ok);opacity:.9">${rtc.pingMs?rtc.pingMs+' ms':''}</span></span><button class="ib" data-vdisc title="Disconnect" style="color:var(--er);width:auto;min-width:30px;height:28px;padding:0 6px;font-size:13px;white-space:nowrap;flex-shrink:0">📞✕</button></div><button class="vc-sub" data-vopen>${E(va.name)} / ${E(va.sv)}</button><div class="vc-acts"><button class="vc-btn ${rtc.camOn?'on':''}" data-vcam title="Turn On Camera">📷</button><button class="vc-btn ${rtc.scrOn?'on':''}" data-vscr title="Share Your Screen">🖥</button><button class="vc-btn" data-vsb title="Open Soundboard">🔊</button><button class="vc-btn" data-vopen title="Voice View">🎙</button></div>`;
+  if(va)$('#vc').innerHTML=`<div class="vc-top"><span class="vc-st">📶 Voice Connected <span id="vc_ping" style="font-size:11px;font-weight:600;color:var(--ok);opacity:.9">${rtc.pingMs?rtc.pingMs+' ms':''}</span></span><button class="ib" data-vdisc title="Disconnect" style="color:var(--er);width:auto;min-width:30px;height:28px;padding:0 6px;font-size:13px;white-space:nowrap;flex-shrink:0">📞✕</button></div><button class="vc-sub" data-vopen>${E(va.name)} / ${E(va.sv)}</button><div class="vc-acts"><button class="vc-btn ${rtc.camOn?'on':''}" data-vcam title="Turn On Camera">📷</button><button class="vc-btn ${rtc.scrOn?'on':''}" data-vscr title="Share Your Screen">🖥</button><button class="vc-btn" data-vsb title="Open Soundboard">🔊</button><button class="vc-btn ${getUS().lowDataVoice?'on':''}" data-lowdata title="Ultra-Low Data Mode (Save 70% Data)">⚡</button></div>`;
   $('#up').innerHTML=`<button data-ppop style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-align:left" title="Profile">${av(S.me.name,'',S.me.id)}<div class="nm"><b>${E(S.me.name)}</b><small ${S.voiceAt?'style="color:var(--ok);font-weight:600"':''}>${S.voiceAt?'🔊 In voice':E((()=>{const g=parseGameAct(S.me.activity);return g?'Playing '+g.name:(S.me.activity||(S.me.username?'@'+S.me.username:S.me.status))})())}</small></div></button><button class="ib ${S.mute?'off':''}" data-mute title="Mute">🎙</button><button class="ib ${S.deaf?'off':''}" data-deaf title="Deafen">🎧</button><button class="ib" data-set title="Edit Profile & Settings">⚙</button>`;
 }
 
@@ -783,7 +783,7 @@ async function saveVtObj(obj){
   if(!sb||!curUser)return;
   await sb.from('messages').insert({room_id:'vortextube:videos',sender_id:curUser.id,sender_name:S.me.name,sender_color:S.me.color,txt:JSON.stringify(obj)});
   if(rtCh){try{rtCh.send({type:'broadcast',event:'vtsync',payload:{}})}catch(e){}}
-  await syncVortexTube();
+  await syncVortexTube();await syncCoinsAndSquads();
 }
 function startVtWatch(vid){
   vtWatchId=vid;
@@ -843,6 +843,93 @@ function renderVtView(){
         <div class="vt-info">${av(v.byName,'s',v.byId)}<div style="min-width:0;flex:1"><b style="display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${E(v.title)}</b><small style="color:var(--mu)">${E(v.byName)} • ${v.views||0} views • 👍 ${(v.likes||[]).length}</small></div></div>
       </div>`).join('')}</div>`:`<div class="ss-card"><b>No videos uploaded yet.</b><div class="ss-help">Click "+ Upload Video" to post the first video on VortexTube!</div></div>`;
     })()}
+  </div>`;
+}
+
+
+let sqMode=false,sqTab='lfg',lfgList=[],coinLeaders=[];
+function getMyCoins(){try{return +(localStorage.getItem('vx_coins_'+(curUser?curUser.id:'0'))||0)}catch(e){return 0}}
+function setMyCoins(n){try{localStorage.setItem('vx_coins_'+(curUser?curUser.id:'0'),String(Math.max(0,n)))}catch(e){}}
+function getMyInvCode(){return curUser?'VX-'+curUser.id.slice(0,6).toUpperCase():'VX-000000'}
+async function syncCoinsAndSquads(){
+  if(!sb)return;
+  try{
+    const{data:lfg}=await sb.from('messages').select('*').eq('room_id','squads:lfg').order('created_at',{ascending:false}).limit(40);
+    const seen=new Set();lfgList=[];
+    (lfg||[]).forEach(r=>{try{const p=JSON.parse(r.txt||'{}');if(p&&p.lid&&!p.deleted&&!seen.has(p.lid)){seen.add(p.lid);lfgList.push({...p,t:new Date(r.created_at).getTime()})}}catch(e){}});
+  }catch(e){}
+  try{
+    const{data:cs}=await sb.from('messages').select('*').eq('room_id','vortex:coins').order('created_at',{ascending:false}).limit(80);
+    const map={};
+    (cs||[]).forEach(r=>{try{const p=JSON.parse(r.txt||'{}');if(r.sender_id&&!map[r.sender_id])map[r.sender_id]={uid:r.sender_id,name:r.sender_name||'Player',coins:+p.coins||0}}catch(e){}});
+    coinLeaders=Object.values(map).sort((a,b)=>b.coins-a.coins).slice(0,15);
+  }catch(e){}
+}
+async function publishMyCoins(val){
+  setMyCoins(val);
+  if(!sb||!curUser)return;
+  try{await sb.from('messages').insert({room_id:'vortex:coins',sender_id:curUser.id,sender_name:S.me.name,sender_color:S.me.color,txt:JSON.stringify({coins:val})})}catch(e){}
+}
+function renderSqView(){
+  $('#top').innerHTML=`<button class="ib" id="burger" data-burger>←</button><span>🎮 Squad Finder &amp; 🎁 Rewards</span><span class="sp"></span><span class="trn-badge" style="font-size:12px">🪙 ${getMyCoins()} Coins</span>`;
+  $('#cmp').style.display='none';$('#typ').style.display='none';$('#callbar').classList.remove('on');$('#mem').style.display='none';
+  const el=$('#msgs'),myCoins=getMyCoins(),inv=getMyInvCode();
+  const lastClaim=+(localStorage.getItem('vx_daily_'+(curUser?curUser.id:'0'))||0);
+  const canClaim=(Date.now()-lastClaim)>=24*3600*1000;
+  const redeemed=!!localStorage.getItem('vx_redeemed_'+(curUser?curUser.id:'0'));
+  const tabs=`<div class="trn-tabs">
+    <button class="trn-tab ${sqTab==='lfg'?'on':''}" data-sqtab="lfg">🎮 Squad Finder</button>
+    <button class="trn-tab ${sqTab==='rewards'?'on':''}" data-sqtab="rewards">🎁 Daily &amp; Invite Coins</button>
+    <button class="trn-tab ${sqTab==='leaders'?'on':''}" data-sqtab="leaders">🏆 Leaderboard</button>
+  </div>`;
+  if(sqTab==='rewards'){
+    el.innerHTML=`<div class="trn-wrap">
+      <div class="trn-hdr"><div><h3 style="margin:0">🎁 VortexCoins &amp; Invite Rewards</h3><small style="color:var(--mu)">Earn free coins daily and by inviting friends!</small></div><b style="font-size:16px;color:#facc15">🪙 ${myCoins} Coins</b></div>
+      ${tabs}
+      <div class="trn-grid">
+        <div class="trn-card">
+          <b>📅 Daily Check-in (+50 Coins)</b>
+          <div class="ss-help">Open VortexChat every day to claim free VortexCoins.</div>
+          <button class="btn" ${canClaim?'':'disabled'} data-claimdaily>${canClaim?'🎁 Claim +50 Coins Now':'✓ Claimed Today (Come back in 24h)'}</button>
+        </div>
+        <div class="trn-card">
+          <b>👥 Invite Friends (+100 Coins Each)</b>
+          <div class="ss-help">Share your Invite Code: <code>${E(inv)}</code></div>
+          <button class="btn g" data-cpinvcode="${E(inv)}">📋 Copy Invite Code</button>
+          ${!redeemed?`<div style="display:flex;gap:6px;margin-top:4px"><input id="inv_redeem_inp" placeholder="Enter friend's VX- code" style="flex:1"><button class="btn" data-redeeminv>Redeem +100</button></div>`:`<div class="ss-help" style="color:var(--ok)">✓ Referral bonus redeemed!</div>`}
+        </div>
+        <div class="trn-card">
+          <b>🛒 VortexCoins Shop</b>
+          <div class="ss-help">Unlock cool perks with your free coins:</div>
+          <button class="btn g" style="justify-content:space-between" data-buyperk="frame_fire" data-cost="150"><span>🔥 Fire Profile Deco</span><span>150 🪙</span></button>
+          <button class="btn g" style="justify-content:space-between" data-buyperk="frame_gold" data-cost="300"><span>👑 Gold Crown Deco</span><span>300 🪙</span></button>
+        </div>
+      </div>
+    </div>`;
+    return;
+  }
+  if(sqTab==='leaders'){
+    el.innerHTML=`<div class="trn-wrap">
+      <div class="trn-hdr"><div><h3 style="margin:0">🏆 VortexCoins Leaderboard</h3><small style="color:var(--mu)">Top active players &amp; inviters on VortexChat.</small></div></div>
+      ${tabs}
+      <div class="ss-card">${coinLeaders.length?coinLeaders.map((u,i)=>`<div class="ss-row"><div><b>#${i+1} ${E(u.name)}</b></div><span style="color:#facc15;font-weight:800">🪙 ${u.coins}</span></div>`).join(''):'<div class="ss-help">Claim your daily coins to appear on the leaderboard!</div>'}</div>
+    </div>`;
+    return;
+  }
+  el.innerHTML=`<div class="trn-wrap">
+    <div class="trn-hdr">
+      <div><h3 style="margin:0">🎮 Live Squad Finder (LFG)</h3><small style="color:var(--mu)">Find Free Fire, PUBG, CODM &amp; FiveM teammates with Mic ON right now!</small></div>
+      <button class="btn" data-newlfg>＋ Find Teammates</button>
+    </div>
+    ${tabs}
+    ${lfgList.length?`<div class="trn-grid">${lfgList.map(q=>`<div class="trn-card">
+      <div class="trn-top"><span class="trn-badge">${E(q.game)} • ${E(q.mode)}</span><span class="trn-badge open">${E(q.need)}</span></div>
+      <div style="display:flex;align-items:center;gap:8px">${av(q.name,'s',q.uid)}<b>${E(q.name)}</b><span style="margin-left:auto;font-size:11px;color:var(--ok)">${q.mic?'🎙 Mic ON':'🔇 No Mic'}</span></div>
+      ${q.note?`<div class="ss-help">${E(q.note)}</div>`:''}
+      <div style="display:flex;gap:6px;margin-top:4px">
+        ${q.uid!==(curUser&&curUser.id)?`<button class="btn" style="flex:1" data-dm="${E(q.name)}" data-uid="${E(q.uid)}">💬 Join / DM Squad</button>`:`<button class="btn g" style="color:var(--er);flex:1" data-dellfg="${E(q.lid)}">🗑 Remove Post</button>`}
+      </div>
+    </div>`).join('')}</div>`:`<div class="ss-card"><b>No squad requests yet.</b><div class="ss-help">Click "+ Find Teammates" to find squad members right now!</div></div>`}
   </div>`;
 }
 
@@ -1093,7 +1180,7 @@ function updateMobNav(){
   if(innerWidth>760)return;
   const isNv=document.body.classList.contains('nv');
   const isFr=sv().id==='home'&&!ch()&&!statusMode;
-  document.body.classList.toggle('mob-keep-nav',isFr||statusMode||tournMode||vtMode);
+  document.body.classList.toggle('mob-keep-nav',isFr||statusMode||tournMode||vtMode||sqMode);
   const mb=$('#mobnav');
   if(mb){
     const btns=mb.querySelectorAll('button');
@@ -1103,7 +1190,7 @@ function updateMobNav(){
     if(btns[3])btns[3].classList.toggle('on',false);
   }
 }
-function all(){updateMobNav();if(statusMode){rail();side();renderStatusView();return}if(tournMode){rail();side();renderTournView();return}if(vtMode){rail();side();renderVtView();return}rail();side();topbar();members();msgs();const c=ch(),v=sv(),cm=c&&v.id!=='home'?getChMeta(c.id):{},canSend=c?(c.type==='dm'||hasChPerm('send',c.id)):true,canAtt=c?(c.type==='dm'||hasChPerm('attach',c.id)):true;$('#in').disabled=!canSend;$('#snd').disabled=!canSend;$('#att').disabled=!canSend||!canAtt;$('#in').placeholder=!canSend?'You do not have permission to send messages in this channel.':(c?(c.type==='dm'?'Message @'+c.name:'Message #'+c.name):'Message');save()}
+function all(){updateMobNav();if(statusMode){rail();side();renderStatusView();return}if(sqMode){rail();side();renderSqView();return}if(tournMode){rail();side();renderTournView();return}if(vtMode){rail();side();renderVtView();return}rail();side();topbar();members();msgs();const c=ch(),v=sv(),cm=c&&v.id!=='home'?getChMeta(c.id):{},canSend=c?(c.type==='dm'||hasChPerm('send',c.id)):true,canAtt=c?(c.type==='dm'||hasChPerm('attach',c.id)):true;$('#in').disabled=!canSend;$('#snd').disabled=!canSend;$('#att').disabled=!canSend||!canAtt;$('#in').placeholder=!canSend?'You do not have permission to send messages in this channel.':(c?(c.type==='dm'?'Message @'+c.name:'Message #'+c.name):'Message');save()}
 function go(s,c){const wasNv=document.body.classList.contains('nv');S.cur=[s,c];const x=ch();if(x)x.unread=0;reply=null;rp();find='';$('#typ').textContent='';document.body.classList.remove('nv');if(innerWidth<=760&&wasNv)pushMobHist('chat');all();if(x&&x.type!=='voice')loadRoomMessages(x)}
 function rp(){const e=$('#rpl');e.style.display=reply?'block':'none';e.innerHTML=reply?`Replying to <b>${E(reply.u)}</b> <button data-x>✕</button>`:''}
 
@@ -1234,6 +1321,23 @@ async function ensureLocalMedia(withVideo){
   return true;
 }
 
+
+function applyLowDataToPc(pc){
+  if(!pc||!pc.getSenders)return;
+  const low=!!getUS().lowDataVoice;
+  pc.getSenders().forEach(s=>{
+    if(s.track&&s.track.kind==='audio'&&s.getParameters&&s.setParameters){
+      try{
+        const p=s.getParameters();
+        if(!p.encodings||!p.encodings.length)p.encodings=[{}];
+        if(low)p.encodings[0].maxBitrate=16000;
+        else delete p.encodings[0].maxBitrate;
+        s.setParameters(p).catch(()=>{});
+      }catch(e){}
+    }
+  });
+}
+
 function createPeer(pid,pname,initiator){
   stopOutRing();
   if(rtc.pcs[pid])return rtc.pcs[pid];
@@ -1243,6 +1347,7 @@ function createPeer(pid,pname,initiator){
   rtc.pendingIce[pid]=[];
   if(rtc.localStream){
     rtc.localStream.getAudioTracks().forEach(t=>pc.addTrack(t,rtc.localStream));
+    if(getUS().lowDataVoice)setTimeout(()=>applyLowDataToPc(pc),400);
     const vTrack=rtc.scrOn&&rtc.scrStream?rtc.scrStream.getVideoTracks()[0]:(rtc.camOn?rtc.localStream.getVideoTracks()[0]:null);
     if(vTrack)pc._vSender=pc.addTrack(vTrack,rtc.scrOn&&rtc.scrStream?rtc.scrStream:rtc.localStream);
   }
@@ -2002,7 +2107,7 @@ function togglePpop(){
   p.classList.add('on');
 }
 
-const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.9.7.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
+const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.9.8.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
 let usTab='account';
 function getUS(){
   S.us=S.us||{};
@@ -2068,7 +2173,7 @@ function openAboutModal(){
   const mdEl=$('#md');mdEl.classList.remove('pe-modal','ss-modal');
   mdEl.innerHTML=`<div style="text-align:center;margin-bottom:10px">${LG(52)}</div>
   <h3 style="text-align:center;margin-bottom:2px">About VortexChat</h3>
-  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.9.7 • Real-time Chat, Voice, Video & Gaming</p>
+  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.9.8 • Real-time Chat, Voice, Video & Gaming</p>
   <div class="dev-card">
     <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2)">Developers</div>
     <div class="dev-names">LAKINDU NIMSARA<br>&amp;<br>UMAYANGANA METHUSHALANI</div>
@@ -2185,6 +2290,7 @@ function openUserSettings(tab){
       <label>Output Volume (${us.outVol}%)</label><input type="range" min="0" max="100" value="${us.outVol}" data-usnum="outVol">
       ${tg('noiseSupp','Noise Suppression','Reduce background noise during calls',us.noiseSupp)}
       ${tg('echoCancel','Echo Cancellation','Prevent audio feedback',us.echoCancel)}
+      ${tg('lowDataVoice','⚡ Ultra-Low Data Voice Mode (16 kbps)','Save up to 70% mobile data during voice calls',us.lowDataVoice)}
     </div>`;
   }else if(usTab==='appear'){
     body=`<h4>Appearance</h4>
@@ -2260,7 +2366,7 @@ function openUserSettings(tab){
       ${LG(52)}
       <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2);margin-top:8px">Developers</div>
       <div class="dev-names">LAKINDU NIMSARA &amp; UMAYANGANA METHUSHALANI</div>
-      <div style="color:var(--mu);font-size:12.5px">Version 1.9.7</div>
+      <div style="color:var(--mu);font-size:12.5px">Version 1.9.8</div>
     </div>
     <div class="ss-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <div><b>Developer Phone &amp; WhatsApp</b><span>078 530 5993</span></div>
@@ -3109,7 +3215,7 @@ function openSrvSettings(tab){
 }
 let updInfo=null;
 const cmpVer=(a,b)=>{const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0};
-const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.9.7'}catch(e){return'1.9.7'}})();
+const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.9.8'}catch(e){return'1.9.8'}})();
 
 
 let cloudStorageCfg=null;
@@ -3254,7 +3360,7 @@ document.addEventListener('change',e=>{
   const t=e.target,d=t.dataset;
   if(d.ustg){
     if(d.ustg.startsWith('conns_')){const k=d.ustg.slice(6),u=getUS(),c=Object.assign({},u.conns);c[k]=t.checked;saveUS({conns:c});return}
-    saveUS({[d.ustg]:t.checked});
+    saveUS({[d.ustg]:t.checked});if(d.ustg==='lowDataVoice'){Object.values(rtc.pcs||{}).forEach(applyLowDataToPc);side();showToast(t.checked?'⚡ Ultra-Low Data Voice ON (16 kbps)':'Standard Voice restored')}
     if(d.ustg==='muteAllSnd'||d.ustg==='sndMsg'||d.ustg==='sndRing')showToast('Notification sound updated');
   }
   if(d.ussel){saveUS({[d.ussel]:t.value});showToast('Saved!')}
@@ -3347,12 +3453,12 @@ document.addEventListener('click',async e=>{
   if(!t)return;
   const d=t.dataset,c=ch();
   if('logout' in d)return logout();
-  if('mb_srv' in d){tournMode=false;vtMode=false;document.body.classList.add('nv');return}
+  if('mb_srv' in d){tournMode=false;vtMode=false;sqMode=false;document.body.classList.add('nv');return}
   if('mb_dm' in d){statusMode=false;document.body.classList.remove('nv');const dm=S.sv[0].ch[0];if(dm)return go('home',dm.id);return go('home','')}
   if('mb_fr' in d){tournMode=false;pushMobHist('friends');statusMode=false;document.body.classList.remove('nv');ftab='online';return go('home','')}
   if('mb_addf' in d){statusMode=false;document.body.classList.remove('nv');ftab='add';return go('home','')}
   if('mb_st' in d){tournMode=false;pushMobHist('status');document.body.classList.remove('nv');statusMode=true;await syncStatuses();all();return}
-  if('status' in d){vtMode=false;tournMode=false;statusMode=true;await syncStatuses();all();return}
+  if('status' in d){sqMode=false;vtMode=false;tournMode=false;statusMode=true;await syncStatuses();all();return}
   if('addst' in d)return openAddStatusModal();
   if(d.stbg){stBg=d.stbg;[...t.parentNode.children].forEach(b=>b.classList.toggle('on',b===t));return}
   if('postst' in d){
@@ -3905,7 +4011,60 @@ document.addEventListener('click',async e=>{
     closeM();return showToast('VortexTube Ad settings saved!');
   }
 
-  if('tourn' in d){vtMode=false;tournMode=true;statusMode=false;document.body.classList.remove('nv');await syncTournaments();return all()}
+  
+  if('squads' in d){sqMode=true;tournMode=false;statusMode=false;vtMode=false;document.body.classList.remove('nv');await syncCoinsAndSquads();return all()}
+  if(d.sqtab){sqTab=d.sqtab;return renderSqView()}
+  if('lowdata' in d){
+    const cur=!!getUS().lowDataVoice;saveUS({lowDataVoice:!cur});
+    Object.values(rtc.pcs||{}).forEach(applyLowDataToPc);
+    side();return showToast(!cur?'⚡ Ultra-Low Data Voice ON (16 kbps)':'Standard Voice Bitrate restored');
+  }
+  if('claimdaily' in d){
+    const k='vx_daily_'+(curUser?curUser.id:'0'),last=+(localStorage.getItem(k)||0);
+    if(Date.now()-last<24*3600*1000)return;
+    localStorage.setItem(k,String(Date.now()));
+    await publishMyCoins(getMyCoins()+50);
+    renderSqView();return showToast('🎁 +50 VortexCoins claimed!');
+  }
+  if(d.cpinvcode){try{navigator.clipboard.writeText(d.cpinvcode)}catch(e){}return showToast('Copied Invite Code: '+d.cpinvcode)}
+  if('redeeminv' in d){
+    const code=($('#inv_redeem_inp')?$('#inv_redeem_inp').value.trim().toUpperCase():'');
+    if(!code.startsWith('VX-')||code===getMyInvCode())return alert('Enter a valid friend invite code (not your own).');
+    localStorage.setItem('vx_redeemed_'+(curUser?curUser.id:'0'),'1');
+    await publishMyCoins(getMyCoins()+100);
+    renderSqView();return showToast('🎉 +100 VortexCoins added!');
+  }
+  if(d.buyperk){
+    const cost=+d.cost;if(getMyCoins()<cost)return alert('Not enough VortexCoins! Need '+cost+' coins.');
+    await publishMyCoins(getMyCoins()-cost);
+    if(d.buyperk==='frame_fire')S.me.deco='fire';
+    if(d.buyperk==='frame_gold')S.me.deco='gold';
+    save();all();renderSqView();return showToast('Unlocked & Equipped!');
+  }
+  if('newlfg' in d){
+    return modal(`<h3>🎮 Find Squad Teammates</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div><label>Game</label><select id="lf_game"><option>Free Fire</option><option>PUBG Mobile</option><option>COD Mobile</option><option>FiveM</option><option>VALORANT</option></select></div>
+      <div><label>Mode</label><select id="lf_mode"><option>BR Rank</option><option>CS Rank</option><option>Custom Room</option><option>Casual</option></select></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div><label>Players Needed</label><select id="lf_need"><option>Need 1</option><option>Need 2</option><option>Need 3</option></select></div>
+      <div><label>Microphone</label><select id="lf_mic"><option value="1">🎙 Mic ON</option><option value="0">🔇 No Mic</option></select></div>
+    </div>
+    <label>Note (Optional)</label><input id="lf_note" placeholder="e.g. Heroic/Grandmaster push, fast match">
+    <div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" data-postlfg>Post Squad</button></div>`);
+  }
+  if('postlfg' in d){
+    const obj={lid:'lf_'+Date.now(),uid:curUser.id,name:S.me.name,game:$('#lf_game').value,mode:$('#lf_mode').value,need:$('#lf_need').value,mic:$('#lf_mic').value==='1',note:$('#lf_note').value.trim()};
+    if(sb)await sb.from('messages').insert({room_id:'squads:lfg',sender_id:curUser.id,sender_name:S.me.name,sender_color:S.me.color,txt:JSON.stringify(obj)});
+    await syncCoinsAndSquads();closeM();renderSqView();return showToast('Squad posted!');
+  }
+  if(d.dellfg){
+    if(sb)await sb.from('messages').insert({room_id:'squads:lfg',sender_id:curUser.id,sender_name:S.me.name,sender_color:S.me.color,txt:JSON.stringify({lid:d.dellfg,deleted:true})});
+    await syncCoinsAndSquads();renderSqView();return showToast('Squad post removed');
+  }
+
+  if('tourn' in d){sqMode=false;vtMode=false;tournMode=true;statusMode=false;document.body.classList.remove('nv');await syncTournaments();return all()}
   if('tournback' in d){tournMode=false;activeLiveTid=null;return all()}
   
   if(d.trntab){tournSubTab=d.trntab;return renderTournView()}
