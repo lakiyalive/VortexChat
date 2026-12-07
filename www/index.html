@@ -1644,7 +1644,7 @@ function togglePpop(){
   p.classList.add('on');
 }
 
-const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.7.1.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
+const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.7.2.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
 let usTab='account';
 function getUS(){
   S.us=S.us||{};
@@ -1710,7 +1710,7 @@ function openAboutModal(){
   const mdEl=$('#md');mdEl.classList.remove('pe-modal','ss-modal');
   mdEl.innerHTML=`<div style="text-align:center;margin-bottom:10px">${LG(52)}</div>
   <h3 style="text-align:center;margin-bottom:2px">About VortexChat</h3>
-  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.7.1 • Real-time Chat, Voice, Video & Gaming</p>
+  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.7.2 • Real-time Chat, Voice, Video & Gaming</p>
   <div class="dev-card">
     <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2)">Developers</div>
     <div class="dev-names">LAKINDU NIMSARA<br>&amp;<br>UMAYANGANA METHUSHALANI</div>
@@ -1902,7 +1902,7 @@ function openUserSettings(tab){
       ${LG(52)}
       <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2);margin-top:8px">Developers</div>
       <div class="dev-names">LAKINDU NIMSARA &amp; UMAYANGANA METHUSHALANI</div>
-      <div style="color:var(--mu);font-size:12.5px">Version 1.7.1</div>
+      <div style="color:var(--mu);font-size:12.5px">Version 1.7.2</div>
     </div>
     <div class="ss-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <div><b>Developer Phone &amp; WhatsApp</b><span>078 530 5993</span></div>
@@ -2148,6 +2148,9 @@ function addAudit(srvId,act){
 async function saveCloudSrvCfg(srvId,mt){
   if(!sb||!curUser)return;
   const cfg={
+    icon:mt.icon||'',banner:mt.banner||'',bannerImg:mt.bannerImg||'',
+    categories:mt.categories||[],chCats:mt.chCats||{},events:mt.events||[],
+    soundboard:mt.soundboard||[],bots:mt.bots||[],invitesPaused:!!mt.invitesPaused,bans:mt.bans||[],
     welcome:mt.welcome!==false,welcomeCh:mt.welcomeCh||'',welcomeTxt:mt.welcomeTxt||'',welcomeImg:mt.welcomeImg||'',
     roles:mt.roles||[],memberRoles:mt.memberRoles||{},chConfigs:mt.chConfigs||{},
     tag:mt.tag||'',tagBadge:mt.tagBadge||'⚔️',tagColor:mt.tagColor||'#5865f2',
@@ -2661,7 +2664,7 @@ function openSrvSettings(tab){
 }
 let updInfo=null;
 const cmpVer=(a,b)=>{const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0};
-const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.7.1'}catch(e){return'1.7.1'}})();
+const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.7.2'}catch(e){return'1.7.2'}})();
 
 let sponsoredAd=null;
 async function loadSponsoredAd(){
@@ -3278,9 +3281,9 @@ document.addEventListener('click',async e=>{
   if('menu' in d)return toggleSrvMenu();
   if('sinvite' in d){$('#srv_menu').classList.remove('on');return openSrvSettings('invites')}
   if(d.sset){editRoleIdx=null;return openSrvSettings(d.sset)}
-  if(d.sbc){const mt=getSrvMeta(sv().id);mt.banner=d.sbc;saveSrvMeta(sv().id,mt);return openSrvSettings('profile')}
-  if('srmic' in d){const mt=getSrvMeta(sv().id);delete mt.icon;saveSrvMeta(sv().id,mt);rail();return openSrvSettings('profile')}
-  if('srmban' in d){const mt=getSrvMeta(sv().id);delete mt.bannerImg;saveSrvMeta(sv().id,mt);return openSrvSettings('profile')}
+  if(d.sbc){const mt=getSrvMeta(sv().id);mt.banner=d.sbc;saveSrvMeta(sv().id,mt);saveCloudSrvCfg(sv().id,mt);return openSrvSettings('profile')}
+  if('srmic' in d){const mt=getSrvMeta(sv().id);delete mt.icon;saveSrvMeta(sv().id,mt);saveCloudSrvCfg(sv().id,mt);rail();return openSrvSettings('profile')}
+  if('srmban' in d){const mt=getSrvMeta(sv().id);delete mt.bannerImg;saveSrvMeta(sv().id,mt);saveCloudSrvCfg(sv().id,mt);return openSrvSettings('profile')}
   if('savetag' in d){const v=sv(),mt=getSrvMeta(v.id);mt.tag=$('#stag').value.trim().toUpperCase().slice(0,4);saveSrvMeta(v.id,mt);addAudit(v.id,'updated server tag');await saveCloudSrvCfg(v.id,mt);return openSrvSettings('tag')}
   if('srmwel' in d){const mt=getSrvMeta(sv().id);delete mt.welcomeImg;saveSrvMeta(sv().id,mt);return openSrvSettings('engage')}
   if('saveeng' in d){const mt=getSrvMeta(sv().id);mt.welcome=$('#seng_w').checked;mt.welcomeCh=$('#seng_ch')?$('#seng_ch').value:'';mt.welcomeTxt=$('#seng_txt')?$('#seng_txt').value:'';mt.notif=$('#seng_n').value;if($('#seng_af'))mt.actFeed=$('#seng_af').checked;if($('#seng_ich'))mt.inactCh=$('#seng_ich').value;if($('#seng_itm'))mt.inactTime=$('#seng_itm').value;if($('#seng_wg'))mt.widget=$('#seng_wg').checked;saveSrvMeta(sv().id,mt);addAudit(sv().id,'updated engagement settings');await saveCloudWelcomeCfg(sv().id,mt);return openSrvSettings('engage')}
