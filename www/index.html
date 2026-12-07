@@ -1675,7 +1675,7 @@ function togglePpop(){
   p.classList.add('on');
 }
 
-const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.7.4.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
+const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.7.5.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
 let usTab='account';
 function getUS(){
   S.us=S.us||{};
@@ -1741,7 +1741,7 @@ function openAboutModal(){
   const mdEl=$('#md');mdEl.classList.remove('pe-modal','ss-modal');
   mdEl.innerHTML=`<div style="text-align:center;margin-bottom:10px">${LG(52)}</div>
   <h3 style="text-align:center;margin-bottom:2px">About VortexChat</h3>
-  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.7.4 • Real-time Chat, Voice, Video & Gaming</p>
+  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.7.5 • Real-time Chat, Voice, Video & Gaming</p>
   <div class="dev-card">
     <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2)">Developers</div>
     <div class="dev-names">LAKINDU NIMSARA<br>&amp;<br>UMAYANGANA METHUSHALANI</div>
@@ -1933,7 +1933,7 @@ function openUserSettings(tab){
       ${LG(52)}
       <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2);margin-top:8px">Developers</div>
       <div class="dev-names">LAKINDU NIMSARA &amp; UMAYANGANA METHUSHALANI</div>
-      <div style="color:var(--mu);font-size:12.5px">Version 1.7.4</div>
+      <div style="color:var(--mu);font-size:12.5px">Version 1.7.5</div>
     </div>
     <div class="ss-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <div><b>Developer Phone &amp; WhatsApp</b><span>078 530 5993</span></div>
@@ -2695,7 +2695,42 @@ function openSrvSettings(tab){
 }
 let updInfo=null;
 const cmpVer=(a,b)=>{const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0};
-const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.7.4'}catch(e){return'1.7.4'}})();
+const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.7.5'}catch(e){return'1.7.5'}})();
+
+
+let cloudStorageCfg=null;
+async function loadCloudStorageCfg(){
+  if(!sb)return;
+  try{
+    const{data}=await sb.from('app_updates').select('*').eq('id',5).maybeSingle();
+    if(data&&data.latest_version&&data.notes&&data.latest_version!=='OFF'){
+      cloudStorageCfg={cloudName:String(data.latest_version).trim(),preset:String(data.notes).trim()};
+    }else{cloudStorageCfg=null}
+  }catch(e){}
+}
+async function uploadToCloudinary(blob,fileName,onProg){
+  if(!cloudStorageCfg)return null;
+  return await new Promise((resolve,reject)=>{
+    const fd=new FormData();
+    fd.append('file',blob,fileName||'file');
+    fd.append('upload_preset',cloudStorageCfg.preset);
+    const xhr=new XMLHttpRequest();
+    activeUploadXhr=xhr;
+    xhr.open('POST','https://api.cloudinary.com/v1_1/'+encodeURIComponent(cloudStorageCfg.cloudName)+'/auto/upload');
+    xhr.timeout=180000;
+    xhr.upload.onprogress=ev=>{if(ev.lengthComputable&&onProg)onProg(Math.min(99,Math.round((ev.loaded/ev.total)*100)))};
+    xhr.onload=()=>{
+      activeUploadXhr=null;
+      if(xhr.status>=200&&xhr.status<300){
+        try{const j=JSON.parse(xhr.responseText);if(j&&j.secure_url)return resolve(j.secure_url)}catch(e){}
+      }
+      reject(new Error('Cloudinary upload failed ('+xhr.status+')'));
+    };
+    xhr.onerror=()=>{activeUploadXhr=null;reject(new Error('Network error'))};
+    xhr.ontimeout=()=>{activeUploadXhr=null;reject(new Error('Upload timed out'))};
+    xhr.send(fd);
+  });
+}
 
 let sponsoredAd=null;
 async function loadSponsoredAd(){
@@ -2711,7 +2746,7 @@ async function loadSponsoredAd(){
 
 async function checkAppUpdate(){
   if(!sb)return;
-  loadSponsoredAd();
+  loadSponsoredAd();loadCloudStorageCfg();
   try{
     const isDesk=!!(window.electronAPI&&window.electronAPI.getAppVersion);
     const cur=isDesk?await window.electronAPI.getAppVersion():MOBILE_VER;
@@ -2915,11 +2950,22 @@ document.addEventListener('click',async e=>{
         if(stFile.size>50*1024*1024)return alert('Status file must be under 50 MB.');
         const safeName=stFile.name.replace(/[^a-zA-Z0-9._-]/g,'_');
         const path=curUser.id+'/st_'+Date.now()+'_'+safeName;
-        const cfg=getSbCfg();
+        if(cloudStorageCfg){
+      try{
+        const cldUrl=await uploadToCloudinary(file,file.name,pct=>{const fl=$('#up_fill');if(fl)fl.style.width=pct+'%'});
+        if(cldUrl)return cldUrl;
+      }catch(e){}
+    }
+    const cfg=getSbCfg();
         const{data:{session}}=await sb.auth.getSession();
         const token=(session&&session.access_token)||cfg.key;
         const buf=await stFile.arrayBuffer();
         const blob=new Blob([buf],{type:stFile.type||'application/octet-stream'});
+        let uploadedUrl=null;
+        if(cloudStorageCfg){
+          try{uploadedUrl=await uploadToCloudinary(blob,safeName,pct=>{t.textContent='Posting... '+pct+'%'})}catch(e){}
+        }
+        if(!uploadedUrl){
         await new Promise((resolve,reject)=>{
           const xhr=new XMLHttpRequest();
           xhr.open('POST',cfg.url.replace(/\/$/,'')+'/storage/v1/object/chat-files/'+path);
@@ -2935,7 +2981,9 @@ document.addEventListener('click',async e=>{
           xhr.send(blob);
         });
         const{data:{publicUrl}}=sb.storage.from('chat-files').getPublicUrl(path);
-        payload={kind:(stFile.type||'').startsWith('video/')?'video':'image',url:publicUrl,caption:cap};
+        uploadedUrl=publicUrl;
+        }
+        payload={kind:(stFile.type||'').startsWith('video/')?'video':'image',url:uploadedUrl,caption:cap};
       }
       await sb.from('messages').insert({room_id:'status:all',sender_id:curUser.id,sender_name:S.me.name,sender_color:S.me.color,txt:JSON.stringify(payload)});
       if(rtCh){try{rtCh.send({type:'broadcast',event:'newstatus',payload:{}})}catch(ex){}}
