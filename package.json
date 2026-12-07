@@ -1,10 +1,11 @@
 {
   "name": "vortexchat-mobile",
-  "version": "1.5.1",
+  "version": "1.7.3",
   "private": true,
   "dependencies": {
     "@capacitor/core": "^6.1.2",
-    "@capacitor/android": "^6.1.2"
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/app": "^6.0.1"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.1.2"
