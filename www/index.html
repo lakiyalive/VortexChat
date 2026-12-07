@@ -90,6 +90,14 @@ input,select{font:inherit;color:var(--tx);background:var(--bg0);border:1px solid
 #vrec.rec{background:var(--er)!important;color:#fff!important;animation:pulseRec 1s infinite}
 @keyframes pulseRec{0%,100%{opacity:1}50%{opacity:.65}}
 
+
+.trn-tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--bd);padding-bottom:10px}
+.trn-tab{background:var(--bg2);border:1px solid var(--bd);color:var(--mu);padding:7px 14px;border-radius:10px;font-size:13px;font-weight:700}
+.trn-tab.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.win-card{background:var(--bg2);border:1px solid var(--bd);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.win-img{width:100%;height:200px;object-fit:cover;background:#000;cursor:zoom-in}
+.win-body{padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+
 .trn-room{background:rgba(35,165,90,.12);border:1px solid rgba(35,165,90,.35);border-radius:10px;padding:8px 10px;font-size:12.5px}
 
 #vc{background:var(--bg0);padding:8px 10px;border-top:1px solid var(--bd);display:none}
@@ -741,6 +749,22 @@ function msgs(keep){
 
 
 
+
+let tournSubTab='matches',tournPoints={title:'Match Point System',details:'🥇 1st Place (Booyah): 12 Points\n🥈 2nd Place: 9 Points\n🥉 3rd Place: 8 Points\n4th Place: 7 Points\n5th Place: 6 Points\n6th Place: 5 Points\n7th–8th Place: 3 Points\n9th–12th Place: 1 Point\n\n🔫 Per Kill: +1 Point\n⚠️ No Hack / No Teaming / Emulator Rules apply.'},tournWinners=[];
+async function syncTournExtras(){
+  if(!sb)return;
+  try{
+    const{data:pt}=await sb.from('messages').select('txt').eq('room_id','tournaments:points').order('created_at',{ascending:false}).limit(1);
+    if(pt&&pt.length){const p=JSON.parse(pt[0].txt||'{}');if(p.details!==undefined)tournPoints=p}
+  }catch(e){}
+  try{
+    const{data:ws}=await sb.from('messages').select('*').eq('room_id','tournaments:winners').order('created_at',{ascending:false}).limit(60);
+    const byId={};
+    (ws||[]).forEach(r=>{try{const p=JSON.parse(r.txt||'{}');if(p&&p.wid&&!byId[p.wid])byId[p.wid]=p}catch(e){}});
+    tournWinners=Object.values(byId).filter(w=>!w.deleted);
+  }catch(e){}
+}
+
 let activeLiveTid=null,altLiveMode=false;
 function getLiveEmbedUrl(raw){
   const u=String(raw||'').trim();if(!u)return null;
@@ -788,7 +812,7 @@ async function syncTournOrgCfg(){
 }
 async function syncTournaments(){
   if(!sb)return;
-  await syncTournOrgCfg();
+  await syncTournOrgCfg();await syncTournExtras();
   try{
     const{data}=await sb.from('messages').select('*').eq('room_id','tournaments:all').order('created_at',{ascending:false}).limit(40);
     tournList=[];
@@ -813,11 +837,45 @@ function renderTournView(){
   $('#cmp').style.display='none';$('#typ').style.display='none';$('#callbar').classList.remove('on');$('#mem').style.display='none';
   const el=$('#msgs');
   const own=isAppOwner();
+  const tabsHtml=`<div class="trn-tabs">
+    <button class="trn-tab ${tournSubTab==='matches'?'on':''}" data-trntab="matches">🏆 Live Matches</button>
+    <button class="trn-tab ${tournSubTab==='points'?'on':''}" data-trntab="points">📊 Point System</button>
+    <button class="trn-tab ${tournSubTab==='winners'?'on':''}" data-trntab="winners">🏅 Tournament Winners</button>
+  </div>`;
+  if(tournSubTab==='points'){
+    el.innerHTML=`<div class="trn-wrap">
+      <div class="trn-hdr">
+        <div><h3 style="margin:0">📊 ${E(tournPoints.title||'Match Point System')}</h3><small style="color:var(--mu)">How match placement &amp; kill points are calculated.</small></div>
+        ${own?`<button class="btn" data-editpts>✏ Edit Point System</button>`:''}
+      </div>
+      ${tabsHtml}
+      <div class="ss-card" style="white-space:pre-wrap;line-height:1.7;font-size:14px">${E(tournPoints.details||'')}</div>
+    </div>`;
+    return;
+  }
+  if(tournSubTab==='winners'){
+    el.innerHTML=`<div class="trn-wrap">
+      <div class="trn-hdr">
+        <div><h3 style="margin:0">🏅 Tournament Winners</h3><small style="color:var(--mu)">Champions &amp; winning squads gallery.</small></div>
+        ${own?`<button class="btn" data-addwinner>＋ Upload Winner Photo</button>`:''}
+      </div>
+      ${tabsHtml}
+      ${tournWinners.length?`<div class="trn-grid">${tournWinners.map(w=>`<div class="win-card">
+        <img class="win-img" src="${E(w.imgUrl)}" alt="${E(w.tournName)}" data-viewimg="${E(w.imgUrl)}" data-vname="${E(w.tournName)}.png">
+        <div class="win-body">
+          <div style="min-width:0"><b style="display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🏆 ${E(w.tournName)}</b>${w.winner?`<small style="color:var(--ok);font-weight:700">🥇 ${E(w.winner)}</small>`:''}</div>
+          ${own?`<button class="btn g" style="color:var(--er);padding:5px 9px;font-size:12px" data-delwinner="${E(w.wid)}">🗑 Delete</button>`:''}
+        </div>
+      </div>`).join('')}</div>`:`<div class="ss-card"><b>No winner photos uploaded yet.</b><div class="ss-help">${own?'Click "+ Upload Winner Photo" above to post tournament winners!':'Check back after tournaments finish to see the champions!'}</div></div>`}
+    </div>`;
+    return;
+  }
   el.innerHTML=`<div class="trn-wrap">
     <div class="trn-hdr">
       <div><h3 style="margin:0">🏆 Live Tournaments</h3><small style="color:var(--mu)">Join squads, pay entry fee, and get Room ID &amp; Password right here.</small></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">${isMainOwner()?`<button class="btn g" data-mgtorgs>🔑 Organizers &amp; PIN</button>`:''}${own?`${!isMainOwner()?`<button class="btn g" data-orglogout style="font-size:12px">🔒 Exit Organizer</button>`:''}<button class="btn" data-newtourn>＋ Host Tournament</button>`:`<button class="btn g" data-ownerunlock style="font-size:12px">🔑 Organizer Login</button>`}</div>
     </div>
+    ${tabsHtml}
     ${(()=>{
       const lt=activeLiveTid&&tournList.find(x=>x.tid===activeLiveTid&&x.liveUrl);
       const emb=lt?getLiveEmbedUrl(lt.liveUrl):null;
@@ -1848,7 +1906,7 @@ function togglePpop(){
   p.classList.add('on');
 }
 
-const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.9.4.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
+const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.9.5.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
 let usTab='account';
 function getUS(){
   S.us=S.us||{};
@@ -1914,7 +1972,7 @@ function openAboutModal(){
   const mdEl=$('#md');mdEl.classList.remove('pe-modal','ss-modal');
   mdEl.innerHTML=`<div style="text-align:center;margin-bottom:10px">${LG(52)}</div>
   <h3 style="text-align:center;margin-bottom:2px">About VortexChat</h3>
-  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.9.4 • Real-time Chat, Voice, Video & Gaming</p>
+  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.9.5 • Real-time Chat, Voice, Video & Gaming</p>
   <div class="dev-card">
     <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2)">Developers</div>
     <div class="dev-names">LAKINDU NIMSARA<br>&amp;<br>UMAYANGANA METHUSHALANI</div>
@@ -2106,7 +2164,7 @@ function openUserSettings(tab){
       ${LG(52)}
       <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2);margin-top:8px">Developers</div>
       <div class="dev-names">LAKINDU NIMSARA &amp; UMAYANGANA METHUSHALANI</div>
-      <div style="color:var(--mu);font-size:12.5px">Version 1.9.4</div>
+      <div style="color:var(--mu);font-size:12.5px">Version 1.9.5</div>
     </div>
     <div class="ss-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <div><b>Developer Phone &amp; WhatsApp</b><span>078 530 5993</span></div>
@@ -2868,7 +2926,7 @@ function openSrvSettings(tab){
 }
 let updInfo=null;
 const cmpVer=(a,b)=>{const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0};
-const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.9.4'}catch(e){return'1.9.4'}})();
+const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.9.5'}catch(e){return'1.9.5'}})();
 
 
 let cloudStorageCfg=null;
@@ -3576,6 +3634,54 @@ document.addEventListener('click',async e=>{
   if(t.id==='vrec')return toggleVoiceRec();
   if('tourn' in d){tournMode=true;statusMode=false;document.body.classList.remove('nv');await syncTournaments();return all()}
   if('tournback' in d){tournMode=false;activeLiveTid=null;return all()}
+  
+  if(d.trntab){tournSubTab=d.trntab;return renderTournView()}
+  if('editpts' in d){
+    if(!isAppOwner())return alert('Admin/Organizer login required.');
+    return modal(`<h3>📊 Edit Point System</h3>
+    <label>Title</label><input id="pts_ttl" value="${E(tournPoints.title||'Match Point System')}">
+    <label>Point System Details (You can edit anytime)</label>
+    <textarea id="pts_det" rows="9" placeholder="Enter placement & kill points...">${E(tournPoints.details||'')}</textarea>
+    <div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" data-savepts>Save Point System</button></div>`);
+  }
+  if('savepts' in d){
+    if(!isAppOwner())return;
+    const obj={title:$('#pts_ttl').value.trim()||'Match Point System',details:$('#pts_det').value.trim()};
+    await sb.from('messages').insert({room_id:'tournaments:points',sender_id:curUser.id,sender_name:S.me.name,sender_color:S.me.color,txt:JSON.stringify(obj)});
+    tournPoints=obj;
+    if(rtCh){try{rtCh.send({type:'broadcast',event:'tournsync',payload:{}})}catch(e){}}
+    closeM();renderTournView();return showToast('Point System updated!');
+  }
+  if('addwinner' in d){
+    if(!isAppOwner())return alert('Admin/Organizer login required.');
+    return modal(`<h3>🏅 Upload Tournament Winner</h3>
+    <label>Tournament Name</label><input id="wn_trn" placeholder="e.g. LAKIYA LIVE Sunday Cup">
+    <label>Winner Team / Player Name (Optional)</label><input id="wn_name" placeholder="e.g. Team Viper">
+    <label>Winner Photo (Max 8 MB)</label><input type="file" id="wn_file" accept="image/*">
+    <div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" data-savewinner>Upload Winner</button></div>`);
+  }
+  if('savewinner' in d){
+    if(!isAppOwner())return;
+    const tname=$('#wn_trn').value.trim(),wname=$('#wn_name').value.trim(),wf=$('#wn_file')&&$('#wn_file').files[0];
+    if(!tname||!wf)return alert('Please enter Tournament Name and choose a photo.');
+    t.disabled=true;t.textContent='Uploading...';
+    try{
+      const imgUrl=await uploadSmallAsset(wf,8);
+      const obj={wid:'win_'+Date.now(),tournName:tname,winner:wname,imgUrl};
+      await sb.from('messages').insert({room_id:'tournaments:winners',sender_id:curUser.id,sender_name:S.me.name,sender_color:S.me.color,txt:JSON.stringify(obj)});
+      if(rtCh){try{rtCh.send({type:'broadcast',event:'tournsync',payload:{}})}catch(e){}}
+      await syncTournExtras();closeM();renderTournView();showToast('Winner uploaded!');
+    }catch(err){alert(err&&err.message?err.message:'Upload failed')}
+    finally{t.disabled=false;t.textContent='Upload Winner'}
+    return;
+  }
+  if(d.delwinner){
+    if(!isAppOwner())return alert('Admin/Organizer login required.');
+    await sb.from('messages').insert({room_id:'tournaments:winners',sender_id:curUser.id,sender_name:S.me.name,sender_color:S.me.color,txt:JSON.stringify({wid:d.delwinner,deleted:true})});
+    if(rtCh){try{rtCh.send({type:'broadcast',event:'tournsync',payload:{}})}catch(e){}}
+    await syncTournExtras();renderTournView();return showToast('Winner photo deleted');
+  }
+
   if(d.watchlive){activeLiveTid=d.watchlive;return renderTournView()}
   if('altlive' in d){altLiveMode=!altLiveMode;return renderTournView()}
   if('closelive' in d){activeLiveTid=null;altLiveMode=false;return renderTournView()}
