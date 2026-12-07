@@ -98,6 +98,17 @@ input,select{font:inherit;color:var(--tx);background:var(--bg0);border:1px solid
 .win-img{width:100%;height:200px;object-fit:cover;background:#000;cursor:zoom-in}
 .win-body{padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 
+
+.vt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.vt-card{background:var(--bg2);border:1px solid var(--bd);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .12s,border-color .12s;display:flex;flex-direction:column}
+.vt-card:hover{transform:translateY(-2px);border-color:var(--ac)}
+.vt-thumb{width:100%;aspect-ratio:16/9;background:#000;position:relative;overflow:hidden}
+.vt-thumb video{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.vt-play-pill{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.28);font-size:32px}
+.vt-info{padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.vt-ad-overlay{position:absolute;inset:0;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;z-index:5;text-align:center}
+.vt-ad-bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:6}
+
 .trn-room{background:rgba(35,165,90,.12);border:1px solid rgba(35,165,90,.35);border-radius:10px;padding:8px 10px;font-size:12.5px}
 
 #vc{background:var(--bg0);padding:8px 10px;border-top:1px solid var(--bd);display:none}
@@ -750,6 +761,91 @@ function msgs(keep){
 
 
 
+
+let vtMode=false,vtList=[],vtWatchId=null,vtAdCfg={on:true,title:'Promote your Gaming Server or Shop here!',mediaUrl:'',linkUrl:'https://wa.me/94785305993'},vtAdSec=0,vtAdTimer=null,vtCat='All';
+async function syncVortexTube(){
+  if(!sb)return;
+  try{
+    const{data:adRow}=await sb.from('app_updates').select('*').eq('id',7).maybeSingle();
+    if(adRow){
+      let meta={};try{meta=JSON.parse(adRow.notes||'{}')}catch(e){}
+      vtAdCfg={on:String(adRow.latest_version||'ON').toUpperCase()==='ON',title:meta.title||'Sponsored Ad on VortexTube',mediaUrl:meta.mediaUrl||'',linkUrl:adRow.download_url||'https://wa.me/94785305993'};
+    }
+  }catch(e){}
+  try{
+    const{data}=await sb.from('messages').select('*').eq('room_id','vortextube:videos').order('created_at',{ascending:false}).limit(60);
+    const byId={};
+    (data||[]).forEach(r=>{try{const p=JSON.parse(r.txt||'{}');if(p&&p.vid&&!byId[p.vid])byId[p.vid]=p}catch(e){}});
+    vtList=Object.values(byId).filter(v=>!v.deleted);
+  }catch(e){}
+}
+async function saveVtObj(obj){
+  if(!sb||!curUser)return;
+  await sb.from('messages').insert({room_id:'vortextube:videos',sender_id:curUser.id,sender_name:S.me.name,sender_color:S.me.color,txt:JSON.stringify(obj)});
+  if(rtCh){try{rtCh.send({type:'broadcast',event:'vtsync',payload:{}})}catch(e){}}
+  await syncVortexTube();
+}
+function startVtWatch(vid){
+  vtWatchId=vid;
+  if(vtAdTimer){clearInterval(vtAdTimer);vtAdTimer=null}
+  const v=vtList.find(x=>x.vid===vid);
+  if(v){saveVtObj({...v,views:(v.views||0)+1})}
+  if(vtAdCfg.on){
+    vtAdSec=5;
+    vtAdTimer=setInterval(()=>{
+      vtAdSec--;
+      const b=$('#vt_skip_btn');
+      if(b){b.textContent=vtAdSec>0?'Skip Ad in '+vtAdSec+'s':'Skip Ad ›';b.disabled=vtAdSec>0}
+      if(vtAdSec<=0){clearInterval(vtAdTimer);vtAdTimer=null}
+    },1000);
+  }else{vtAdSec=0}
+  renderVtView();
+}
+function renderVtView(){
+  const own=isMainOwner();
+  $('#top').innerHTML=`<button class="ib" id="burger" data-burger>←</button><span>📺 VortexTube</span><span class="sp"></span><button class="btn" style="padding:6px 12px;font-size:12.5px" data-vtupload>＋ Upload Video</button>`;
+  $('#cmp').style.display='none';$('#typ').style.display='none';$('#callbar').classList.remove('on');$('#mem').style.display='none';
+  const el=$('#msgs');
+  const wv=vtWatchId&&vtList.find(x=>x.vid===vtWatchId);
+  const cats=['All','Gaming','Highlights','Tutorials','Music'];
+  el.innerHTML=`<div class="trn-wrap">
+    <div class="trn-hdr">
+      <div><h3 style="margin:0">📺 VortexTube</h3><small style="color:var(--mu)">Watch &amp; upload gaming videos with built-in creator monetization.</small></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${own?`<button class="btn g" data-vtadcfg>📢 Manage Video Ads</button>`:''}<button class="btn" data-vtupload>＋ Upload Video</button></div>
+    </div>
+    ${wv?`<div class="trn-player-wrap">
+      <div class="trn-player-hdr"><span>▶ ${E(wv.title)}</span><button class="btn g" style="padding:3px 8px;font-size:12px" data-vtclosew>✕ Close</button></div>
+      <div style="position:relative;width:100%;background:#000;min-height:260px">
+        <video id="vt_main_vid" src="${E(wv.videoUrl)}" ${vtAdSec>0?'':'controls autoplay'} playsinline style="width:100%;max-height:480px;display:block;background:#000"></video>
+        ${vtAdSec>0&&vtAdCfg.on?`<div class="vt-ad-overlay" id="vt_ad_ov">
+          <span class="sp-tag" style="background:rgba(250,204,21,.2);color:#facc15;padding:3px 10px;border-radius:999px">📢 Sponsored Ad</span>
+          ${vtAdCfg.mediaUrl?(/\.(mp4|webm|mov)/i.test(vtAdCfg.mediaUrl)?`<video src="${E(vtAdCfg.mediaUrl)}" autoplay muted playsinline style="max-height:220px;max-width:90%;border-radius:10px"></video>`:`<img src="${E(vtAdCfg.mediaUrl)}" style="max-height:200px;max-width:90%;border-radius:10px;object-fit:contain">`):''}
+          <b style="font-size:16px">${E(vtAdCfg.title)}</b>
+          <div class="vt-ad-bar">
+            <a class="btn" href="${E(vtAdCfg.linkUrl)}" target="_blank" rel="noopener noreferrer">Visit Sponsor ↗</a>
+            <button class="btn g" id="vt_skip_btn" disabled data-vtskip>Skip Ad in ${vtAdSec}s</button>
+          </div>
+        </div>`:''}
+      </div>
+      <div style="padding:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:var(--bg2)">
+        <div style="display:flex;align-items:center;gap:10px">${av(wv.byName,'s',wv.byId)}<div><b>${E(wv.byName)}</b><div class="ss-help">${wv.views||1} views • ${E(wv.cat||'Gaming')}</div></div></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn g" data-vtlike="${E(wv.vid)}">👍 Like (${(wv.likes||[]).length})</button>
+          ${(own||wv.byId===(curUser&&curUser.id))?`<button class="btn g" style="color:var(--er)" data-vtdel="${E(wv.vid)}">🗑 Delete</button>`:''}
+        </div>
+      </div>
+    </div>`:''}
+    <div class="trn-tabs">${cats.map(c=>`<button class="trn-tab ${vtCat===c?'on':''}" data-vtcat="${c}">${c}</button>`).join('')}</div>
+    ${(()=>{
+      const filtered=vtList.filter(v=>vtCat==='All'||v.cat===vtCat);
+      return filtered.length?`<div class="vt-grid">${filtered.map(v=>`<div class="vt-card" data-vtwatch="${E(v.vid)}">
+        <div class="vt-thumb"><video src="${E(v.videoUrl)}#t=0.5" preload="metadata" muted></video><div class="vt-play-pill">▶</div></div>
+        <div class="vt-info">${av(v.byName,'s',v.byId)}<div style="min-width:0;flex:1"><b style="display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${E(v.title)}</b><small style="color:var(--mu)">${E(v.byName)} • ${v.views||0} views • 👍 ${(v.likes||[]).length}</small></div></div>
+      </div>`).join('')}</div>`:`<div class="ss-card"><b>No videos uploaded yet.</b><div class="ss-help">Click "+ Upload Video" to post the first video on VortexTube!</div></div>`;
+    })()}
+  </div>`;
+}
+
 let tournSubTab='matches',tournPoints={title:'Match Point System',details:'🥇 1st Place (Booyah): 12 Points\n🥈 2nd Place: 9 Points\n🥉 3rd Place: 8 Points\n4th Place: 7 Points\n5th Place: 6 Points\n6th Place: 5 Points\n7th–8th Place: 3 Points\n9th–12th Place: 1 Point\n\n🔫 Per Kill: +1 Point\n⚠️ No Hack / No Teaming / Emulator Rules apply.'},tournWinners=[];
 async function syncTournExtras(){
   if(!sb)return;
@@ -830,7 +926,7 @@ async function saveTournamentObj(obj){
   if(!sb||!curUser)return;
   await sb.from('messages').insert({room_id:'tournaments:all',sender_id:curUser.id,sender_name:S.me.name,sender_color:S.me.color,txt:JSON.stringify(obj)});
   if(rtCh){try{rtCh.send({type:'broadcast',event:'tournsync',payload:{}})}catch(e){}}
-  await syncTournaments();
+  await syncTournaments();await syncVortexTube();
 }
 function renderTournView(){
   $('#top').innerHTML=`<button class="ib" id="burger" data-burger>←</button><span>🏆 Gaming Tournaments &amp; Scrims</span><span class="sp"></span>${isAppOwner()?`<button class="btn" style="padding:6px 12px;font-size:12.5px" data-newtourn>＋ Create Tournament</button>`:`<button class="btn g" style="padding:6px 10px;font-size:12px" data-tournback>← Back</button>`}`;
@@ -997,7 +1093,7 @@ function updateMobNav(){
   if(innerWidth>760)return;
   const isNv=document.body.classList.contains('nv');
   const isFr=sv().id==='home'&&!ch()&&!statusMode;
-  document.body.classList.toggle('mob-keep-nav',isFr||statusMode||tournMode);
+  document.body.classList.toggle('mob-keep-nav',isFr||statusMode||tournMode||vtMode);
   const mb=$('#mobnav');
   if(mb){
     const btns=mb.querySelectorAll('button');
@@ -1007,7 +1103,7 @@ function updateMobNav(){
     if(btns[3])btns[3].classList.toggle('on',false);
   }
 }
-function all(){updateMobNav();if(statusMode){rail();side();renderStatusView();return}if(tournMode){rail();side();renderTournView();return}rail();side();topbar();members();msgs();const c=ch(),v=sv(),cm=c&&v.id!=='home'?getChMeta(c.id):{},canSend=c?(c.type==='dm'||hasChPerm('send',c.id)):true,canAtt=c?(c.type==='dm'||hasChPerm('attach',c.id)):true;$('#in').disabled=!canSend;$('#snd').disabled=!canSend;$('#att').disabled=!canSend||!canAtt;$('#in').placeholder=!canSend?'You do not have permission to send messages in this channel.':(c?(c.type==='dm'?'Message @'+c.name:'Message #'+c.name):'Message');save()}
+function all(){updateMobNav();if(statusMode){rail();side();renderStatusView();return}if(tournMode){rail();side();renderTournView();return}if(vtMode){rail();side();renderVtView();return}rail();side();topbar();members();msgs();const c=ch(),v=sv(),cm=c&&v.id!=='home'?getChMeta(c.id):{},canSend=c?(c.type==='dm'||hasChPerm('send',c.id)):true,canAtt=c?(c.type==='dm'||hasChPerm('attach',c.id)):true;$('#in').disabled=!canSend;$('#snd').disabled=!canSend;$('#att').disabled=!canSend||!canAtt;$('#in').placeholder=!canSend?'You do not have permission to send messages in this channel.':(c?(c.type==='dm'?'Message @'+c.name:'Message #'+c.name):'Message');save()}
 function go(s,c){const wasNv=document.body.classList.contains('nv');S.cur=[s,c];const x=ch();if(x)x.unread=0;reply=null;rp();find='';$('#typ').textContent='';document.body.classList.remove('nv');if(innerWidth<=760&&wasNv)pushMobHist('chat');all();if(x&&x.type!=='voice')loadRoomMessages(x)}
 function rp(){const e=$('#rpl');e.style.display=reply?'block':'none';e.innerHTML=reply?`Replying to <b>${E(reply.u)}</b> <button data-x>✕</button>`:''}
 
@@ -1906,7 +2002,7 @@ function togglePpop(){
   p.classList.add('on');
 }
 
-const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.9.5.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
+const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.9.7.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
 let usTab='account';
 function getUS(){
   S.us=S.us||{};
@@ -1972,7 +2068,7 @@ function openAboutModal(){
   const mdEl=$('#md');mdEl.classList.remove('pe-modal','ss-modal');
   mdEl.innerHTML=`<div style="text-align:center;margin-bottom:10px">${LG(52)}</div>
   <h3 style="text-align:center;margin-bottom:2px">About VortexChat</h3>
-  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.9.5 • Real-time Chat, Voice, Video & Gaming</p>
+  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.9.7 • Real-time Chat, Voice, Video & Gaming</p>
   <div class="dev-card">
     <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2)">Developers</div>
     <div class="dev-names">LAKINDU NIMSARA<br>&amp;<br>UMAYANGANA METHUSHALANI</div>
@@ -2164,7 +2260,7 @@ function openUserSettings(tab){
       ${LG(52)}
       <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2);margin-top:8px">Developers</div>
       <div class="dev-names">LAKINDU NIMSARA &amp; UMAYANGANA METHUSHALANI</div>
-      <div style="color:var(--mu);font-size:12.5px">Version 1.9.5</div>
+      <div style="color:var(--mu);font-size:12.5px">Version 1.9.7</div>
     </div>
     <div class="ss-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <div><b>Developer Phone &amp; WhatsApp</b><span>078 530 5993</span></div>
@@ -2306,9 +2402,11 @@ function toggleSrvMenu(){
   }
 }
 const BUILTIN_BOTS=[
-  {id:'promod',name:'ProMod',icon:'🛡️',color:'#5865f2',desc:'Moderation & Utility: /help, /clear, /poll, /serverinfo, /userinfo'},
-  {id:'funbot',name:'FunBot',icon:'🎮',color:'#22d3ee',desc:'Games & Fun: /roll, /coinflip, /8ball, /rps'},
-  {id:'welcomer',name:'WelcomeBot',icon:'👋',color:'#23a55a',desc:'Auto-welcomes new members & responds to /welcome'}
+  {id:'promod',name:'ProMod',icon:'🛡️',color:'#5865f2',desc:'Moderation & Utility: /help, /clear, /kick, /ban, /warn, /announce, /poll, /serverinfo, /userinfo'},
+  {id:'funbot',name:'FunBot',icon:'🎮',color:'#22d3ee',desc:'Games & Fun: /roll, /coinflip, /8ball, /rps, /joke'},
+  {id:'welcomer',name:'Sapphire',icon:'👋',color:'#23a55a',desc:'Auto-welcomes new members with Welcome Cards & /welcome'},
+  {id:'ticketbot',name:'TicketBot',icon:'🎫',color:'#f59e0b',desc:'Support Tickets: /ticket <reason> creates a ticket channel, /close closes it'},
+  {id:'giveawaybot',name:'GiveawayBot',icon:'🎉',color:'#ec4899',desc:'Giveaways: /giveaway <prize> & /pick to draw a random winner'}
 ];
 async function postAsBot(c,bot,text){
   if(!sb||!curUser||!c)return;
@@ -2359,9 +2457,83 @@ async function runBotsForMessage(c,txt){
     }
   }
   if(wel&&low==='/welcome')return postAsBot(c,wel,`👋 Welcome to **${v.name}**, **${S.me.name}**! Enjoy your stay!`);
-  for(const cb of bots.filter(b=>b.trigger&&b.reply)){
-    if(low===cb.trigger.toLowerCase()||low.includes(cb.trigger.toLowerCase())){
-      await postAsBot(c,cb,cb.reply.replace(/{user}/g,S.me.name).replace(/{server}/g,v.name));
+  const tic=has('ticketbot'),giv=has('giveawaybot');
+  if(pro){
+    if(low.startsWith('/warn ')){
+      if(!hasPerm('kick',v.id))return postAsBot(c,pro,'⚠️ Only Moderators can use `/warn`.');
+      return postAsBot(c,pro,'⚠️ **Warning Issued:** '+t.slice(6).trim()+' (by '+S.me.name+')');
+    }
+    if(low.startsWith('/announce ')){
+      if(!hasPerm('manageSrv',v.id))return postAsBot(c,pro,'⚠️ Only Admins can use `/announce`.');
+      return postAsBot(c,pro,'📢 **ANNOUNCEMENT**\n'+t.slice(10).trim());
+    }
+    if(low.startsWith('/kick ')||low.startsWith('/ban ')){
+      if(!hasPerm('kick',v.id))return postAsBot(c,pro,'⚠️ You need Kick/Ban permission.');
+      const isBan=low.startsWith('/ban '),target=t.slice(isBan?5:6).replace(/^@/,'').trim();
+      const m=(v.members||[]).find(x=>x.name.toLowerCase()===target.toLowerCase());
+      if(!m)return postAsBot(c,pro,'❌ Member not found: '+target);
+      if(m.id===v.owner)return postAsBot(c,pro,'❌ Cannot kick/ban the Server Owner.');
+      if(sb)await sb.from('server_members').delete().eq('server_id',v.id).eq('user_id',m.id);
+      if(isBan){mt.bans=mt.bans||[];if(!mt.bans.some(b=>b.id===m.id))mt.bans.push({id:m.id,name:m.name,reason:'Banned via ProMod'});saveSrvMeta(v.id,mt);saveCloudSrvCfg(v.id,mt)}
+      addAudit(v.id,isBan?'Bot Ban':'Bot Kick',m.name);await syncServers();
+      return postAsBot(c,pro,(isBan?'🔨 **Banned** ':'👢 **Kicked** ')+m.name+' from '+v.name);
+    }
+  }
+  if(fun&&low==='/joke'){
+    const jokes=['Why do gamers never get cold? Because they sit next to Windows!','My ping is so high it qualifies as a flight risk.','I told my squad I needed cover—they covered their eyes.'];
+    return postAsBot(c,fun,'😂 '+jokes[Math.floor(Math.random()*jokes.length)]);
+  }
+  if(tic){
+    if(low.startsWith('/ticket')){
+      const reason=t.slice(7).trim()||'support';
+      const cname=('ticket-'+S.me.name).toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,22)+'-'+Math.floor(100+Math.random()*899);
+      const cid='c'+Date.now();
+      if(sb)await sb.from('channels').insert({id:cid,server_id:v.id,name:cname,type:'text'});
+      await syncServers();
+      await postAsBot(c,tic,'🎫 **Ticket Created:** `#'+cname+'` for **'+S.me.name+'** ('+reason+')');
+      return;
+    }
+    if(low==='/close'&&c.name.startsWith('ticket-')){
+      if(sb)await sb.from('channels').delete().eq('id',c.id);
+      await syncServers();S.cur[1]=v.ch[0]?v.ch[0].id:'';all();
+      return showToast('Ticket closed!');
+    }
+  }
+  if(giv){
+    if(low.startsWith('/giveaway ')){
+      const prize=t.slice(10).trim()||'Mystery Prize';
+      return postAsBot(c,giv,'🎉 **GIVEAWAY STARTED!** 🎉\n🏆 Prize: **'+prize+'**\nHosted by: '+S.me.name+'\nAdmins can type `/pick` to draw a random winner!');
+    }
+    if(low==='/pick'){
+      const pool=v.members||[];
+      if(!pool.length)return postAsBot(c,giv,'No members to pick from!');
+      const w=pool[Math.floor(Math.random()*pool.length)];
+      return postAsBot(c,giv,'🎊 **GIVEAWAY WINNER:** Congratulations **@'+w.name+'**! 🏆');
+    }
+  }
+  for(const cb of bots.filter(b=>b.custom||b.trigger)){
+    const cmds=cb.cmds||(cb.trigger?[{trigger:cb.trigger,action:'reply',value:cb.reply}]:[]);
+    for(const cm of cmds){
+      const trig=(cm.trigger||'').toLowerCase();if(!trig)continue;
+      if(low===trig||low.startsWith(trig+' ')){
+        const val=(cm.value||'').replace(/\{user\}/gi,S.me.name).replace(/\{server\}/gi,v.name).replace(/\{channel\}/gi,c.name).replace(/\{members\}/gi,String((v.members||[]).length));
+        if(cm.action==='embed'){
+          await postAsBot(c,cb,'📌 **'+cb.name+'**\n> '+val.replace(/\n/g,'\n> '));
+        }else if(cm.action==='role'){
+          mt.memberRoles=mt.memberRoles||{};mt.memberRoles[curUser.id]=mt.memberRoles[curUser.id]||[];
+          const rn=cm.value.trim();
+          if(!mt.memberRoles[curUser.id].includes(rn))mt.memberRoles[curUser.id].push(rn);
+          saveSrvMeta(v.id,mt);saveCloudSrvCfg(v.id,mt);members();
+          await postAsBot(c,cb,'🎭 Assigned role **'+rn+'** to **'+S.me.name+'**!');
+        }else if(cm.action==='dm'){
+          await postAsBot(c,cb,'📩 **DM sent to '+S.me.name+':** '+val);
+        }else if(cm.action==='webhook'){
+          try{fetch(cm.value.trim(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:t,user:S.me.name,server:v.name,channel:c.name})}).catch(()=>{})}catch(e){}
+          await postAsBot(c,cb,'🔗 Triggered webhook for **'+S.me.name+'**');
+        }else{
+          await postAsBot(c,cb,val);
+        }
+      }
     }
   }
 }
@@ -2847,10 +3019,21 @@ function openSrvSettings(tab){
     <p style="color:var(--mu);font-size:13px">Add ready-made bots or create your own custom auto-reply bot for <b>${E(v.name)}</b>.</p>
     <label>Ready-to-Add Bots</label>
     <div style="display:flex;flex-direction:column;gap:8px">${BUILTIN_BOTS.map(b=>{const added=bots.some(x=>x.id===b.id);return `<div class="bot-card"><div class="bav" style="background:${b.color}">${b.icon}</div><div class="binf"><b>${E(b.name)} <span class="bot-tag">BOT</span></b><small>${E(b.desc)}</small></div>${added?`<button class="btn d" data-rmbot="${b.id}">Remove</button>`:`<button class="btn" data-addbot="${b.id}">Add Bot</button>`}</div>`}).join('')}</div>
-    <label style="margin-top:6px">Create Custom Auto-Reply Bot</label>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="cb_name" placeholder="Bot name (e.g. HelperBot)"><input id="cb_trig" placeholder="Trigger word (e.g. !ip)"></div>
-    <div style="display:flex;gap:8px"><input id="cb_rep" placeholder="Bot reply (use {user} or {server})" style="flex:1"><button class="btn" data-addcbot>Create Bot</button></div>
-    ${bots.filter(b=>b.trigger).length?`<label>Your Custom Bots</label>`+bots.filter(b=>b.trigger).map(b=>`<div class="bot-card"><div class="bav" style="background:${E(b.color)}">🤖</div><div class="binf"><b>${E(b.name)} <span class="bot-tag">BOT</span></b><small>Trigger: <code>${E(b.trigger)}</code> → ${E(b.reply)}</small></div><button class="btn d" data-rmbot="${E(b.id)}">Remove</button></div>`).join(''):''}`;
+    <label style="margin-top:8px">Create Custom Bot (Discord-Style Bot Builder)</label>
+    <div style="display:grid;grid-template-columns:70px 1fr 110px;gap:8px">
+      <input id="cb_ico" value="🤖" placeholder="Icon" style="text-align:center">
+      <input id="cb_name" placeholder="Bot Name (e.g. LAKIYA Helper)">
+      <select id="cb_col"><option value="#5865f2">Blue</option><option value="#23a55a">Green</option><option value="#ec4899">Pink</option><option value="#f59e0b">Gold</option><option value="#22d3ee">Cyan</option></select>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">
+      <input id="cb_trig" placeholder="1st Command (e.g. /verify or !ip)">
+      <select id="cb_act"><option value="reply">💬 Channel Reply</option><option value="embed">🃏 Embed Card</option><option value="role">🎭 Give Role to User</option><option value="dm">📩 Send Private DM</option><option value="webhook">🔗 Call Webhook URL</option></select>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:6px"><input id="cb_rep" placeholder="Reply text, Role name, or Webhook URL ({user}, {server})" style="flex:1"><button class="btn" data-addcbot>＋ Create Bot</button></div>
+    ${bots.filter(b=>b.custom||b.trigger).length?`<label>Your Custom Bots</label>`+bots.filter(b=>b.custom||b.trigger).map(b=>{
+      const cnt=(b.cmds&&b.cmds.length)||(b.trigger?1:0);
+      return `<div class="bot-card"><div class="bav" style="background:${E(b.color||'#5865f2')}">${E(b.icon||'🤖')}</div><div class="binf"><b>${E(b.name)} <span class="bot-tag">BOT</span></b><small>${cnt} custom command(s) configured</small></div><div style="display:flex;gap:6px"><button class="btn g" data-editcbot="${E(b.id)}">⚙ Customize</button><button class="btn d" data-rmbot="${E(b.id)}">Remove</button></div></div>`;
+    }).join(''):''}`;
   }else if(ssTab==='safety'){
     const sf=m.safety||{};
     body=`<h3>Safety Setup</h3>
@@ -2926,7 +3109,7 @@ function openSrvSettings(tab){
 }
 let updInfo=null;
 const cmpVer=(a,b)=>{const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0};
-const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.9.5'}catch(e){return'1.9.5'}})();
+const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.9.7'}catch(e){return'1.9.7'}})();
 
 
 let cloudStorageCfg=null;
@@ -3164,12 +3347,12 @@ document.addEventListener('click',async e=>{
   if(!t)return;
   const d=t.dataset,c=ch();
   if('logout' in d)return logout();
-  if('mb_srv' in d){tournMode=false;document.body.classList.add('nv');return}
+  if('mb_srv' in d){tournMode=false;vtMode=false;document.body.classList.add('nv');return}
   if('mb_dm' in d){statusMode=false;document.body.classList.remove('nv');const dm=S.sv[0].ch[0];if(dm)return go('home',dm.id);return go('home','')}
   if('mb_fr' in d){tournMode=false;pushMobHist('friends');statusMode=false;document.body.classList.remove('nv');ftab='online';return go('home','')}
   if('mb_addf' in d){statusMode=false;document.body.classList.remove('nv');ftab='add';return go('home','')}
   if('mb_st' in d){tournMode=false;pushMobHist('status');document.body.classList.remove('nv');statusMode=true;await syncStatuses();all();return}
-  if('status' in d){tournMode=false;statusMode=true;await syncStatuses();all();return}
+  if('status' in d){vtMode=false;tournMode=false;statusMode=true;await syncStatuses();all();return}
   if('addst' in d)return openAddStatusModal();
   if(d.stbg){stBg=d.stbg;[...t.parentNode.children].forEach(b=>b.classList.toggle('on',b===t));return}
   if('postst' in d){
@@ -3611,7 +3794,43 @@ document.addEventListener('click',async e=>{
   if(d.cpinv){try{navigator.clipboard.writeText(d.cpinv)}catch(e){}t.textContent='Copied!';return}
   if(d.addbot){const b=BUILTIN_BOTS.find(x=>x.id===d.addbot);if(!b)return;const mt=getSrvMeta(sv().id);mt.bots=mt.bots||[];if(!mt.bots.some(x=>x.id===b.id))mt.bots.push({...b});saveSrvMeta(sv().id,mt);return openSrvSettings('hooks')}
   if(d.rmbot){const mt=getSrvMeta(sv().id);mt.bots=(mt.bots||[]).filter(x=>x.id!==d.rmbot);saveSrvMeta(sv().id,mt);return openSrvSettings('hooks')}
-  if('addcbot' in d){const nm=$('#cb_name').value.trim(),tr=$('#cb_trig').value.trim(),rp=$('#cb_rep').value.trim();if(!nm||!tr||!rp)return;const mt=getSrvMeta(sv().id);mt.bots=mt.bots||[];mt.bots.push({id:'cb'+Date.now(),name:nm,color:'#5865f2',trigger:tr,reply:rp});saveSrvMeta(sv().id,mt);return openSrvSettings('hooks')}
+  if('addcbot' in d){
+    const nm=$('#cb_name').value.trim(),tr=$('#cb_trig').value.trim(),rp=$('#cb_rep').value.trim(),ico=($('#cb_ico')?$('#cb_ico').value.trim():'🤖')||'🤖',col=($('#cb_col')?$('#cb_col').value:'#5865f2'),act=($('#cb_act')?$('#cb_act').value:'reply');
+    if(!nm||!tr||!rp)return alert('Fill bot name, command trigger, and response/action.');
+    const v=sv(),mt=getSrvMeta(v.id);mt.bots=mt.bots||[];
+    mt.bots.push({id:'cb_'+Date.now(),custom:true,name:nm,icon:ico,color:col,cmds:[{trigger:tr,action:act,value:rp}]});
+    saveSrvMeta(v.id,mt);saveCloudSrvCfg(v.id,mt);return openSrvSettings('hooks');
+  }
+  if(d.editcbot){
+    const v=sv(),mt=getSrvMeta(v.id),b=(mt.bots||[]).find(x=>x.id===d.editcbot);if(!b)return;
+    const cmds=b.cmds||(b.trigger?[{trigger:b.trigger,action:'reply',value:b.reply}]:[]);
+    const roles=(mt.roles||[]).map(r=>r.name).join(', ')||'VIP, Member';
+    return modal(`<h3>${E(b.icon||'🤖')} Customize ${E(b.name)}</h3>
+    <p class="ss-help">Add unlimited custom commands &amp; actions. Available roles: ${E(roles)}</p>
+    <div style="display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto;margin:8px 0">
+      ${cmds.length?cmds.map((cm,i)=>`<div class="ss-row"><div><code>${E(cm.trigger)}</code> <span class="trn-badge">${E(cm.action||'reply')}</span><span>${E(cm.value)}</span></div><button class="btn g" style="color:var(--er);padding:4px 8px" data-delbcmd="${E(b.id)}" data-idx="${i}">✕</button></div>`).join(''):'<div class="ss-help">No commands yet.</div>'}
+    </div>
+    <label>Add New Command</label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <input id="nbc_tr" placeholder="Trigger (e.g. /vip or !rules)">
+      <select id="nbc_ac"><option value="reply">💬 Channel Reply</option><option value="embed">🃏 Embed Card</option><option value="role">🎭 Give Role to User</option><option value="dm">📩 Send Private DM</option><option value="webhook">🔗 Call Webhook URL</option></select>
+    </div>
+    <input id="nbc_val" placeholder="Reply text / Role name / Webhook URL (use {user}, {server})" style="margin-top:6px">
+    <div class="acts"><button class="btn g" data-sset="hooks">← Back</button><button class="btn" data-addbcmd="${E(b.id)}">＋ Add Command</button></div>`);
+  }
+  if(d.addbcmd){
+    const tr=$('#nbc_tr').value.trim(),ac=$('#nbc_ac').value,val=$('#nbc_val').value.trim();
+    if(!tr||!val)return alert('Enter trigger and action value.');
+    const v=sv(),mt=getSrvMeta(v.id),b=(mt.bots||[]).find(x=>x.id===d.addbcmd);if(!b)return;
+    b.cmds=b.cmds||(b.trigger?[{trigger:b.trigger,action:'reply',value:b.reply}]:[]);
+    b.cmds.push({trigger:tr,action:ac,value:val});delete b.trigger;delete b.reply;b.custom=true;
+    saveSrvMeta(v.id,mt);saveCloudSrvCfg(v.id,mt);return document.querySelector(`[data-editcbot="${d.addbcmd}"]`)?.click()||openSrvSettings('hooks');
+  }
+  if(d.delbcmd){
+    const v=sv(),mt=getSrvMeta(v.id),b=(mt.bots||[]).find(x=>x.id===d.delbcmd);if(!b)return;
+    b.cmds=(b.cmds||[]).filter((_,i)=>i!==+d.idx);
+    saveSrvMeta(v.id,mt);saveCloudSrvCfg(v.id,mt);return openSrvSettings('hooks');
+  }
   if(d.banu){const mt=getSrvMeta(sv().id);mt.bans=mt.bans||[];if(!mt.bans.includes(d.banu))mt.bans.push(d.banu);saveSrvMeta(sv().id,mt);return openSrvSettings('members')}
   if(d.unban){const mt=getSrvMeta(sv().id);if(mt.bans){mt.bans.splice(+d.unban,1);saveSrvMeta(sv().id,mt)}return openSrvSettings('bans')}
   if('rs' in d){const v=sv(),mt=getSrvMeta(v.id);if($('#sr_tr'))mt.traits=$('#sr_tr').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,5);if($('#sr_desc'))mt.desc=$('#sr_desc').value.trim();if($('#sr_games'))mt.games=$('#sr_games').value.trim();if($('#sr_priv'))mt.privateProf=$('#sr_priv').checked;saveSrvMeta(v.id,mt);addAudit(v.id,'updated server profile');await saveCloudSrvCfg(v.id,mt);const nm=($('#srn')&&$('#srn').value.trim())||($('#rn')&&$('#rn').value.trim());if(nm&&sb){await sb.from('servers').update({name:nm}).eq('id',v.id);await syncServers()}closeM();return all()}
@@ -3632,7 +3851,61 @@ document.addEventListener('click',async e=>{
   if('set' in d)return openUserSettings('account');
   
   if(t.id==='vrec')return toggleVoiceRec();
-  if('tourn' in d){tournMode=true;statusMode=false;document.body.classList.remove('nv');await syncTournaments();return all()}
+  
+  if('vtube' in d){vtMode=true;tournMode=false;statusMode=false;document.body.classList.remove('nv');await syncVortexTube();return all()}
+  if(d.vtcat){vtCat=d.vtcat;return renderVtView()}
+  if(d.vtwatch){return startVtWatch(d.vtwatch)}
+  if('vtclosew' in d){vtWatchId=null;if(vtAdTimer){clearInterval(vtAdTimer);vtAdTimer=null}return renderVtView()}
+  if('vtskip' in d){if(vtAdSec<=0){const ov=$('#vt_ad_ov');if(ov)ov.remove();const mv=$('#vt_main_vid');if(mv){mv.controls=true;mv.play().catch(()=>{})}}return}
+  if(d.vtlike){
+    const v=vtList.find(x=>x.vid===d.vtlike);if(!v||!curUser)return;
+    const likes=new Set(v.likes||[]);if(likes.has(curUser.id))likes.delete(curUser.id);else likes.add(curUser.id);
+    await saveVtObj({...v,likes:[...likes]});return renderVtView();
+  }
+  if(d.vtdel){
+    const v=vtList.find(x=>x.vid===d.vtdel);if(!v)return;
+    if(!isMainOwner()&&v.byId!==(curUser&&curUser.id))return;
+    await saveVtObj({...v,deleted:true});if(vtWatchId===d.vtdel)vtWatchId=null;
+    renderVtView();return showToast('Video deleted');
+  }
+  if('vtupload' in d){
+    return modal(`<h3>📺 Upload Video to VortexTube</h3>
+    <label>Video Title</label><input id="vt_ttl" placeholder="e.g. Free Fire Squad Highlight">
+    <label>Category</label><select id="vt_cat"><option>Gaming</option><option>Highlights</option><option>Tutorials</option><option>Music</option></select>
+    <label>Video File (MP4/WebM, Max 50 MB)</label><input type="file" id="vt_file" accept="video/*">
+    <div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" data-vtsubmit>Publish Video</button></div>`);
+  }
+  if('vtsubmit' in d){
+    const title=$('#vt_ttl').value.trim(),cat=$('#vt_cat').value,vf=$('#vt_file')&&$('#vt_file').files[0];
+    if(!title||!vf)return alert('Please enter a Title and select a video file.');
+    t.disabled=true;t.textContent='Uploading...';
+    try{
+      const videoUrl=await uploadSmallAsset(vf,50);
+      await saveVtObj({vid:'vt_'+Date.now(),title,cat,videoUrl,byId:curUser.id,byName:S.me.name,views:0,likes:[]});
+      closeM();renderVtView();showToast('Video published on VortexTube!');
+    }catch(err){alert(err&&err.message?err.message:'Upload failed')}
+    finally{t.disabled=false;t.textContent='Publish Video'}
+    return;
+  }
+  if('vtadcfg' in d){
+    if(!isMainOwner())return;
+    return modal(`<h3>📢 Manage VortexTube Pre-Roll Ads</h3>
+    <p class="ss-help">This 5-second Sponsor Ad plays before every video on VortexTube.</p>
+    <label style="display:flex;align-items:center;justify-content:space-between"><span>Enable Pre-Roll Ads</span><input type="checkbox" id="vta_on" ${vtAdCfg.on?'checked':''} style="width:auto"></label>
+    <label>Ad Title / Message</label><input id="vta_ttl" value="${E(vtAdCfg.title||'')}">
+    <label>Ad Image or Video URL (Optional)</label><input id="vta_media" value="${E(vtAdCfg.mediaUrl||'')}" placeholder="https://...">
+    <label>Sponsor Link URL</label><input id="vta_link" value="${E(vtAdCfg.linkUrl||'https://wa.me/94785305993')}">
+    <div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" data-savevtad>Save Ad Settings</button></div>`);
+  }
+  if('savevtad' in d){
+    if(!isMainOwner())return;
+    const on=$('#vta_on').checked,title=$('#vta_ttl').value.trim(),mediaUrl=$('#vta_media').value.trim(),linkUrl=$('#vta_link').value.trim()||'https://wa.me/94785305993';
+    await sb.from('app_updates').upsert({id:7,latest_version:on?'ON':'OFF',notes:JSON.stringify({title,mediaUrl}),download_url:linkUrl});
+    vtAdCfg={on,title,mediaUrl,linkUrl};
+    closeM();return showToast('VortexTube Ad settings saved!');
+  }
+
+  if('tourn' in d){vtMode=false;tournMode=true;statusMode=false;document.body.classList.remove('nv');await syncTournaments();return all()}
   if('tournback' in d){tournMode=false;activeLiveTid=null;return all()}
   
   if(d.trntab){tournSubTab=d.trntab;return renderTournView()}
