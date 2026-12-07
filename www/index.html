@@ -531,7 +531,7 @@ function hasPerm(key,sid){
   if(myRoles.some(r=>r.perms&&r.perms.admin))return true;
   return myRoles.some(r=>r.perms&&r.perms[key]);
 }
-function side(){
+function side(){applyVoicePresence();
   const v=sv(),home=v.id==='home',isMob=innerWidth<=760;
   $('#sh').className=home?'':'srv';
   if(home&&isMob){
@@ -672,23 +672,13 @@ function msgs(keep){
     const p=c.voice||[],inThis=S.voiceAt&&S.voiceAt.c===c.id;
     el.innerHTML=inThis
       ?`<div class="vc-stage-wrap">
-          <div class="vc-promo">
-            <svg width="160" height="115" viewBox="0 0 160 115" fill="none">
-              <defs>
-                <linearGradient id="trp" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c4b5fd"/><stop offset="100%" stop-color="#6366f1"/></linearGradient>
-                <linearGradient id="shl" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f472b6"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient>
-              </defs>
-              <ellipse cx="80" cy="96" rx="54" ry="10" fill="rgba(0,0,0,.45)"/>
-              <path d="M26 74c0-18 14-32 32-32s32 14 32 32l-8 10H34l-8-10z" fill="url(#shl)"/>
-              <path d="M36 74l12-16 14 6 12-12 8 22H36z" fill="#a855f7" opacity=".65"/>
-              <path d="M84 22h44v24c0 15-10 26-22 26s-22-11-22-26V22z" fill="url(#trp)"/>
-              <path d="M76 26h8v14c-6 0-10-4-10-9s2-5 2-5zm60 0h-8v14c6 0 10-4 10-9s-2-5-2-5z" fill="#818cf8"/>
-              <rect x="98" y="70" width="16" height="12" rx="3" fill="#818cf8"/>
-              <rect x="88" y="80" width="36" height="9" rx="4" fill="#6366f1"/>
-              <path d="M106 34l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-7z" fill="#4f46e5"/>
-              <polygon points="82,78 96,70 108,82 98,98 80,94" fill="#34d399"/>
-              <polygon points="82,78 96,70 94,86 80,94" fill="#059669" opacity=".6"/>
-            </svg>
+          <div class="vc-promo" style="background:radial-gradient(circle at 50% 42%,rgba(28,143,214,.32),rgba(88,101,242,.24) 48%,#0b0d10 100%)">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+              <div style="width:76px;height:76px;border-radius:22px;background:rgba(15,23,42,.65);border:1.5px solid rgba(56,189,248,.45);display:grid;place-items:center;box-shadow:0 0 36px rgba(28,143,214,.45)">
+                <img src="./logo.png" width="56" height="56" alt="VortexChat" style="object-fit:contain;border-radius:14px">
+              </div>
+              <div style="font-size:13px;font-weight:800;letter-spacing:.4px;color:#e2e8f0">VortexChat Voice Stage</div>
+            </div>
           </div>
           <div class="vc-promo-btns">
             <button class="vc-pill-btn" data-sinvite>👤+ Invite to Voice</button>
@@ -1016,7 +1006,7 @@ function createPeer(pid,pname,initiator){
     try{if(e.receiver&&'playoutDelayHint' in e.receiver)e.receiver.playoutDelayHint=0}catch(ex){}
     if(!rtc.streams[pid])rtc.streams[pid]=new MediaStream();
     if(!rtc.streams[pid].getTracks().some(t=>t.id===e.track.id))rtc.streams[pid].addTrack(e.track);
-    e.track.onmute=()=>updateCallUI();
+    e.track.onmute=()=>applyVoicePresence();updateCallUI();side();
     e.track.onunmute=()=>updateCallUI();
     updateCallUI();
   };
@@ -1188,6 +1178,8 @@ async function leaveCall(silent){
   rtc.pingMs=null;
   clearMyVoice();
   S.voiceAt=null;
+  trackMyPresence();
+  applyVoicePresence();
   updateCallUI();all();
 }
 
@@ -1332,6 +1324,35 @@ setInterval(()=>{
   document.querySelectorAll('[data-elapsed-start]').forEach(el=>{el.textContent=fmtElapsed(el.dataset.elapsedStart)});
   document.querySelectorAll('[data-short-start]').forEach(el=>{el.textContent=fmtShortDur(el.dataset.shortStart)});
 },1000);
+
+let voicePresence={};
+function trackMyPresence(){
+  if(!presCh||!curUser)return;
+  try{
+    presCh.track({
+      user_id:curUser.id,
+      name:S.me.name,
+      status:S.me.status,
+      activity:S.me.activity||'',
+      voiceCh:S.voiceAt?S.voiceAt.c:null,
+      voiceSv:S.voiceAt?S.voiceAt.s:null
+    });
+  }catch(e){}
+}
+function applyVoicePresence(){
+  const map={};
+  Object.keys(voicePresence).forEach(cid=>{map[cid]=[...voicePresence[cid]]});
+  if(S.voiceAt){
+    const cid=S.voiceAt.c;
+    map[cid]=map[cid]||[];
+    if(!map[cid].includes(S.me.name))map[cid].push(S.me.name);
+    Object.values(rtc.peers||{}).forEach(p=>{if(p&&p.name&&!map[cid].includes(p.name))map[cid].push(p.name)});
+  }
+  (S.sv||[]).forEach(svItem=>(svItem.ch||[]).forEach(c=>{
+    if(c.type==='voice')c.voice=map[c.id]||[];
+  }));
+}
+
 let _autoGameId=null,_autoGameStart=0,_manualGame=false;
 async function setMyGameActivity(g){
   if(!sb||!curUser)return;
@@ -1340,7 +1361,7 @@ async function setMyGameActivity(g){
   S.me.activity=val;
   save();side();
   try{await sb.from('profiles').update({activity:val}).eq('id',curUser.id)}catch(e){}
-  try{if(presCh)await presCh.track({user_id:curUser.id,name:S.me.name,status:S.me.status,activity:val})}catch(e){}
+  try{trackMyPresence()}catch(e){}
 }
 async function pollRunningGame(){
   if(!curUser||!window.electronAPI||!window.electronAPI.getRunningGame||_manualGame)return;
@@ -1402,6 +1423,7 @@ async function joinVoiceChannel(sid,cid){
   c.voice=c.voice||[];if(!c.voice.includes(S.me.name))c.voice.push(S.me.name);
   S.voiceAt={s:v.id,c:c.id,name:c.name,sv:v.name};
   playVoiceSound('join');
+  trackMyPresence();
   startVoicePing();
   side();
   await joinCallRoom(c.roomId||c.id,c.name,false);
@@ -1565,15 +1587,21 @@ function setupRealtime(){
   presCh=sb.channel('online-presence',{config:{presence:{key:curUser.id}}});
   const syncPres=()=>{
     const state=presCh.presenceState();
-    const next={};
+    const next={},vmap={};
     Object.keys(state).forEach(uid=>{
       const arr=state[uid];
       if(arr&&arr.length){
         const latest=arr[arr.length-1];
         if(latest.status&&latest.status!=='offline')next[uid]=latest.status;
+        if(latest.voiceCh&&latest.name){
+          vmap[latest.voiceCh]=vmap[latest.voiceCh]||[];
+          if(!vmap[latest.voiceCh].includes(latest.name))vmap[latest.voiceCh].push(latest.name);
+        }
       }
     });
     onlineMap=next;
+    voicePresence=vmap;
+    applyVoicePresence();
     (S.friends||[]).forEach(f=>{f.status=onlineMap[f.id]||'offline'});
     S.sv.forEach(s=>{if(s.members)s.members.forEach(m=>{m.status=m.id===S.me.id?S.me.status:(onlineMap[m.id]||'offline')})});
     side();members();if(!ch())msgs(1);
@@ -1584,7 +1612,7 @@ function setupRealtime(){
     .on('presence',{event:'leave'},syncPres)
     .subscribe(async status=>{
       if(status==='SUBSCRIBED'){
-        await presCh.track({user_id:curUser.id,status:S.me.status});
+        trackMyPresence();
       }
     });
   if(rtc.ringCh)sb.removeChannel(rtc.ringCh);
@@ -1644,7 +1672,7 @@ function togglePpop(){
   p.classList.add('on');
 }
 
-const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.7.2.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
+const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.7.3.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
 let usTab='account';
 function getUS(){
   S.us=S.us||{};
@@ -1710,7 +1738,7 @@ function openAboutModal(){
   const mdEl=$('#md');mdEl.classList.remove('pe-modal','ss-modal');
   mdEl.innerHTML=`<div style="text-align:center;margin-bottom:10px">${LG(52)}</div>
   <h3 style="text-align:center;margin-bottom:2px">About VortexChat</h3>
-  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.7.2 • Real-time Chat, Voice, Video & Gaming</p>
+  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.7.3 • Real-time Chat, Voice, Video & Gaming</p>
   <div class="dev-card">
     <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2)">Developers</div>
     <div class="dev-names">LAKINDU NIMSARA<br>&amp;<br>UMAYANGANA METHUSHALANI</div>
@@ -1902,7 +1930,7 @@ function openUserSettings(tab){
       ${LG(52)}
       <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2);margin-top:8px">Developers</div>
       <div class="dev-names">LAKINDU NIMSARA &amp; UMAYANGANA METHUSHALANI</div>
-      <div style="color:var(--mu);font-size:12.5px">Version 1.7.2</div>
+      <div style="color:var(--mu);font-size:12.5px">Version 1.7.3</div>
     </div>
     <div class="ss-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <div><b>Developer Phone &amp; WhatsApp</b><span>078 530 5993</span></div>
@@ -2664,7 +2692,7 @@ function openSrvSettings(tab){
 }
 let updInfo=null;
 const cmpVer=(a,b)=>{const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0};
-const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.7.2'}catch(e){return'1.7.2'}})();
+const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.7.3'}catch(e){return'1.7.3'}})();
 
 let sponsoredAd=null;
 async function loadSponsoredAd(){
@@ -3316,7 +3344,7 @@ document.addEventListener('click',async e=>{
   if('savecomm' in d){const v=sv(),mt=getSrvMeta(v.id);mt.comm={rulesCh:$('#cm_rl')?$('#cm_rl').value:'',updCh:$('#cm_up')?$('#cm_up').value:'',lang:$('#cm_lang')?$('#cm_lang').value:'English'};saveSrvMeta(v.id,mt);await saveCloudSrvCfg(v.id,mt);return openSrvSettings('community')}
   if('del' in d){const v=sv();if(sb){if(v.owner===curUser.id)await sb.from('servers').delete().eq('id',v.id);else await sb.from('server_members').delete().eq('server_id',v.id).eq('user_id',curUser.id)}await syncServers();closeM();return go('home','')}
   if('ppop' in d)return togglePpop();
-  if(d.qst){S.me.status=d.qst;$('#ppop').classList.remove('on');if(presCh)presCh.track({user_id:curUser.id,status:S.me.status});if(sb&&curUser)await sb.from('profiles').update({status:S.me.status}).eq('id',curUser.id);return all()}
+  if(d.qst){S.me.status=d.qst;$('#ppop').classList.remove('on');trackMyPresence();if(sb&&curUser)await sb.from('profiles').update({status:S.me.status}).eq('id',curUser.id);return all()}
   if('copyid' in d){try{navigator.clipboard.writeText(S.me.username?'@'+S.me.username:S.me.id)}catch(e){}$('#ppop').classList.remove('on');return}
   if('set' in d)return openUserSettings('account');
   
@@ -3429,7 +3457,7 @@ document.addEventListener('click',async e=>{
   if('avrm' in d||'clrav' in d){S.me.avatar='';return openProfileEditor()}
   if('decorm' in d){S.me.deco='';return openProfileEditor()}
   if(d.c){S.me.color=d.c;[...t.parentNode.children].forEach(b=>b.classList.toggle('on',b===t));return}
-  if('ss' in d){S.me.name=$('#un').value.trim()||S.me.name;S.me.status=$('#us').value;S.theme=$('#ut').value;S.me.activity=$('#uact')?$('#uact').value.trim():'';S.me.bio=$('#ubio')?$('#ubio').value.trim():'';if($('#umic'))S.micId=$('#umic').value;if($('#uring'))S.ringtone=$('#uring').value;if(presCh&&curUser)presCh.track({user_id:curUser.id,status:S.me.status});if(sb&&curUser)await sb.from('profiles').update({display_name:S.me.name,color:S.me.color,status:S.me.status,avatar_url:S.me.avatar||null,banner_color:(S.me.banner||'#1c8fd6')+'|'+(S.me.deco||'')+(S.me.bannerImg?'|'+S.me.bannerImg:''),bio:S.me.bio||'',activity:S.me.activity||''}).eq('id',curUser.id);document.documentElement.dataset.theme=S.theme;closeM();return all()}
+  if('ss' in d){S.me.name=$('#un').value.trim()||S.me.name;S.me.status=$('#us').value;S.theme=$('#ut').value;S.me.activity=$('#uact')?$('#uact').value.trim():'';S.me.bio=$('#ubio')?$('#ubio').value.trim():'';if($('#umic'))S.micId=$('#umic').value;if($('#uring'))S.ringtone=$('#uring').value;trackMyPresence();if(sb&&curUser)await sb.from('profiles').update({display_name:S.me.name,color:S.me.color,status:S.me.status,avatar_url:S.me.avatar||null,banner_color:(S.me.banner||'#1c8fd6')+'|'+(S.me.deco||'')+(S.me.bannerImg?'|'+S.me.bannerImg:''),bio:S.me.bio||'',activity:S.me.activity||''}).eq('id',curUser.id);document.documentElement.dataset.theme=S.theme;closeM();return all()}
 });
 
 document.addEventListener('contextmenu',e=>{const mb=e.target.closest('[data-mctx]');if(mb){e.preventDefault();openMemberMenu(mb.dataset.mctx,mb.dataset.mname,e.clientX,e.clientY)}});
