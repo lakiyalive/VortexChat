@@ -1069,7 +1069,7 @@ function renderSqView(){
   </div>`;
   if(sqTab==='rewards'){
     el.innerHTML=`<div class="trn-wrap">
-      <div class="trn-hdr"><div><h3 style="margin:0">🎁 KovexCoins &amp; Invite Rewards</h3><small style="color:var(--mu)">Earn free coins daily and by inviting friends!</small></div><b style="font-size:16px;color:#facc15">💰 ${myCoins} Coins</b></div>
+      <div class="trn-hdr"><div><h3 style="margin:0">🎁 KovexCoins &amp; Invite Rewards</h3><small style="color:var(--mu)">Earn free coins daily and by inviting friends!</small></div><div style="display:flex;align-items:center;gap:8px"><button class="btn g" style="padding:5px 10px;font-size:12px" data-coinkey>🔑 Key</button><b style="font-size:16px;color:#facc15">💰 ${myCoins} Coins</b></div></div>
       ${tabs}
       <div class="trn-grid">
         <div class="trn-card">
@@ -1095,7 +1095,8 @@ function renderSqView(){
               return `<div class="shop-card ${isEq?'eq':''}" data-prevdeco="${E(it.id)}">
                 <div class="av deco-${E(it.id)}" style="width:48px;height:48px;background:${S.me.color};font-size:18px">${S.me.avatar?`<img src="${S.me.avatar}" alt="">`:E((S.me.name||'Y')[0].toUpperCase())}${decoInnerHtml(it.id)}</div>
                 <b style="font-size:12.5px">${it.ic} ${E(it.name)}</b>
-                <span style="font-size:11.5px;font-weight:800;color:${isEq?'var(--ok)':(isOw?'var(--ac2)':'#facc15')}">${isEq?'✓ Equipped':(isOw?'Owned · Tap to Equip':it.cost+' 💰')}</span>
+                <span style="font-size:11.5px;font-weight:800;color:#facc15">${it.cost} 💰</span>
+                ${isEq?`<button type="button" class="btn g" style="width:100%;padding:5px 8px;font-size:11.5px;color:var(--ok)" data-equipdeco="">✓ Equipped</button>`:(isOw?`<button type="button" class="btn" style="width:100%;padding:5px 8px;font-size:11.5px" data-equipdeco="${E(it.id)}">✓ Equip</button>`:`<button type="button" class="btn" style="width:100%;padding:5px 8px;font-size:11.5px" data-buydeco="${E(it.id)}">🛒 Buy</button>`)}
               </div>`;
             }).join('');
           })()}</div>
@@ -1115,7 +1116,8 @@ function renderSqView(){
                   <span style="font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${E(S.me.name)}</span>
                 </div>
                 <b style="font-size:12.5px">${np.ic} ${E(np.name)}</b>
-                <span style="font-size:11.5px;font-weight:800;color:${isEq?'var(--ok)':(isOw?'var(--ac2)':'#facc15')}">${isEq?'✓ Equipped':(isOw?'Owned · Tap to Equip':np.cost+' 💰')}</span>
+                <span style="font-size:11.5px;font-weight:800;color:#facc15">${np.cost} 💰</span>
+                ${isEq?`<button type="button" class="btn g" style="width:100%;padding:5px 8px;font-size:11.5px;color:var(--ok)" data-equipnp="">✓ Equipped</button>`:(isOw?`<button type="button" class="btn" style="width:100%;padding:5px 8px;font-size:11.5px" data-equipnp="${E(np.id)}">✓ Equip</button>`:`<button type="button" class="btn" style="width:100%;padding:5px 8px;font-size:11.5px" data-buynp="${E(np.id)}">🛒 Buy</button>`)}
               </div>`;
             }).join('');
           })()}</div>
@@ -1766,12 +1768,24 @@ window.__onNativeScreenFrame=b64=>{
   img.src='data:image/jpeg;base64,'+b64;
 };
 window.__onNativeScreenStopped=()=>{if(rtc.scrOn)stopScreen()};
+let _mobScrQ='1080p';
 async function toggleScreen(){
   if(!rtc.active)return;
   if((S.voiceAt?S.voiceAt.s:sv().id)!=='home'&&!hasChPerm('video',S.voiceAt?S.voiceAt.c:(ch()||{}).id,S.voiceAt?S.voiceAt.s:sv().id)){alert('You do not have Video & Screen Share permission in this channel.');return}
   if(rtc.scrOn){await stopScreen();return}
-  if(window.KovexScreen&&window.KovexScreen.start){window.KovexScreen.start();return}
-  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v1.2.1 APK to use Android Screen Share!');return}
+  if(window.KovexScreen&&(window.KovexScreen.startWith||window.KovexScreen.start)){
+    return modal(`<h3>📱 Mobile Screen Share Quality</h3>
+      <p style="color:var(--mu);font-size:13px">Select stream resolution (720p/1080p is smoothest on mobile data):</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0">
+        <button class="btn g" data-mobscr="720">🎬 720p (Smooth · 24fps)</button>
+        <button class="btn" data-mobscr="1080">✨ 1080p (Full HD)</button>
+        <button class="btn g" data-mobscr="1440">🔥 2K (1440p)</button>
+        <button class="btn g" data-mobscr="2160">💎 4K (Ultra HD)</button>
+        <button class="btn g" style="grid-column:1/-1" data-mobscr="2880">🚀 8K (Max Ultra)</button>
+      </div>
+      <div class="acts"><button class="btn g" data-cl>Cancel</button></div>`);
+  }
+  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v1.2.2 APK to use Android Screen Share!');return}
   if(window.electronAPI&&window.electronAPI.getScreenSources){
     try{
       scrSources=await window.electronAPI.getScreenSources();
@@ -2439,6 +2453,7 @@ async function enterApp(user){
   await Promise.all([syncFriendsAndDMs(),syncServers()]);
   setupRealtime();
   checkAppUpdate();
+  try{if(window.KovexNative&&window.KovexNative.setBgUser&&curUser){const sc=getSbCfg();window.KovexNative.setBgUser(curUser.id,sc.url,sc.key)}}catch(e){}
   $('#auth').style.display='none';if(innerWidth<=760)document.body.classList.add('nv');
   window.addEventListener('beforeunload',()=>{if(presCh){try{presCh.untrack()}catch(e){}}});
 document.documentElement.dataset.theme=S.theme;
@@ -2471,7 +2486,7 @@ function togglePpop(){
   p.classList.add('on');
 }
 
-const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.2.1.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
+const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.2.2.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
 let usTab='account';
 function getUS(){
   S.us=S.us||{};
@@ -2537,7 +2552,7 @@ function openAboutModal(){
   const mdEl=$('#md');mdEl.classList.remove('pe-modal','ss-modal');
   mdEl.innerHTML=`<div style="text-align:center;margin-bottom:10px">${LG(52)}</div>
   <h3 style="text-align:center;margin-bottom:2px">About KovexChat</h3>
-  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.2.1 • Real-time Chat, Voice, Video & Gaming</p>
+  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.2.2 • Real-time Chat, Voice, Video & Gaming</p>
   <div class="dev-card">
     <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2)">Developers</div>
     <div class="dev-names">LAKINDU NIMSARA<br>&amp;<br>UMAYANGANA METHUSHALANI</div>
@@ -2730,7 +2745,7 @@ function openUserSettings(tab){
       ${LG(52)}
       <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2);margin-top:8px">Developers</div>
       <div class="dev-names">LAKINDU NIMSARA &amp; UMAYANGANA METHUSHALANI</div>
-      <div style="color:var(--mu);font-size:12.5px">Version 1.2.1</div>
+      <div style="color:var(--mu);font-size:12.5px">Version 1.2.2</div>
     </div>
     <div class="ss-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <div><b>Developer Phone &amp; WhatsApp</b><span>078 530 5993</span></div>
@@ -3579,7 +3594,7 @@ function openSrvSettings(tab){
 }
 let updInfo=null;
 const cmpVer=(a,b)=>{const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0};
-const APP_UI_VER='1.2.1';
+const APP_UI_VER='1.2.2';
 
 
 let cloudStorageCfg=null;
@@ -4005,13 +4020,28 @@ document.addEventListener('click',async e=>{
     <div class="acts"><button class="btn g" data-cl>Close</button></div>`);
   }
   if('vsb' in d){if(S.voiceAt&&S.voiceAt.s!=='home'&&!hasChPerm('soundboard',S.voiceAt.c,S.voiceAt.s))return alert('You do not have Use Soundboard permission in this channel.');
-    const v=sv(),mt=getSrvMeta(v.id),sbs=mt.soundboard||[];
-    return modal(`<h3>🔊 Soundboard</h3>${sbs.length?sbs.map((s,i)=>`<button class="btn g" style="width:100%;justify-content:flex-start;margin-bottom:6px" data-playsb="${i}">🔊 ${E(s.name)}</button>`).join(''):'<div class="ss-help">No sounds added yet. Add sounds in Server Settings → Soundboard.</div>'}<div class="acts"><button class="btn g" data-cl>Close</button></div>`);
+    return openMusicModal();
   }
   if(d.playsb!==undefined){
     const v=sv(),mt=getSrvMeta(v.id),s=(mt.soundboard||[])[+d.playsb];
-    if(s&&s.url){const a=new Audio(s.url);a.play().catch(()=>{})}
+    if(s&&s.url)playBoostedAudio(s.url,s.name);
     return;
+  }
+  if(d.playmysong!==undefined){
+    const ms=getMySongs()[+d.playmysong];
+    if(ms&&ms.url)playBoostedAudio(ms.url,ms.name);
+    return;
+  }
+  if(d.playbuiltin!==undefined){
+    playBuiltinTrack(+d.playbuiltin);
+    return;
+  }
+  if('stopmusic' in d){
+    stopBoostedAudio();
+    return openMusicModal();
+  }
+  if(d.delmysong!==undefined){
+    const arr=getMySongs();arr.splice(+d.delmysong,1);saveMySongs(arr);return openMusicModal();
   }
   if(d.dm){
     closeM();
@@ -4602,6 +4632,136 @@ document.addEventListener('click',async e=>{
       if(url)await send('',JSON.stringify({__f:1,url,name:'Voice Message ('+pv.sec+'s)',type:'audio/'+pv.ext,size:f.size}));
     }catch(err){alert(err&&err.message?err.message:'Voice upload failed')}
     return;
+  }
+  let _musAudio=null,_musCtx=null,_musGain=null,_musTimer=null,_musVol=Number(localStorage.getItem('kx_mus_vol')||2.2);
+function getMySongs(){try{return JSON.parse(localStorage.getItem('kx_my_songs')||'[]')}catch(e){return[]}}
+function saveMySongs(a){try{localStorage.setItem('kx_my_songs',JSON.stringify(a.slice(0,30)))}catch(e){}}
+function stopBoostedAudio(){
+  if(_musTimer){clearInterval(_musTimer);_musTimer=null}
+  if(_musAudio){try{_musAudio.pause();_musAudio.currentTime=0}catch(e){}_musAudio=null}
+}
+function playBoostedAudio(url,name){
+  stopBoostedAudio();
+  try{
+    const a=new Audio(url);a.crossOrigin='anonymous';a.loop=true;
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(AC){
+      if(!_musCtx)_musCtx=new AC();
+      if(_musCtx.state==='suspended')_musCtx.resume();
+      const src=_musCtx.createMediaElementSource(a);
+      _musGain=_musCtx.createGain();
+      _musGain.gain.value=_musVol;
+      src.connect(_musGain);_musGain.connect(_musCtx.destination);
+    }else{a.volume=Math.min(1,_musVol)}
+    a.play().catch(()=>{});
+    _musAudio=a;
+    showToast('🎵 Playing (Loud): '+(name||'Music'));
+  }catch(e){const a=new Audio(url);a.play().catch(()=>{});_musAudio=a}
+}
+const BUILTIN_SONGS=[
+  {name:'🔥 Phonk Gaming Beat',notes:[130.81,155.56,196,155.56,130.81,207.65,196,155.56],tempo:210,wave:'sawtooth'},
+  {name:'🌌 Chill Lofi Night',notes:[261.63,329.63,392,493.88,392,329.63],tempo:420,wave:'sine'},
+  {name:'⚡ Cyber Synthwave',notes:[196,246.94,293.66,392,293.66,246.94],tempo:240,wave:'triangle'},
+  {name:'🎮 Victory Arena',notes:[293.66,369.99,440,587.33,440,369.99],tempo:230,wave:'square'},
+  {name:'🌸 Sakura Piano',notes:[329.63,392,493.88,659.25,493.88,392],tempo:380,wave:'sine'},
+  {name:'🚀 Hyper Bass Drop',notes:[98,116.54,130.81,146.83,130.81,116.54],tempo:190,wave:'sawtooth'}
+];
+function playBuiltinTrack(idx){
+  stopBoostedAudio();
+  const tr=BUILTIN_SONGS[idx];if(!tr)return;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!_musCtx)_musCtx=new AC();
+  if(_musCtx.state==='suspended')_musCtx.resume();
+  let step=0;
+  const playNote=()=>{
+    if(!_musCtx)return;
+    const o=_musCtx.createOscillator(),g=_musCtx.createGain();
+    o.type=tr.wave||'sine';o.frequency.value=tr.notes[step%tr.notes.length];
+    g.gain.setValueAtTime(0.001,_musCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(Math.min(0.95,0.28*_musVol),_musCtx.currentTime+0.03);
+    g.gain.exponentialRampToValueAtTime(0.001,_musCtx.currentTime+(tr.tempo/1000)*0.9);
+    o.connect(g);g.connect(_musCtx.destination);
+    o.start();o.stop(_musCtx.currentTime+(tr.tempo/1000));
+    step++;
+  };
+  playNote();
+  _musTimer=setInterval(playNote,tr.tempo);
+  showToast('🎵 Playing: '+tr.name);
+}
+function openMusicModal(){
+  const v=sv(),mt=getSrvMeta(v.id),sbs=mt.soundboard||[],mys=getMySongs();
+  modal(`<h3>🎵 KovexChat Music &amp; Soundboard</h3>
+  <div style="display:flex;align-items:center;gap:10px;background:var(--bg1);padding:8px 12px;border-radius:10px;margin:8px 0">
+    <b style="font-size:12.5px">🔊 Boost Volume: <span id="mus_vlbl">${Math.round(_musVol*100)}%</span></b>
+    <input type="range" id="mus_vol_rng" min="50" max="300" value="${Math.round(_musVol*100)}" style="flex:1">
+    <button type="button" class="btn g" style="padding:4px 8px;font-size:11.5px;color:var(--er)" data-stopmusic>⏹ Stop</button>
+  </div>
+  <label style="margin-top:6px">🎶 Built-in Music Tracks</label>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0">${BUILTIN_SONGS.map((s,i)=>`<button class="btn g" style="justify-content:flex-start;font-size:12px" data-playbuiltin="${i}">${E(s.name)}</button>`).join('')}</div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">
+    <label style="margin:0">🎧 My Uploaded Songs (MP3 / WAV / M4A)</label>
+    <label class="btn" style="padding:5px 10px;font-size:11.5px;cursor:pointer;margin:0">＋ Add Song<input type="file" id="mysong_inp" accept="audio/*" style="display:none"></label>
+  </div>
+  <div style="margin:6px 0;max-height:140px;overflow-y:auto">${mys.length?mys.map((s,i)=>`<div style="display:flex;gap:6px;margin-bottom:5px"><button class="btn g" style="flex:1;justify-content:flex-start" data-playmysong="${i}">🎵 ${E(s.name)}</button><button class="btn g" style="color:var(--er);padding:4px 8px" data-delmysong="${i}">✕</button></div>`).join(''):'<div class="ss-help">Tap "+ Add Song" to upload any song from your phone or PC!</div>'}</div>
+  ${sbs.length?`<label>🔊 Server Soundboard</label>${sbs.map((s,i)=>`<button class="btn g" style="width:100%;justify-content:flex-start;margin-bottom:5px" data-playsb="${i}">🔊 ${E(s.name)}</button>`).join('')}`:''}
+  <div class="acts"><button class="btn g" data-cl>Close</button></div>`);
+  const rng=$('#mus_vol_rng');
+  if(rng)rng.oninput=ev=>{
+    _musVol=Number(ev.target.value)/100;
+    try{localStorage.setItem('kx_mus_vol',String(_musVol))}catch(e){}
+    const lb=$('#mus_vlbl');if(lb)lb.textContent=ev.target.value+'%';
+    if(_musGain)_musGain.gain.value=_musVol;
+    if(_musAudio&&!_musGain)_musAudio.volume=Math.min(1,_musVol);
+  };
+  const sinp=$('#mysong_inp');
+  if(sinp)sinp.onchange=async ev=>{
+    const f=ev.target.files[0];if(!f)return;
+    if(f.size>25*1024*1024)return alert('Song must be under 25 MB.');
+    try{
+      showToast('Uploading song...');
+      const url=await uploadSmallAsset(f,25);
+      if(url){const arr=getMySongs();arr.unshift({name:f.name.replace(/\.[^.]+$/,''),url});saveMySongs(arr);openMusicModal();showToast('🎵 Song added!')}
+    }catch(err){alert(err&&err.message?err.message:'Song upload failed')}
+  };
+}
+let coinKeyPin='LAKINDU@2008NIM';
+async function syncCoinKeyPin(){
+  if(!sb)return;
+  try{const{data}=await sb.from('app_updates').select('latest_version').eq('id',8).maybeSingle();if(data&&data.latest_version)coinKeyPin=String(data.latest_version)}catch(e){}
+}
+if(d.mobscr){
+    const w=Number(d.mobscr)||1080;
+    closeM();
+    if(window.KovexScreen&&window.KovexScreen.startWith){window.KovexScreen.startWith(w,24)}
+    else if(window.KovexScreen&&window.KovexScreen.start){window.KovexScreen.start()}
+    return;
+  }
+  if('coinkey' in d){
+    await syncCoinKeyPin();
+    return modal(`<h3>🔑 Admin Coin Key</h3>
+      <p style="color:var(--mu);font-size:13px">Enter secret Coin Key password to add unlimited KovexCoins:</p>
+      <label>Password</label><input id="ck_pw" type="password" placeholder="Enter Coin Key password">
+      <div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" data-ckunlock>Unlock</button></div>`);
+  }
+  if('ckunlock' in d){
+    const pw=($('#ck_pw')?$('#ck_pw').value.trim():'');
+    if(pw!==coinKeyPin)return alert('Wrong Coin Key password!');
+    return modal(`<h3>🔓 Unlimited Coin Generator</h3>
+      <label>Add KovexCoins Amount</label><input id="ck_amt" type="number" value="10000" min="1">
+      <label style="margin-top:8px">Change Coin Key Password (Optional)</label><input id="ck_newpw" value="${E(coinKeyPin)}" placeholder="New password">
+      <div class="acts"><button class="btn g" data-cl>Close</button><button class="btn g" data-cksavepw>Save New Password</button><button class="btn" data-ckadd>💰 Add Coins</button></div>`);
+  }
+  if('ckadd' in d){
+    const amt=Math.max(1,Number($('#ck_amt')?$('#ck_amt').value:0));
+    await publishMyCoins(getMyCoins()+amt);
+    closeM();renderSqView();return showToast('💰 +'+amt.toLocaleString()+' KovexCoins added!');
+  }
+  if('cksavepw' in d){
+    const npw=($('#ck_newpw')?$('#ck_newpw').value.trim():'');
+    if(npw.length<4)return alert('Password must be at least 4 characters.');
+    coinKeyPin=npw;
+    if(sb)await sb.from('app_updates').upsert({id:8,latest_version:npw,notes:'Coin Key Password',download_url:'key'});
+    return showToast('🔑 Coin Key password updated!');
   }
   if('tourn' in d){sqMode=false;vtMode=false;tournMode=true;statusMode=false;document.body.classList.remove('nv');await syncTournaments();return all()}
   if('tournback' in d){tournMode=false;activeLiveTid=null;return all()}
