@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://kovexchat.pages.dev/sitemap.xml
+Sitemap: https://kovexchat.lakindunimsara72.workers.dev/sitemap.xml
