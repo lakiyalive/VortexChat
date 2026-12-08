@@ -1842,7 +1842,7 @@ async function toggleCam(){
 }
 
 async function stopScreen(){
-  rtc.scrOn=false;
+  rtc.scrOn=false;if(_natScrKeep){clearInterval(_natScrKeep);_natScrKeep=null}
   if(window.KovexScreen&&window.KovexScreen.stop){try{window.KovexScreen.stop()}catch(e){}}
   if(rtc.scrStream){rtc.scrStream.getTracks().forEach(t=>t.stop());rtc.scrStream=null}
   await replaceVideoTrack(rtc.camOn&&rtc.localStream?rtc.localStream.getVideoTracks()[0]:null);
@@ -1878,24 +1878,30 @@ function renderScreenPicker(){
   </div>`;
   $('#ov').style.display='grid';
 }
-let _natScrCanvas=null,_natScrCtx=null,_natScrImg=null,_natScrBusy=false;
+let _natScrCanvas=null,_natScrCtx=null,_natScrImg=null,_natScrBusy=false,_natScrKeep=null;
 window.__onNativeScreenStarted=async()=>{
   try{
-    if(!_natScrCanvas){_natScrCanvas=document.createElement('canvas');_natScrCanvas.width=720;_natScrCanvas.height=1280;_natScrCtx=_natScrCanvas.getContext('2d')}
+    if(!_natScrCanvas){_natScrCanvas=document.createElement('canvas');_natScrCanvas.width=540;_natScrCanvas.height=960;_natScrCtx=_natScrCanvas.getContext('2d')}
     if(!_natScrImg){
       _natScrImg=new Image();
       _natScrImg.onload=()=>{
         if(_natScrCanvas.width!==_natScrImg.width||_natScrCanvas.height!==_natScrImg.height){_natScrCanvas.width=_natScrImg.width;_natScrCanvas.height=_natScrImg.height}
         _natScrCtx.drawImage(_natScrImg,0,0);
+        try{const vt=rtc.scrStream&&rtc.scrStream.getVideoTracks()[0];if(vt&&vt.requestFrame)vt.requestFrame()}catch(e){}
         _natScrBusy=false;
       };
       _natScrImg.onerror=()=>{_natScrBusy=false};
     }
     _natScrCtx.fillStyle='#000';_natScrCtx.fillRect(0,0,_natScrCanvas.width,_natScrCanvas.height);
-    const ds=_natScrCanvas.captureStream(25);
+    const ds=_natScrCanvas.captureStream(20);
     rtc.scrStream=ds;rtc.scrOn=true;rtc.camOn=false;
     const vt=ds.getVideoTracks()[0];
     if(vt){if('contentHint' in vt)vt.contentHint='motion';vt.onended=()=>stopScreen();await replaceVideoTrack(vt)}
+    if(_natScrKeep)clearInterval(_natScrKeep);
+    _natScrKeep=setInterval(()=>{
+      if(!rtc.scrOn||!_natScrCtx)return;
+      try{const t=rtc.scrStream&&rtc.scrStream.getVideoTracks()[0];if(t&&t.requestFrame)t.requestFrame()}catch(e){}
+    },120);
     showToast('📱 Live Screen Share started!');
   }catch(e){alert('Screen share error: '+e.message)}
 };
@@ -1922,7 +1928,7 @@ async function toggleScreen(){
       </div>
       <div class="acts"><button class="btn g" data-cl>Cancel</button></div>`);
   }
-  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.2 APK to use Android Screen Share!');return}
+  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.3 APK to use Android Screen Share!');return}
   if(window.electronAPI&&window.electronAPI.getScreenSources){
     try{
       scrSources=await window.electronAPI.getScreenSources();
@@ -2624,7 +2630,7 @@ function togglePpop(){
   p.classList.add('on');
 }
 
-const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 2.0.2.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
+const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 2.0.3.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
 let usTab='account';
 function getUS(){
   S.us=S.us||{};
@@ -2690,7 +2696,7 @@ function openAboutModal(){
   const mdEl=$('#md');mdEl.classList.remove('pe-modal','ss-modal');
   mdEl.innerHTML=`<div style="text-align:center;margin-bottom:10px">${LG(52)}</div>
   <h3 style="text-align:center;margin-bottom:2px">About KovexChat</h3>
-  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 2.0.2 • Real-time Chat, Voice, Video & Gaming</p>
+  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 2.0.3 • Real-time Chat, Voice, Video & Gaming</p>
   <div class="dev-card">
     <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2)">Developers</div>
     <div class="dev-names">LAKINDU NIMSARA<br>&amp;<br>UMAYANGANA METHUSHALANI</div>
@@ -2883,7 +2889,7 @@ function openUserSettings(tab){
       ${LG(52)}
       <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2);margin-top:8px">Developers</div>
       <div class="dev-names">LAKINDU NIMSARA &amp; UMAYANGANA METHUSHALANI</div>
-      <div style="color:var(--mu);font-size:12.5px">Version 2.0.2</div>
+      <div style="color:var(--mu);font-size:12.5px">Version 2.0.3</div>
     </div>
     <div class="ss-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <div><b>Developer Phone &amp; WhatsApp</b><span>078 530 5993</span></div>
@@ -3746,7 +3752,7 @@ function openSrvSettings(tab){
 }
 let updInfo=null;
 const cmpVer=(a,b)=>{const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0};
-const APP_UI_VER='2.0.2';
+const APP_UI_VER='2.0.3';
 
 
 let cloudStorageCfg=null;
@@ -3843,7 +3849,8 @@ async function checkAppUpdate(){
     }
     const rowId=isDesk?1:2;
     const{data}=await sb.from('app_updates').select('*').eq('id',rowId).maybeSingle();
-    const _isNewer=data&&data.latest_version&&(cmpVer(data.latest_version,cur)>0||(String(cur).startsWith('1.9.')&&data.latest_version!==cur));
+    let _doneVer='';try{_doneVer=localStorage.getItem('kx_ui_ver')||''}catch(e){}
+    const _isNewer=data&&data.latest_version&&data.latest_version!==_doneVer&&(cmpVer(data.latest_version,cur)>0||(String(cur).startsWith('1.9.')&&data.latest_version!==cur));
     if(_isNewer&&data.download_url){
       if(!isDesk&&data.download_url.toLowerCase().endsWith('.exe'))return;
       updInfo=data;
@@ -4241,6 +4248,7 @@ document.addEventListener('click',async e=>{
     if(window.electronAPI&&window.electronAPI.installUpdate){
       await window.electronAPI.installUpdate(updInfo.download_url);
     }else if(window.KovexNative&&window.KovexNative.installApk&&updInfo.download_url&&String(updInfo.notes||'').includes('[APK]')){
+      try{localStorage.setItem('kx_ui_ver',updInfo.latest_version)}catch(e){}
       window.KovexNative.installApk(updInfo.download_url);
     }else{
       try{
