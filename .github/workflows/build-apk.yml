@@ -1,4 +1,4 @@
-name: Build VortexChat Android APK
+name: Build KovexChat Android APK
 
 on:
   push:
@@ -32,7 +32,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Set VortexChat App Icon & Permissions
+      - name: Set KovexChat App Icon & Permissions
         run: |
           python3 - << 'PY'
           from pathlib import Path
@@ -66,17 +66,17 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../VortexChat-1.9.9.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../KovexChat-1.9.10.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: VortexChat-1.9.9.apk
-          path: VortexChat-1.9.9.apk
+          name: KovexChat-1.9.10.apk
+          path: KovexChat-1.9.10.apk
 
       - name: Publish APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.9.9-apk
-          name: VortexChat Android v1.9.9
-          files: VortexChat-1.9.9.apk
+          tag_name: v1.9.10-apk
+          name: KovexChat Android v1.9.10
+          files: KovexChat-1.9.10.apk
