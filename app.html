@@ -934,6 +934,7 @@ function renderSqView(){
 }
 
 let tournSubTab='matches',tournPoints={title:'Match Point System',details:'🥇 1st Place (Booyah): 12 Points\n🥈 2nd Place: 9 Points\n🥉 3rd Place: 8 Points\n4th Place: 7 Points\n5th Place: 6 Points\n6th Place: 5 Points\n7th–8th Place: 3 Points\n9th–12th Place: 1 Point\n\n🔫 Per Kill: +1 Point\n⚠️ No Hack / No Teaming / Emulator Rules apply.'},tournWinners=[];
+let tournPayment={title:'Bank & Payment Details',bankName:'Bank Name (Click Edit to set)',accName:'Account Holder Name',accNum:'',branch:'',whatsapp:'078 530 5993',steps:'1. Entry fee එක ඉහත Bank Account එකට deposit / transfer කරන්න.\n2. Transfer slip / receipt එකේ screenshot එකක් ගන්න.\n3. Live Matches tab එකේ Register button එක click කරලා ඔයාගේ Team Logo + Payment Receipt එක upload කරන්න (හෝ WhatsApp 078 530 5993 වෙත එවන්න).'};
 async function syncTournExtras(){
   if(!sb)return;
   try{
@@ -945,6 +946,10 @@ async function syncTournExtras(){
     const byId={};
     (ws||[]).forEach(r=>{try{const p=JSON.parse(r.txt||'{}');if(p&&p.wid&&!byId[p.wid])byId[p.wid]=p}catch(e){}});
     tournWinners=Object.values(byId).filter(w=>!w.deleted);
+  }catch(e){}
+  try{
+    const{data:py}=await sb.from('messages').select('txt').eq('room_id','tournaments:payment').order('created_at',{ascending:false}).limit(1);
+    if(py&&py.length){const p=JSON.parse(py[0].txt||'{}');if(p&&p.title!==undefined)tournPayment=p}
   }catch(e){}
 }
 
@@ -1024,7 +1029,36 @@ function renderTournView(){
     <button class="trn-tab ${tournSubTab==='matches'?'on':''}" data-trntab="matches">🏆 Live Matches</button>
     <button class="trn-tab ${tournSubTab==='points'?'on':''}" data-trntab="points">📊 Point System</button>
     <button class="trn-tab ${tournSubTab==='winners'?'on':''}" data-trntab="winners">🏅 Tournament Winners</button>
+    <button class="trn-tab ${tournSubTab==='payment'?'on':''}" data-trntab="payment">💳 Payment &amp; Bank</button>
   </div>`;
+  if(tournSubTab==='payment'){
+    const waNum=String(tournPayment.whatsapp||'078 530 5993').replace(/[^\d]/g,'');
+    const waLink=waNum?(waNum.startsWith('0')?'94'+waNum.slice(1):waNum):'94785305993';
+    el.innerHTML=`<div class="trn-wrap">
+      <div class="trn-hdr">
+        <div><h3 style="margin:0">💳 ${E(tournPayment.title||'Bank & Payment Details')}</h3><small style="color:var(--mu)">Tournament entry fee bank details &amp; payment instructions.</small></div>
+        ${own?`<button class="btn" data-editpay>✏ Edit Bank Details</button>`:''}
+      </div>
+      ${tabsHtml}
+      <div class="ss-card" style="display:flex;flex-direction:column;gap:10px">
+        <div class="trn-meta" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:12px">
+          <div><span style="color:var(--mu)">🏦 Bank / Method</span><b>${E(tournPayment.bankName||'Not set yet')}</b></div>
+          <div><span style="color:var(--mu)">👤 Account Name</span><b>${E(tournPayment.accName||'Not set yet')}</b></div>
+          <div><span style="color:var(--mu)">🔢 Account Number</span><div style="display:flex;align-items:center;gap:6px;margin-top:2px"><b style="color:var(--ac2);font-size:14px">${E(tournPayment.accNum||'Not set yet')}</b>${tournPayment.accNum?`<button class="btn g" style="padding:2px 8px;font-size:11px" data-copyacc="${E(tournPayment.accNum)}">📋 Copy</button>`:''}</div></div>
+          <div><span style="color:var(--mu)">📍 Branch</span><b>${E(tournPayment.branch||'-')}</b></div>
+        </div>
+        ${tournPayment.whatsapp?`<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:rgba(35,165,90,.1);border:1px solid rgba(35,165,90,.3);border-radius:10px;padding:10px 12px">
+          <div><small style="color:var(--mu);display:block">📱 Payment Receipt / Help (WhatsApp)</small><b style="color:var(--ok)">${E(tournPayment.whatsapp)}</b></div>
+          <a class="btn" style="background:#25D366;color:#fff;text-decoration:none;font-size:12.5px;padding:7px 12px" href="https://wa.me/${E(waLink)}" target="_blank" rel="noopener noreferrer">💬 Send Receipt on WhatsApp</a>
+        </div>`:''}
+        <div>
+          <b style="font-size:13.5px;display:block;margin-bottom:6px">📋 How to Pay (ගෙවීම් කරන ආකාරය):</b>
+          <div style="white-space:pre-wrap;line-height:1.7;font-size:13.5px;color:var(--tx);background:var(--bg0);border:1px solid var(--bd);border-radius:10px;padding:10px 12px">${E(tournPayment.steps||'')}</div>
+        </div>
+      </div>
+    </div>`;
+    return;
+  }
   if(tournSubTab==='points'){
     el.innerHTML=`<div class="trn-wrap">
       <div class="trn-hdr">
@@ -2150,7 +2184,7 @@ function togglePpop(){
   p.classList.add('on');
 }
 
-const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.9.10.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
+const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.9.11.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
 let usTab='account';
 function getUS(){
   S.us=S.us||{};
@@ -2216,7 +2250,7 @@ function openAboutModal(){
   const mdEl=$('#md');mdEl.classList.remove('pe-modal','ss-modal');
   mdEl.innerHTML=`<div style="text-align:center;margin-bottom:10px">${LG(52)}</div>
   <h3 style="text-align:center;margin-bottom:2px">About KovexChat</h3>
-  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.9.10 • Real-time Chat, Voice, Video & Gaming</p>
+  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.9.11 • Real-time Chat, Voice, Video & Gaming</p>
   <div class="dev-card">
     <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2)">Developers</div>
     <div class="dev-names">LAKINDU NIMSARA<br>&amp;<br>UMAYANGANA METHUSHALANI</div>
@@ -2409,7 +2443,7 @@ function openUserSettings(tab){
       ${LG(52)}
       <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2);margin-top:8px">Developers</div>
       <div class="dev-names">LAKINDU NIMSARA &amp; UMAYANGANA METHUSHALANI</div>
-      <div style="color:var(--mu);font-size:12.5px">Version 1.9.10</div>
+      <div style="color:var(--mu);font-size:12.5px">Version 1.9.11</div>
     </div>
     <div class="ss-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <div><b>Developer Phone &amp; WhatsApp</b><span>078 530 5993</span></div>
@@ -3258,7 +3292,7 @@ function openSrvSettings(tab){
 }
 let updInfo=null;
 const cmpVer=(a,b)=>{const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0};
-const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.9.10'}catch(e){return'1.9.10'}})();
+const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.9.11'}catch(e){return'1.9.11'}})();
 
 
 let cloudStorageCfg=null;
@@ -4126,6 +4160,39 @@ document.addEventListener('click',async e=>{
     tournPoints=obj;
     if(rtCh){try{rtCh.send({type:'broadcast',event:'tournsync',payload:{}})}catch(e){}}
     closeM();renderTournView();return showToast('Point System updated!');
+  }
+  if(d.copyacc){
+    try{await navigator.clipboard.writeText(d.copyacc)}catch(e){}
+    return showToast('Account Number copied!');
+  }
+  if('editpay' in d){
+    if(!isAppOwner())return alert('Admin/Organizer login required.');
+    return modal(`<h3>💳 Edit Bank &amp; Payment Details</h3>
+    <label>Section Title</label><input id="pay_ttl" value="${E(tournPayment.title||'Bank & Payment Details')}">
+    <label>Bank Name / Payment Method (e.g. Commercial Bank / BOC / FriMi)</label><input id="pay_bnk" value="${E(tournPayment.bankName||'')}" placeholder="e.g. Bank of Ceylon (BOC)">
+    <label>Account Holder Name</label><input id="pay_nam" value="${E(tournPayment.accName||'')}" placeholder="e.g. Lakindu Nimsara">
+    <label>Account Number</label><input id="pay_num" value="${E(tournPayment.accNum||'')}" placeholder="e.g. 000123456789">
+    <label>Branch</label><input id="pay_brn" value="${E(tournPayment.branch||'')}" placeholder="e.g. Colombo">
+    <label>WhatsApp Number (for Receipts)</label><input id="pay_wa" value="${E(tournPayment.whatsapp||'078 530 5993')}" placeholder="e.g. 078 530 5993">
+    <label>How to Pay Instructions (ගෙවීම් කරන ආකාරය)</label>
+    <textarea id="pay_stp" rows="5" placeholder="Step by step payment instructions...">${E(tournPayment.steps||'')}</textarea>
+    <div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" data-savepay>Save Bank Details</button></div>`);
+  }
+  if('savepay' in d){
+    if(!isAppOwner())return;
+    const obj={
+      title:$('#pay_ttl').value.trim()||'Bank & Payment Details',
+      bankName:$('#pay_bnk').value.trim(),
+      accName:$('#pay_nam').value.trim(),
+      accNum:$('#pay_num').value.trim(),
+      branch:$('#pay_brn').value.trim(),
+      whatsapp:$('#pay_wa').value.trim(),
+      steps:$('#pay_stp').value.trim()
+    };
+    await sb.from('messages').insert({room_id:'tournaments:payment',sender_id:curUser.id,sender_name:S.me.name,sender_color:S.me.color,txt:JSON.stringify(obj)});
+    tournPayment=obj;
+    if(rtCh){try{rtCh.send({type:'broadcast',event:'tournsync',payload:{}})}catch(e){}}
+    closeM();renderTournView();return showToast('Bank & Payment Details saved!');
   }
   if('addwinner' in d){
     if(!isAppOwner())return alert('Admin/Organizer login required.');
