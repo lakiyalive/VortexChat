@@ -378,6 +378,25 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
 .pe-p{position:absolute;top:-18px;font-size:16px;user-select:none;animation:kxFall 3.8s linear infinite}
 .pe-r{position:absolute;top:0;font-size:15px;user-select:none;animation:kxRise 3.4s linear infinite}
 .pe-t{position:absolute;font-size:15px;user-select:none;animation:kxTwinkle 1.8s ease-in-out infinite}
+
+@keyframes kxDragonFly{0%{transform:translate(-60px,180px) scale(.85) rotate(-12deg);opacity:0}15%{opacity:1}50%{transform:translate(120px,55px) scale(1.15) rotate(4deg);opacity:1}85%{opacity:1}100%{transform:translate(310px,-30px) scale(.9) rotate(12deg);opacity:0}}
+@keyframes kxFireBreath{0%{transform:translateX(0) scaleX(.7);opacity:.6}50%{transform:translateX(35px) scaleX(1.35);opacity:1}100%{transform:translateX(0) scaleX(.7);opacity:.6}}
+@keyframes kxWolfHowl{0%,100%{transform:scale(1) rotate(0deg)}40%{transform:scale(1.12) rotate(-8deg)}70%{transform:scale(1.06) rotate(-4deg)}}
+@keyframes kxSlash{0%{transform:translate(-100%,100%) rotate(-35deg);opacity:0}30%{opacity:1}100%{transform:translate(160%,-120%) rotate(-35deg);opacity:0}}
+.pe-hero-fly{position:absolute;font-size:48px;pointer-events:none;z-index:5;animation:kxDragonFly 3.6s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(249,115,22,.85))}
+.pe-fire-wrap{position:absolute;inset:0;pointer-events:none;z-index:5;display:flex;align-items:center;justify-content:center}
+.pe-fire-drg{font-size:46px;filter:drop-shadow(0 0 12px #ef4444);transform:translateX(-34px)}
+.pe-fire-jet{font-size:34px;margin-left:-16px;animation:kxFireBreath .75s ease-in-out infinite;filter:drop-shadow(0 0 16px #f97316)}
+.pe-wolf-wrap{position:absolute;inset:0;pointer-events:none;z-index:5;display:flex;align-items:flex-end;justify-content:space-between;padding:14px 18px}
+.pe-moon-orb{position:absolute;top:12px;right:18px;font-size:44px;filter:drop-shadow(0 0 22px #fde047);animation:kxPulse 3s ease-in-out infinite}
+.pe-wolf-ic{font-size:42px;animation:kxWolfHowl 2.4s ease-in-out infinite;filter:drop-shadow(0 0 10px #60a5fa)}
+.pe-slash-beam{position:absolute;width:220px;height:6px;background:linear-gradient(90deg,transparent,#fff,#38bdf8,transparent);box-shadow:0 0 18px #38bdf8;animation:kxSlash 2s ease-in-out infinite}
+.pe-bg-pe_dragon_fly{box-shadow:inset 0 0 48px rgba(249,115,22,.42)}
+.pe-bg-pe_dragon_fire{box-shadow:inset 0 0 52px rgba(239,68,68,.5)}
+.pe-bg-pe_wolf_moon{box-shadow:inset 0 0 48px rgba(59,130,246,.42)}
+.pe-bg-pe_lion{box-shadow:inset 0 0 46px rgba(245,158,11,.42)}
+.pe-bg-pe_phoenix{box-shadow:inset 0 0 48px rgba(251,146,60,.45)}
+.pe-bg-pe_samurai{box-shadow:inset 0 0 46px rgba(56,189,248,.4)}
 .pe-bg-pe_dragon{box-shadow:inset 0 0 42px rgba(239,68,68,.38)}
 .pe-bg-pe_cyber{box-shadow:inset 0 0 42px rgba(6,182,212,.38)}
 .pe-bg-pe_thunder{box-shadow:inset 0 0 44px rgba(56,189,248,.42)}
@@ -732,12 +751,23 @@ const SHOP_PROFILES=[
   {id:'pe_hearts',name:'Floating Hearts',ic:'💖',cost:1000,mode:'rise',syms:['💖','💕','💗'],desc:'Soft glowing hearts rising up'},
   {id:'pe_sparkles',name:'Diamond Sparkles',ic:'✨',cost:1250,mode:'twinkle',syms:['✨','💎','⭐'],desc:'Shimmering diamond stardust'},
   {id:'pe_aurora',name:'Pastel Aurora',ic:'🌈',cost:1350,mode:'rise',syms:['🌈','☁️','✨'],desc:'Dreamy pastel rainbow shimmer'},
-  {id:'pe_moon',name:'Moonlight Fairy',ic:'🌙',cost:1550,mode:'twinkle',syms:['🌙','✨','🔮'],desc:'Soft silver-lavender moonlight'}
+  {id:'pe_moon',name:'Moonlight Fairy',ic:'🌙',cost:1550,mode:'twinkle',syms:['🌙','✨','🔮'],desc:'Soft silver-lavender moonlight'},
+  {id:'pe_dragon_fly',name:'Flying Sky Dragon',ic:'🐉',cost:2200,mode:'fly',syms:['🐉','🔥','✨'],desc:'Big animated dragon flying across your profile'},
+  {id:'pe_dragon_fire',name:'Dragon Fire Breath',ic:'🔥',cost:2500,mode:'firebreath',syms:['🔥','💥','✨'],desc:'Fierce dragon breathing blazing fire flames'},
+  {id:'pe_wolf_moon',name:'Wolf & Full Moon',ic:'🐺',cost:2000,mode:'wolfmoon',syms:['🌙','💨','✨'],desc:'Wolf howling at the glowing full moon'},
+  {id:'pe_lion',name:'Roaring Gold Lion',ic:'🦁',cost:1700,mode:'rise',syms:['🦁','👑','🔥'],desc:'Royal golden lion mane aura'},
+  {id:'pe_phoenix',name:'Golden Phoenix',ic:'🦅',cost:1900,mode:'fly',syms:['🦅','🔥','🌟'],desc:'Blazing phoenix soaring across the card'},
+  {id:'pe_samurai',name:'Samurai Blade Slash',ic:'⚔️',cost:1650,mode:'slash',syms:['⚔️','💨','⚡'],desc:'Lightning katana slash across your profile'}
 ];
 function getOwnedProfiles(){try{return JSON.parse(localStorage.getItem('kx_owned_pe')||'[]')}catch(e){return[]}}
 function saveOwnedProfiles(a){try{localStorage.setItem('kx_owned_pe',JSON.stringify([...new Set(a)]))}catch(e){}}
 function renderPeOverlay(peId){
   const pe=SHOP_PROFILES.find(x=>x.id===peId);if(!pe)return '';
+  let extra='';
+  if(pe.mode==='fly')extra=`<span class="pe-hero-fly">${pe.ic}</span>`;
+  if(pe.mode==='firebreath')extra=`<div class="pe-fire-wrap"><span class="pe-fire-drg">🐉</span><span class="pe-fire-jet">🔥🔥🔥</span></div>`;
+  if(pe.mode==='wolfmoon')extra=`<div class="pe-wolf-wrap"><span class="pe-wolf-ic">🐺</span><span style="font-size:12px;font-weight:800;color:#93c5fd;margin-bottom:14px">AWOOO~</span></div><span class="pe-moon-orb">🌕</span>`;
+  if(pe.mode==='slash')extra=`<div class="pe-slash-beam" style="top:45%;left:-20px"></div>`;
   const items=[];
   for(let i=0;i<14;i++){
     const sym=pe.syms[i%pe.syms.length];
@@ -753,7 +783,7 @@ function renderPeOverlay(peId){
       items.push(`<span class="pe-p" style="left:${left}%;animation-delay:${delay};animation-duration:${dur}">${sym}</span>`);
     }
   }
-  return `<div class="pe-layer">${items.join('')}</div>`;
+  return `<div class="pe-layer">${extra}${items.join('')}</div>`;
 }
 function parseBannerCfg(raw){
   if(!raw)return{banner:'#1c8fd6',deco:'',bannerImg:'',nameplate:'',profEffect:''};
@@ -1196,7 +1226,7 @@ function renderSqView(){
         </div>
         <div class="trn-card" style="grid-column:1/-1">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-            <div><b>🎭 Profile Effect Animations (12 Effects · Boys &amp; Girls)</b><div class="ss-help">Plays over your Profile Card whenever someone clicks your profile!</div></div>
+            <div><b>🎭 Profile Effect Animations (18 Effects · Boys &amp; Girls)</b><div class="ss-help">Plays over your Profile Card whenever someone clicks your profile!</div></div>
             ${S.me.profEffect?`<button class="btn g" style="padding:5px 10px;font-size:12px" data-equippe="">Remove Effect</button>`:''}
           </div>
           <div class="shop-grid">${(()=>{
@@ -1892,7 +1922,7 @@ async function toggleScreen(){
       </div>
       <div class="acts"><button class="btn g" data-cl>Cancel</button></div>`);
   }
-  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.1 APK to use Android Screen Share!');return}
+  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.2 APK to use Android Screen Share!');return}
   if(window.electronAPI&&window.electronAPI.getScreenSources){
     try{
       scrSources=await window.electronAPI.getScreenSources();
@@ -2594,7 +2624,7 @@ function togglePpop(){
   p.classList.add('on');
 }
 
-const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 2.0.1.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
+const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 2.0.2.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
 let usTab='account';
 function getUS(){
   S.us=S.us||{};
@@ -2660,7 +2690,7 @@ function openAboutModal(){
   const mdEl=$('#md');mdEl.classList.remove('pe-modal','ss-modal');
   mdEl.innerHTML=`<div style="text-align:center;margin-bottom:10px">${LG(52)}</div>
   <h3 style="text-align:center;margin-bottom:2px">About KovexChat</h3>
-  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 2.0.1 • Real-time Chat, Voice, Video & Gaming</p>
+  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 2.0.2 • Real-time Chat, Voice, Video & Gaming</p>
   <div class="dev-card">
     <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2)">Developers</div>
     <div class="dev-names">LAKINDU NIMSARA<br>&amp;<br>UMAYANGANA METHUSHALANI</div>
@@ -2853,7 +2883,7 @@ function openUserSettings(tab){
       ${LG(52)}
       <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2);margin-top:8px">Developers</div>
       <div class="dev-names">LAKINDU NIMSARA &amp; UMAYANGANA METHUSHALANI</div>
-      <div style="color:var(--mu);font-size:12.5px">Version 2.0.1</div>
+      <div style="color:var(--mu);font-size:12.5px">Version 2.0.2</div>
     </div>
     <div class="ss-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <div><b>Developer Phone &amp; WhatsApp</b><span>078 530 5993</span></div>
@@ -3716,7 +3746,7 @@ function openSrvSettings(tab){
 }
 let updInfo=null;
 const cmpVer=(a,b)=>{const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0};
-const APP_UI_VER='2.0.1';
+const APP_UI_VER='2.0.2';
 
 
 let cloudStorageCfg=null;
