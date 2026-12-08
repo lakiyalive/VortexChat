@@ -356,6 +356,23 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
 .shop-card{background:var(--bg1);border:1px solid var(--bd);border-radius:12px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;text-align:center;transition:transform .15s,border-color .15s}
 .shop-card:hover{transform:translateY(-2px);border-color:var(--ac)}
 .shop-card.eq{border-color:var(--ok);background:rgba(35,165,90,.08)}
+@keyframes kxSweep{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+#up{position:relative;overflow:hidden}
+#up>*{position:relative;z-index:1}
+.np-fx{position:relative;overflow:hidden}
+.np-np_aurora{background:linear-gradient(120deg,rgba(16,185,129,.28),rgba(56,189,248,.28),rgba(139,92,246,.28))!important;background-size:220% 220%!important;animation:kxSweep 5s ease infinite}
+.np-np_cyber{background:linear-gradient(110deg,rgba(6,182,212,.32),rgba(236,72,153,.28),rgba(15,23,42,.9))!important;background-size:240% 240%!important;animation:kxSweep 3s linear infinite}
+.np-np_sakura{background:linear-gradient(120deg,rgba(244,114,182,.32),rgba(251,207,232,.22),rgba(190,24,93,.28))!important;background-size:220% 220%!important;animation:kxSweep 5s ease infinite}
+.np-np_inferno{background:linear-gradient(120deg,rgba(239,68,68,.38),rgba(245,158,11,.32),rgba(127,29,29,.4))!important;background-size:220% 220%!important;animation:kxSweep 2.6s ease infinite}
+.np-np_galaxy{background:linear-gradient(120deg,rgba(99,102,241,.38),rgba(168,85,247,.35),rgba(15,23,42,.9))!important;background-size:220% 220%!important;animation:kxSweep 4.5s ease infinite}
+.np-np_rainbow{background:linear-gradient(120deg,rgba(239,68,68,.3),rgba(245,158,11,.3),rgba(16,185,129,.3),rgba(59,130,246,.3),rgba(168,85,247,.3))!important;background-size:300% 300%!important;animation:kxSweep 4s linear infinite}
+.np-np_gold{background:linear-gradient(120deg,rgba(245,158,11,.35),rgba(253,224,71,.28),rgba(146,64,14,.38))!important;background-size:220% 220%!important;animation:kxSweep 3.5s ease infinite}
+.np-np_matrix{background:linear-gradient(120deg,rgba(34,197,94,.32),rgba(6,78,59,.45),rgba(16,185,129,.28))!important;background-size:220% 220%!important;animation:kxSweep 3.2s linear infinite}
+.np-np_frost{background:linear-gradient(120deg,rgba(125,211,252,.32),rgba(224,242,254,.2),rgba(14,116,144,.32))!important;background-size:220% 220%!important;animation:kxSweep 4.5s ease infinite}
+.np-np_crimson{background:linear-gradient(120deg,rgba(220,38,38,.4),rgba(15,23,42,.85),rgba(249,115,22,.32))!important;background-size:220% 220%!important;animation:kxSweep 3s ease infinite}
+.ff-card{background:var(--bg1);border:1px solid var(--bd);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.ff-card img{width:100%;height:120px;object-fit:cover;background:#0f172a}
+.ff-card-b{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1;justify-content:space-between}
 .tpl-list{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto}
 .tpl-btn{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:var(--bg2);border:1px solid var(--bd);font-weight:700;font-size:14px;width:100%;text-align:left}
 .tpl-btn:hover{background:var(--hv);border-color:var(--ac)}
@@ -645,27 +662,46 @@ const col=(u,uid)=>{if(curUser&&uid===curUser.id)return S.me.color;if(uid&&prof(
 const st=u=>{if(u===S.me.name)return S.me.status;const f=fnd(u);if(!f)return'offline';return onlineMap[f.id]|| 'offline'};
 const avUrl=(u,uid)=>{if(curUser&&uid===curUser.id)return S.me.avatar||'';if(uid&&prof(uid)&&prof(uid).avatar_url)return prof(uid).avatar_url;if(u===S.me.name)return S.me.avatar||'';const f=fnd(u);return f&&f.avatar?f.avatar:''};
 const SHOP_DECOS=[
-  {id:'fire',name:'Inferno Flame',ic:'🔥',cost:150,desc:'Animated blazing fire ring'},
-  {id:'gold',name:'Royal Gold Crown',ic:'👑',cost:300,desc:'Glowing royal gold aura & crown'},
-  {id:'cyber',name:'Cyber Neon Pulse',ic:'💠',cost:120,desc:'Spinning electric cyan ring'},
-  {id:'galaxy',name:'Galaxy Orbit',ic:'🌌',cost:200,desc:'Cosmic purple & pink nebula spin'},
-  {id:'emerald',name:'Emerald Matrix',ic:'💎',cost:150,desc:'Pulsing emerald crystal glow'},
-  {id:'catears',name:'Neon Cat Ears',ic:'🐱',cost:250,desc:'Cute glowing pink cat ears'},
-  {id:'sakura',name:'Sakura Petals',ic:'🌸',cost:220,desc:'Rotating cherry blossom ring'},
-  {id:'lightning',name:'Thunder Storm',ic:'⚡',cost:280,desc:'Flashing high-voltage lightning'},
-  {id:'angel',name:'Angelic Halo',ic:'😇',cost:350,desc:'Floating golden halo ring'},
-  {id:'devil',name:'Devil Horns',ic:'😈',cost:280,desc:'Fierce crimson devil aura'},
-  {id:'ice',name:'Crystal Frost',ic:'❄️',cost:180,desc:'Icy shimmering frost glow'},
-  {id:'dragon',name:'Crimson Dragon',ic:'🐉',cost:400,desc:'Fiery spinning dragon spirit'},
-  {id:'rainbow',name:'RGB Prism',ic:'🌈',cost:320,desc:'360° spinning RGB rainbow'},
-  {id:'glitch',name:'Cyber Glitch',ic:'👾',cost:260,desc:'Chromatic RGB glitch shake'},
-  {id:'moon',name:'Blood Moon',ic:'🌙',cost:240,desc:'Crimson eclipse aura'},
-  {id:'heart',name:'Love Aura',ic:'💖',cost:160,desc:'Beating pink heart pulse'},
-  {id:'toxic',name:'Venom Glow',ic:'☢️',cost:200,desc:'Spinning biohazard neon ring'},
-  {id:'starlight',name:'Starlight Sparkle',ic:'✨',cost:220,desc:'Twinkling golden stardust'},
-  {id:'ink',name:'Of Ink & Steel',ic:'🖋️',cost:300,desc:'Monochrome silver ink slash'},
-  {id:'matrix',name:'Hacker Grid',ic:'🟩',cost:250,desc:'Digital green radar pulse'}
+  {id:'fire',name:'Inferno Flame',ic:'🔥',cost:600,desc:'Animated blazing fire ring'},
+  {id:'gold',name:'Royal Gold Crown',ic:'👑',cost:1200,desc:'Glowing royal gold aura & crown'},
+  {id:'cyber',name:'Cyber Neon Pulse',ic:'💠',cost:550,desc:'Spinning electric cyan ring'},
+  {id:'galaxy',name:'Galaxy Orbit',ic:'🌌',cost:850,desc:'Cosmic purple & pink nebula spin'},
+  {id:'emerald',name:'Emerald Matrix',ic:'💎',cost:650,desc:'Pulsing emerald crystal glow'},
+  {id:'catears',name:'Neon Cat Ears',ic:'🐱',cost:950,desc:'Cute glowing pink cat ears'},
+  {id:'sakura',name:'Sakura Petals',ic:'🌸',cost:800,desc:'Rotating cherry blossom ring'},
+  {id:'lightning',name:'Thunder Storm',ic:'⚡',cost:1100,desc:'Flashing high-voltage lightning'},
+  {id:'angel',name:'Angelic Halo',ic:'😇',cost:1500,desc:'Floating golden halo ring'},
+  {id:'devil',name:'Devil Horns',ic:'😈',cost:1150,desc:'Fierce crimson devil aura'},
+  {id:'ice',name:'Crystal Frost',ic:'❄️',cost:700,desc:'Icy shimmering frost glow'},
+  {id:'dragon',name:'Crimson Dragon',ic:'🐉',cost:2000,desc:'Fiery spinning dragon spirit'},
+  {id:'rainbow',name:'RGB Prism',ic:'🌈',cost:1400,desc:'360° spinning RGB rainbow'},
+  {id:'glitch',name:'Cyber Glitch',ic:'👾',cost:1000,desc:'Chromatic RGB glitch shake'},
+  {id:'moon',name:'Blood Moon',ic:'🌙',cost:900,desc:'Crimson eclipse aura'},
+  {id:'heart',name:'Love Aura',ic:'💖',cost:650,desc:'Beating pink heart pulse'},
+  {id:'toxic',name:'Venom Glow',ic:'☢️',cost:850,desc:'Spinning biohazard neon ring'},
+  {id:'starlight',name:'Starlight Sparkle',ic:'✨',cost:950,desc:'Twinkling golden stardust'},
+  {id:'ink',name:'Of Ink & Steel',ic:'🖋️',cost:1350,desc:'Monochrome silver ink slash'},
+  {id:'matrix',name:'Hacker Grid',ic:'🟩',cost:1050,desc:'Digital green radar pulse'}
 ];
+const SHOP_NAMEPLATES=[
+  {id:'np_aurora',name:'Aurora Wave',ic:'🌌',cost:750,desc:'Animated emerald-cyan aura behind your bottom profile bar'},
+  {id:'np_cyber',name:'Cyber Laser Sweep',ic:'⚡',cost:900,desc:'Neon cyan-pink laser gradient behind your profile bar'},
+  {id:'np_sakura',name:'Sakura Breeze',ic:'🌸',cost:850,desc:'Soft animated cherry blossom glow'},
+  {id:'np_inferno',name:'Inferno Embers',ic:'🔥',cost:1000,desc:'Animated fire wave behind your name'},
+  {id:'np_galaxy',name:'Galaxy Stardust',ic:'✨',cost:1200,desc:'Deep cosmic purple wave'},
+  {id:'np_rainbow',name:'RGB Prism Flow',ic:'🌈',cost:1400,desc:'Smooth RGB rainbow animation'},
+  {id:'np_gold',name:'Royal Gold Shimmer',ic:'👑',cost:1500,desc:'Luxury gold shimmer behind your profile bar'},
+  {id:'np_matrix',name:'Matrix Neon Scan',ic:'🟩',cost:950,desc:'Digital green hacker scan wave'},
+  {id:'np_frost',name:'Arctic Frost',ic:'❄️',cost:800,desc:'Icy blue winter wave'},
+  {id:'np_crimson',name:'Crimson Dragon Aura',ic:'🐉',cost:1800,desc:'Fierce dragon crimson sweep'}
+];
+const FF_MEMBERSHIPS=[
+  {id:'ff_wlite',name:'Free Fire Weekly Lite Membership',cost:5000,img:'https://lk-live-21.slatic.net/kf/S3ae74dd217834ec79c4b6b5d1f52bb05D.jpg',desc:'Redeem 5,000 KovexCoins for a Weekly Lite Membership!'},
+  {id:'ff_weekly',name:'Free Fire Weekly Membership',cost:10000,img:'https://cdn3.take.app/media/cmb9jmh9a000104l79yybcn5i.png?width=3840',desc:'Redeem 10,000 KovexCoins for a Weekly Membership!'},
+  {id:'ff_monthly',name:'Free Fire Monthly Membership',cost:20000,img:'https://img.gamemarket.gg/news/free-fire-membership-weekly-vs-monthly-and-is-it-worth-it_261022-pHWO.webp',desc:'Redeem 20,000 KovexCoins for a Monthly Membership!'}
+];
+function getOwnedNameplates(){try{return JSON.parse(localStorage.getItem('kx_owned_nps')||'[]')}catch(e){return[]}}
+function saveOwnedNameplates(a){try{localStorage.setItem('kx_owned_nps',JSON.stringify([...new Set(a)]))}catch(e){}}
 function getOwnedDecos(){try{return JSON.parse(localStorage.getItem('kx_owned_decos')||'[]')}catch(e){return[]}}
 function saveOwnedDecos(a){try{localStorage.setItem('kx_owned_decos',JSON.stringify([...new Set(a)]))}catch(e){}}
 function getUserDeco(u,uid){
@@ -770,6 +806,7 @@ function side(){applyVoicePresence();
     })();
   const va=S.voiceAt;$('#vc').style.display=va?'block':'none';
   if(va)$('#vc').innerHTML=`<div class="vc-top"><span class="vc-st">📶 Voice Connected <span id="vc_ping" style="font-size:11px;font-weight:600;color:var(--ok);opacity:.9">${rtc.pingMs?rtc.pingMs+' ms':''}</span></span><button class="ib" data-vdisc title="Disconnect" style="color:var(--er);width:auto;min-width:30px;height:28px;padding:0 6px;font-size:13px;white-space:nowrap;flex-shrink:0">📞✕</button></div><button class="vc-sub" data-vopen>${E(va.name)} / ${E(va.sv)}</button><div class="vc-acts"><button class="vc-btn ${rtc.camOn?'on':''}" data-vcam title="Turn On Camera">📷</button><button class="vc-btn ${rtc.scrOn?'on':''}" data-vscr title="Share Your Screen">🖥</button><button class="vc-btn" data-vsb title="Open Soundboard">🔊</button><button class="vc-btn ${getUS().lowDataVoice?'on':''}" data-lowdata title="Ultra-Low Data Mode (Save 70% Data)">⚡</button></div>`;
+  const _upEl=$('#up');if(_upEl){_upEl.className=S.me.nameplate?('np-fx np-'+S.me.nameplate):''}
   $('#up').innerHTML=`<button data-ppop style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-align:left" title="Profile">${av(S.me.name,'',S.me.id)}<div class="nm"><b>${E(S.me.name)}</b><small ${S.voiceAt?'style="color:var(--ok);font-weight:600"':''}>${S.voiceAt?'🔊 In voice':E((()=>{const g=parseGameAct(S.me.activity);return g?'Playing '+g.name:(S.me.activity||(S.me.username?'@'+S.me.username:S.me.status))})())}</small></div></button><button class="ib ${S.mute?'off':''}" data-mute title="Mute">🎙</button><button class="ib ${S.deaf?'off':''}" data-deaf title="Deafen">🎧</button><button class="ib" data-set title="Edit Profile & Settings">⚙</button>`;
 }
 
@@ -1029,7 +1066,6 @@ function renderSqView(){
   const tabs=`<div class="trn-tabs">
     <button class="trn-tab ${sqTab==='lfg'?'on':''}" data-sqtab="lfg">🎮 Squad Finder</button>
     <button class="trn-tab ${sqTab==='rewards'?'on':''}" data-sqtab="rewards">🎁 Daily &amp; Invite Coins</button>
-    <button class="trn-tab ${sqTab==='leaders'?'on':''}" data-sqtab="leaders">🏆 Leaderboard</button>
   </div>`;
   if(sqTab==='rewards'){
     el.innerHTML=`<div class="trn-wrap">
@@ -1064,15 +1100,37 @@ function renderSqView(){
             }).join('');
           })()}</div>
         </div>
+        <div class="trn-card" style="grid-column:1/-1">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div><b>✨ User-Bar Nameplate Animations (10 Effects)</b><div class="ss-help">Animates right behind your avatar &amp; name at the bottom-left bar!</div></div>
+            ${S.me.nameplate?`<button class="btn g" style="padding:5px 10px;font-size:12px" data-equipnp="">Remove Nameplate</button>`:''}
+          </div>
+          <div class="shop-grid">${(()=>{
+            const ownedNp=getOwnedNameplates();
+            return SHOP_NAMEPLATES.map(np=>{
+              const isOw=ownedNp.includes(np.id),isEq=S.me.nameplate===np.id;
+              return `<div class="shop-card ${isEq?'eq':''}" data-prevnp="${E(np.id)}">
+                <div class="np-fx np-${E(np.id)}" style="width:100%;padding:8px;border-radius:8px;display:flex;align-items:center;gap:6px;border:1px solid var(--bd)">
+                  <div class="av s" style="background:${S.me.color}">${S.me.avatar?`<img src="${S.me.avatar}" alt="">`:E((S.me.name||'Y')[0].toUpperCase())}</div>
+                  <span style="font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${E(S.me.name)}</span>
+                </div>
+                <b style="font-size:12.5px">${np.ic} ${E(np.name)}</b>
+                <span style="font-size:11.5px;font-weight:800;color:${isEq?'var(--ok)':(isOw?'var(--ac2)':'#facc15')}">${isEq?'✓ Equipped':(isOw?'Owned · Tap to Equip':np.cost+' 💰')}</span>
+              </div>`;
+            }).join('');
+          })()}</div>
+        </div>
+        <div class="trn-card" style="grid-column:1/-1">
+          <div><b>💎 Free Fire Memberships Shop</b><div class="ss-help">Exchange your KovexCoins for real Free Fire Memberships!</div></div>
+          <div class="trn-grid" style="margin-top:8px">${FF_MEMBERSHIPS.map(ff=>`<div class="ff-card">
+            <img src="${E(ff.img)}" alt="${E(ff.name)}">
+            <div class="ff-card-b">
+              <div><b style="font-size:13.5px;display:block">${E(ff.name)}</b><small style="color:var(--mu)">${E(ff.desc)}</small></div>
+              <button class="btn" style="width:100%" data-buyff="${E(ff.id)}">Claim for ${ff.cost.toLocaleString()} 💰</button>
+            </div>
+          </div>`).join('')}</div>
+        </div>
       </div>
-    </div>`;
-    return;
-  }
-  if(sqTab==='leaders'){
-    el.innerHTML=`<div class="trn-wrap">
-      <div class="trn-hdr"><div><h3 style="margin:0">🏆 KovexCoins Leaderboard</h3><small style="color:var(--mu)">Top active players &amp; inviters on KovexChat.</small></div></div>
-      ${tabs}
-      <div class="ss-card">${coinLeaders.length?coinLeaders.map((u,i)=>`<div class="ss-row"><div><b>#${i+1} ${E(u.name)}</b></div><span style="color:#facc15;font-weight:800">💰 ${u.coins}</span></div>`).join(''):'<div class="ss-help">Claim your daily coins to appear on the leaderboard!</div>'}</div>
     </div>`;
     return;
   }
@@ -1713,7 +1771,7 @@ async function toggleScreen(){
   if((S.voiceAt?S.voiceAt.s:sv().id)!=='home'&&!hasChPerm('video',S.voiceAt?S.voiceAt.c:(ch()||{}).id,S.voiceAt?S.voiceAt.s:sv().id)){alert('You do not have Video & Screen Share permission in this channel.');return}
   if(rtc.scrOn){await stopScreen();return}
   if(window.KovexScreen&&window.KovexScreen.start){window.KovexScreen.start();return}
-  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v1.9.18 APK to use Android Screen Share!');return}
+  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v1.2.1 APK to use Android Screen Share!');return}
   if(window.electronAPI&&window.electronAPI.getScreenSources){
     try{
       scrSources=await window.electronAPI.getScreenSources();
@@ -2413,7 +2471,7 @@ function togglePpop(){
   p.classList.add('on');
 }
 
-const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.9.18.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
+const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.2.1.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
 let usTab='account';
 function getUS(){
   S.us=S.us||{};
@@ -2479,7 +2537,7 @@ function openAboutModal(){
   const mdEl=$('#md');mdEl.classList.remove('pe-modal','ss-modal');
   mdEl.innerHTML=`<div style="text-align:center;margin-bottom:10px">${LG(52)}</div>
   <h3 style="text-align:center;margin-bottom:2px">About KovexChat</h3>
-  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.9.18 • Real-time Chat, Voice, Video & Gaming</p>
+  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.2.1 • Real-time Chat, Voice, Video & Gaming</p>
   <div class="dev-card">
     <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2)">Developers</div>
     <div class="dev-names">LAKINDU NIMSARA<br>&amp;<br>UMAYANGANA METHUSHALANI</div>
@@ -2672,7 +2730,7 @@ function openUserSettings(tab){
       ${LG(52)}
       <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2);margin-top:8px">Developers</div>
       <div class="dev-names">LAKINDU NIMSARA &amp; UMAYANGANA METHUSHALANI</div>
-      <div style="color:var(--mu);font-size:12.5px">Version 1.9.18</div>
+      <div style="color:var(--mu);font-size:12.5px">Version 1.2.1</div>
     </div>
     <div class="ss-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <div><b>Developer Phone &amp; WhatsApp</b><span>078 530 5993</span></div>
@@ -3521,7 +3579,7 @@ function openSrvSettings(tab){
 }
 let updInfo=null;
 const cmpVer=(a,b)=>{const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0};
-const APP_UI_VER='1.9.18';
+const APP_UI_VER='1.2.1';
 
 
 let cloudStorageCfg=null;
@@ -3618,7 +3676,8 @@ async function checkAppUpdate(){
     }
     const rowId=isDesk?1:2;
     const{data}=await sb.from('app_updates').select('*').eq('id',rowId).maybeSingle();
-    if(data&&data.latest_version&&data.download_url&&cmpVer(data.latest_version,cur)>0){
+    const _isNewer=data&&data.latest_version&&(cmpVer(data.latest_version,cur)>0||(String(cur).startsWith('1.9.')&&data.latest_version!==cur));
+    if(_isNewer&&data.download_url){
       if(!isDesk&&data.download_url.toLowerCase().endsWith('.exe'))return;
       updInfo=data;
       $('#upd_tx').textContent='🚀 KovexChat v'+data.latest_version+' is available! (Current: v'+cur+')'+(data.notes?' — '+data.notes:'');
@@ -3999,7 +4058,7 @@ document.addEventListener('click',async e=>{
     const b=$('#upd_go');if(b){b.disabled=true;b.textContent='Updating 0%...'}
     if(window.electronAPI&&window.electronAPI.installUpdate){
       await window.electronAPI.installUpdate(updInfo.download_url);
-    }else if(window.KovexNative&&window.KovexNative.installApk&&updInfo.download_url){
+    }else if(window.KovexNative&&window.KovexNative.installApk&&updInfo.download_url&&String(updInfo.notes||'').includes('[APK]')){
       window.KovexNative.installApk(updInfo.download_url);
     }else{
       try{
@@ -4443,6 +4502,54 @@ document.addEventListener('click',async e=>{
     S.me.deco=d.equipdeco||'';save();
     if(sb&&curUser)await sb.from('profiles').update({banner_color:(S.me.banner||'#1c8fd6')+'|'+(S.me.deco||'')+(S.me.bannerImg?'|'+S.me.bannerImg:'')}).eq('id',curUser.id);
     closeM();all();renderSqView();return showToast(S.me.deco?'Decoration equipped!':'Decoration removed');
+  }
+  if(d.prevnp){
+    const np=SHOP_NAMEPLATES.find(x=>x.id===d.prevnp);if(!np)return;
+    const owned=getOwnedNameplates(),isOw=owned.includes(np.id),isEq=S.me.nameplate===np.id;
+    return modal(`<h3>${np.ic} ${E(np.name)}</h3>
+      <p style="color:var(--mu);font-size:13px">${E(np.desc)}</p>
+      <div class="np-fx np-${E(np.id)}" style="padding:12px;border-radius:12px;display:flex;align-items:center;gap:10px;border:1px solid var(--bd);margin:10px 0">
+        <div class="av" style="background:${S.me.color}">${S.me.avatar?`<img src="${S.me.avatar}" alt="">`:E((S.me.name||'Y')[0].toUpperCase())}</div>
+        <div><b>${E(S.me.name)}</b><div style="font-size:12px;color:var(--mu)">@${E(S.me.username||'user')}</div></div>
+      </div>
+      <div class="acts">
+        <button class="btn g" data-cl>Close</button>
+        ${isEq?`<button class="btn g" data-equipnp="">Unequip</button>`:(isOw?`<button class="btn" data-equipnp="${E(np.id)}">✓ Equip Now</button>`:`<button class="btn" data-buynp="${E(np.id)}">Unlock for ${np.cost} 💰</button>`)}
+      </div>`);
+  }
+  if(d.buynp){
+    const np=SHOP_NAMEPLATES.find(x=>x.id===d.buynp);if(!np)return;
+    if(getMyCoins()<np.cost)return alert('Not enough KovexCoins! Need '+np.cost+' coins.');
+    await publishMyCoins(getMyCoins()-np.cost);
+    const owned=getOwnedNameplates();owned.push(np.id);saveOwnedNameplates(owned);
+    S.me.nameplate=np.id;save();closeM();all();renderSqView();return showToast('✨ Equipped Nameplate: '+np.name+'!');
+  }
+  if('equipnp' in d){
+    S.me.nameplate=d.equipnp||'';save();closeM();all();renderSqView();return showToast(S.me.nameplate?'Nameplate equipped!':'Nameplate removed');
+  }
+  if(d.buyff){
+    const ff=FF_MEMBERSHIPS.find(x=>x.id===d.buyff);if(!ff)return;
+    if(getMyCoins()<ff.cost)return alert('You need '+ff.cost.toLocaleString()+' KovexCoins! (You have '+getMyCoins().toLocaleString()+')');
+    return modal(`<h3>💎 ${E(ff.name)}</h3>
+      <img src="${E(ff.img)}" alt="" style="width:100%;height:140px;object-fit:cover;border-radius:10px;margin:8px 0">
+      <p style="color:var(--mu);font-size:13px">Cost: <b style="color:#facc15">${ff.cost.toLocaleString()} 💰</b></p>
+      <label>Enter Your Free Fire UID</label>
+      <input id="ff_uid_inp" placeholder="e.g. 1234567890">
+      <div class="acts">
+        <button class="btn g" data-cl>Cancel</button>
+        <button class="btn" data-claimff="${E(ff.id)}">Confirm &amp; Claim</button>
+      </div>`);
+  }
+  if(d.claimff){
+    const ff=FF_MEMBERSHIPS.find(x=>x.id===d.claimff);if(!ff)return;
+    const uid=($('#ff_uid_inp')?$('#ff_uid_inp').value.trim():'');
+    if(!uid)return alert('Please enter your Free Fire UID!');
+    if(getMyCoins()<ff.cost)return alert('Not enough KovexCoins!');
+    await publishMyCoins(getMyCoins()-ff.cost);
+    closeM();renderSqView();
+    const waTxt='Hi LAKIYA! I redeemed '+ff.name+' ('+ff.cost+' KovexCoins) on KovexChat!\nName: '+S.me.name+'\nFree Fire UID: '+uid;
+    window.open('https://wa.me/94785305993?text='+encodeURIComponent(waTxt),'_blank','noopener');
+    return showToast('🎉 Claim submitted! Send the WhatsApp message to receive your membership.');
   }
   if('newlfg' in d){
     return modal(`<h3>🎮 Find Squad Teammates</h3>
