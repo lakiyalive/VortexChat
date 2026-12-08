@@ -321,11 +321,41 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
 .av-menu button{padding:7px 10px;border-radius:6px;text-align:left;font-size:13px;font-weight:600}
 .av-menu button:hover{background:var(--hv)}
 .av-menu button.dng{color:var(--er)}
-.deco-cyber{box-shadow:0 0 0 3px #22d3ee,0 0 16px #22d3ee!important}
-.deco-galaxy{box-shadow:0 0 0 3px #a855f7,0 0 18px #6366f1!important}
-.deco-gold{box-shadow:0 0 0 3px #fbbf24,0 0 16px #f59e0b!important}
-.deco-emerald{box-shadow:0 0 0 3px #34d399,0 0 16px #10b981!important}
-.deco-flame{box-shadow:0 0 0 3px #f43f5e,0 0 16px #ef4444!important}
+@keyframes kxSpin{to{transform:rotate(360deg)}}
+@keyframes kxPulse{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.09);opacity:1}}
+@keyframes kxGlitch{0%,90%,100%{transform:translate(0,0)}92%{transform:translate(-2px,1px)}95%{transform:translate(2px,-1px)}98%{transform:translate(-1px,-1px)}}
+@keyframes kxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes kxFlash{0%,84%,100%{filter:brightness(1)}88%,94%{filter:brightness(1.7)}}
+.av,.p-av{position:relative}
+.deco-ring{position:absolute;inset:-5px;border-radius:50%;pointer-events:none;z-index:2}
+.deco-badge-top{position:absolute;top:-11px;left:50%;transform:translateX(-50%);font-size:15px;line-height:1;pointer-events:none;z-index:3;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7))}
+.av.s .deco-ring{inset:-3px}
+.av.s .deco-badge-top{top:-7px;font-size:10px}
+.deco-fire .deco-ring{border:3px solid transparent;background:conic-gradient(#ff4500,#ffae00,#ff0055,#ff4500) border-box;-webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:kxSpin 1.6s linear infinite;filter:drop-shadow(0 0 8px #ff5500)}
+.deco-gold .deco-ring{border:3px solid #fbbf24;box-shadow:0 0 14px #f59e0b,inset 0 0 8px #fde047;animation:kxPulse 2s ease-in-out infinite}
+.deco-cyber .deco-ring{border:3px dashed #22d3ee;box-shadow:0 0 14px #06b6d4;animation:kxSpin 4s linear infinite}
+.deco-galaxy .deco-ring{border:3px solid transparent;background:conic-gradient(#6366f1,#a855f7,#ec4899,#38bdf8,#6366f1) border-box;-webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:kxSpin 3s linear infinite;filter:drop-shadow(0 0 10px #a855f7)}
+.deco-emerald .deco-ring{border:3px solid #34d399;box-shadow:0 0 15px #10b981;animation:kxPulse 1.8s ease-in-out infinite}
+.deco-catears .deco-ring{border:3px solid #f472b6;box-shadow:0 0 12px #ec4899;animation:kxFloat 2.2s ease-in-out infinite}
+.deco-sakura .deco-ring{border:3px dotted #fbcfe8;box-shadow:0 0 12px #f472b6;animation:kxSpin 6s linear infinite}
+.deco-lightning .deco-ring{border:3px solid #38bdf8;box-shadow:0 0 16px #0ea5e9;animation:kxFlash 2.2s infinite}
+.deco-angel .deco-ring{border:3px solid #fef08a;box-shadow:0 0 16px #fde047;animation:kxFloat 2.5s ease-in-out infinite}
+.deco-devil .deco-ring{border:3px solid #dc2626;box-shadow:0 0 16px #ef4444;animation:kxPulse 1.5s ease-in-out infinite}
+.deco-ice .deco-ring{border:3px solid #bae6fd;box-shadow:0 0 15px #7dd3fc;animation:kxPulse 2.4s ease-in-out infinite}
+.deco-dragon .deco-ring{border:3px solid transparent;background:conic-gradient(#dc2626,#f97316,#111827,#dc2626) border-box;-webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:kxSpin 1.8s linear infinite;filter:drop-shadow(0 0 10px #ef4444)}
+.deco-rainbow .deco-ring{border:3px solid transparent;background:conic-gradient(#ef4444,#f59e0b,#10b981,#3b82f6,#8b5cf6,#ec4899,#ef4444) border-box;-webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:kxSpin 2.2s linear infinite}
+.deco-glitch .deco-ring{border:3px solid #00f5d4;box-shadow:-3px 0 #ff006e,3px 0 #3a86ff;animation:kxGlitch 1.2s infinite}
+.deco-moon .deco-ring{border:3px solid #991b1b;box-shadow:0 0 16px #dc2626;animation:kxPulse 2.6s ease-in-out infinite}
+.deco-heart .deco-ring{border:3px solid #fb7185;box-shadow:0 0 14px #f43f5e;animation:kxPulse 1.1s ease-in-out infinite}
+.deco-toxic .deco-ring{border:3px dashed #84cc16;box-shadow:0 0 14px #65a30d;animation:kxSpin 3.5s linear infinite}
+.deco-starlight .deco-ring{border:3px dotted #fde047;box-shadow:0 0 16px #facc15;animation:kxSpin 5s linear infinite}
+.deco-ink .deco-ring{border:3px solid transparent;background:conic-gradient(#ffffff,#475569,#0f172a,#ffffff) border-box;-webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:kxSpin 2s linear infinite;filter:drop-shadow(0 0 8px #94a3b8)}
+.deco-matrix .deco-ring{border:3px solid #22c55e;box-shadow:0 0 14px #16a34a;animation:kxFlash 1.8s infinite}
+.deco-flame .deco-ring{border:3px solid #f43f5e;box-shadow:0 0 14px #ef4444;animation:kxPulse 1.4s ease-in-out infinite}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin-top:10px}
+.shop-card{background:var(--bg1);border:1px solid var(--bd);border-radius:12px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;text-align:center;transition:transform .15s,border-color .15s}
+.shop-card:hover{transform:translateY(-2px);border-color:var(--ac)}
+.shop-card.eq{border-color:var(--ok);background:rgba(35,165,90,.08)}
 .tpl-list{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto}
 .tpl-btn{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:var(--bg2);border:1px solid var(--bd);font-weight:700;font-size:14px;width:100%;text-align:left}
 .tpl-btn:hover{background:var(--hv);border-color:var(--ac)}
@@ -573,7 +603,7 @@ const EMO_CATS=[
   {id:'food',ic:'🍔',list:'🍏🍎🍐🍊🍋🍌🍉🍇🍓🫐🍈🍒🍑🥭🍍🥥🥝🍅🍆🥑🥦🥬🥒🌶️🫑🌽🥕🫒🧄🧅🥔🍠🥐🥯🍞🥖🥨🧀🥚🍳🧈🥞🧇🥓🥩🍗🍖🦴🌭🍔🍟🍕🫓🥪🥙🧆🌮🌯🫔🥗🥘🫕🥫🍝🍜🍲🍛🍣🍱🥟🦪🍤🍙🍚🍘🍥🥠🥮🍢🍡🍧🍨🍦🥧🧁🍰🎂🍮🍭🍬🍫🍿🍩🍪🌰🥜🍯🥛🍼🫖☕🍵🧃🥤🧋🍶🍺🍻🥂🍷🥃🍸🍹🧉🍾🧊🥄🍴🍽️🥣🥡🥢🧂'},
   {id:'activity',ic:'⚽',list:'⚽🏀🏈⚾🥎🎾🏐🏉🥏🎱🪀🏓🏸🏒🏑🥍🏏🪃🥅⛳🪁🏹🎣🤿🥊🥋🎽🛹🛼🛷⛸️🥌🎿⛷️🏂🪂🏋️‍♀️🏋️‍♂️🤼‍♀️🤼‍♂️🤸‍♀️🤸‍♂️⛹️‍♀️⛹️‍♂️🤺🤾‍♀️🤾‍♂️🏌️‍♀️🏌️‍♂️🏇🧘‍♀️🧘‍♂️🏄‍♀️🏄‍♂️🏊‍♀️🏊‍♂️🤽‍♀️🤽‍♂️🚣‍♀️🚣‍♂️🧗‍♀️🧗‍♂️🚵‍♀️🚵‍♂️🚴‍♀️🚴‍♂️🏆🥇🥈🥉🏅🎖️🏵️🎗️🎫🎟️🎪🤹‍♀️🤹‍♂️🎭🩰🎨🎬🎤🎧🎼🎹🥁🪘🎷🎺🎸🪕🎻🎲♟️🎯🎳🎮🕹️🎰🧩'},
   {id:'travel',ic:'✈️',list:'🚗🚕🚙🚌🚎🏎️🚓🚑🚒🚐🛻🚚🚛🚜🦯🦽🦼🛴🚲🛵🏍️🛺🚨🚔🚍🚘🚖🚡🚠🚟🚃🚋🚞🚝🚄🚅🚈🚂🚆🚇🚊🚉✈️🛫🛬🛩️💺🛰️🚀🛸🚁🛶⛵🚤🛥️🛳️⛴️🚢⚓⛽🚧🚦🚥🚏🗺️🗿🗽🗼🏰🏯🏟️🎡🎢🎠⛲⛱️🏖️🏝️🏜️🌋⛰️🏔️🗻🏕️⛺🏠🏡🏘️🏚️🏗️🏭🏢🏬🏣🏤🏥🏦🏨🏪🏫🏩💒🏛️⛪🕌🕍🛕🕋⛩️🛤️🛣️🗾🎑🏞️🌅🌄🌠🎇🎆🌇🌆🏙️🌃🌌🌉🌁'},
-  {id:'objects',ic:'💡',list:'⌚📱📲💻⌨️🖥️🖨️🖱️🖲️🕹️🗜️💽💾💿📀📼📷📸📹🎥📽️🎞️📞☎️📟📠📺📻🎙️🎚️🎛️🧭⏱️⏲️⏰🕰️⌛⏳📡🔋🔌💡🔦🕯️🪔🧯🛢️💸💵💴💶💷🪙💰💳💎⚖️🪜🧰🪛🔧🔨⚒️🛠️⛏️🪚🔩⚙️🪤🧱⛓️🧲🔫💣🧨🪓🔪🗡️⚔️🛡️🚬⚰️🪦⚱️🏺🔮📿🧿💈⚗️🔭🔬🕳️🩹🩺💊💉🩸🧬🦠🧫🧪🌡️🧹🧺🧻🚽🚰🚿🛁🛀🧼🪥🪒🧽🪣🧴🛎️🔑🗝️🚪🪑🛋️🛏️🛌🧸🪆🖼️🪞🪟🛍️🛒🎁🎈🎏🎀🎊🎉🎎🏮🎐🧧✉️📩📨📧💌📥📤📦🏷️📪📫📬📭📮📯📜📃📄📑🧾📊📈📉🗒️🗓️📆📅🗑️📇🗃️🗳️🗄️📋📁📂🗂️🗞️📰📓📔📒📕📗📘📙📚📖🔖🧷🔗📎🖇️📐📏🧮📌📍✂️🖊️🖋️✒️🖌️🖍️📝✏️🔍🔎🔏🔐🔒🔓'},
+  {id:'objects',ic:'💡',list:'⌚📱📲💻⌨️🖥️🖨️🖱️🖲️🕹️🗜️💽💾💿📀📼📷📸📹🎥📽️🎞️📞☎️📟📠📺📻🎙️🎚️🎛️🧭⏱️⏲️⏰🕰️⌛⏳📡🔋🔌💡🔦🕯️🪔🧯🛢️💸💵💴💶💷💰💰💳💎⚖️🪜🧰🪛🔧🔨⚒️🛠️⛏️🪚🔩⚙️🪤🧱⛓️🧲🔫💣🧨🪓🔪🗡️⚔️🛡️🚬⚰️🪦⚱️🏺🔮📿🧿💈⚗️🔭🔬🕳️🩹🩺💊💉🩸🧬🦠🧫🧪🌡️🧹🧺🧻🚽🚰🚿🛁🛀🧼🪥🪒🧽🪣🧴🛎️🔑🗝️🚪🪑🛋️🛏️🛌🧸🪆🖼️🪞🪟🛍️🛒🎁🎈🎏🎀🎊🎉🎎🏮🎐🧧✉️📩📨📧💌📥📤📦🏷️📪📫📬📭📮📯📜📃📄📑🧾📊📈📉🗒️🗓️📆📅🗑️📇🗃️🗳️🗄️📋📁📂🗂️🗞️📰📓📔📒📕📗📘📙📚📖🔖🧷🔗📎🖇️📐📏🧮📌📍✂️🖊️🖋️✒️🖌️🖍️📝✏️🔍🔎🔏🔐🔒🔓'},
   {id:'symbols',ic:'❤️',list:'❤️🧡💛💚💙💜🖤🤍🤎💔❣️💕💞💓💗💖💘💝💟☮️✝️☪️🕉️☸️✡️🔯🕎☯️☦️🛐⛎♈♉♊♋♌♍♎♏♐♑♒♓🆔⚛️🉑☢️☣️📴📳🈶🈚🈸🈺🈷️✴️🆚💮🉐㊙️㊗️🈴🈵🈹🅰️🅱️🆎🆑🅾️🆘❌⭕🛑⛔📛🚫💯💢♨️🚷🚯🚳🚱🔞📵🚭❗❕❓❔‼️⁉️🔅🔆〽️⚠️🚸🔱⚜️🔰♻️✅🈯💹❇️✳️❎🌐💠Ⓜ️🌀💤🏧WC♿🅿️🈳🈂️🛂🛃🛄🛅🚹🚺🚼⚧️🚻🚮🎦📶🈁🔣ℹ️🔤🔡🔠🆖🆗🆙🆒🆕🆓0️⃣1️⃣2️⃣3️⃣4️⃣5️⃣6️⃣7️⃣8️⃣9️⃣🔟🔢#️⃣*️⃣⏏️▶️⏸️⏯️⏹️⏺️⏭️⏮️⏩⏪⏫⏬◀️🔼🔽➡️⬅️⬆️⬇️↗️↘️↙️↖️↕️↔️↪️↩️⤴️⤵️🔀🔁🔂🔄🔃🎵🎶➕➖➗✖️♾️💲💱™️©️®️👁️‍🗨️🔚🔙🔛🔝🔜〰️➰➿✔️☑️🔘🔴🟠🟡🟢🔵🟣⚫⚪🟤🔺🔻🔸🔹🔶🔷🔳🔲▪️▫️◾◽◼️◻️🟥🟧🟨🟩🟦🟪⬛⬜🟫🔈🔇🔉🔊🔔🔕📣📢💬💭🗯️♠️♣️♥️♦️🃏🎴🀄🕐🕑🕒🕓🕔🕕🕖🕗🕘🕙🕚🕛🇱🇰'}
 ];
 const EMO=EMO_CATS.flatMap(c=>c.list.match(/\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*/gu)||[]);
@@ -614,7 +644,43 @@ const prof=id=>S.profiles[id]||null;
 const col=(u,uid)=>{if(curUser&&uid===curUser.id)return S.me.color;if(uid&&prof(uid))return prof(uid).color||'#38bdf8';if(u===S.me.name)return S.me.color;const f=fnd(u);return f?f.color:'#94a3b8'};
 const st=u=>{if(u===S.me.name)return S.me.status;const f=fnd(u);if(!f)return'offline';return onlineMap[f.id]|| 'offline'};
 const avUrl=(u,uid)=>{if(curUser&&uid===curUser.id)return S.me.avatar||'';if(uid&&prof(uid)&&prof(uid).avatar_url)return prof(uid).avatar_url;if(u===S.me.name)return S.me.avatar||'';const f=fnd(u);return f&&f.avatar?f.avatar:''};
-const av=(u,c='',uid='')=>{const im=avUrl(u,uid);return `<div class="av ${c} ${st(u)}" style="background:${col(u,uid)}">${im?`<img src="${im}" alt="">`:E((u||'?')[0].toUpperCase())}<i></i></div>`};
+const SHOP_DECOS=[
+  {id:'fire',name:'Inferno Flame',ic:'🔥',cost:150,desc:'Animated blazing fire ring'},
+  {id:'gold',name:'Royal Gold Crown',ic:'👑',cost:300,desc:'Glowing royal gold aura & crown'},
+  {id:'cyber',name:'Cyber Neon Pulse',ic:'💠',cost:120,desc:'Spinning electric cyan ring'},
+  {id:'galaxy',name:'Galaxy Orbit',ic:'🌌',cost:200,desc:'Cosmic purple & pink nebula spin'},
+  {id:'emerald',name:'Emerald Matrix',ic:'💎',cost:150,desc:'Pulsing emerald crystal glow'},
+  {id:'catears',name:'Neon Cat Ears',ic:'🐱',cost:250,desc:'Cute glowing pink cat ears'},
+  {id:'sakura',name:'Sakura Petals',ic:'🌸',cost:220,desc:'Rotating cherry blossom ring'},
+  {id:'lightning',name:'Thunder Storm',ic:'⚡',cost:280,desc:'Flashing high-voltage lightning'},
+  {id:'angel',name:'Angelic Halo',ic:'😇',cost:350,desc:'Floating golden halo ring'},
+  {id:'devil',name:'Devil Horns',ic:'😈',cost:280,desc:'Fierce crimson devil aura'},
+  {id:'ice',name:'Crystal Frost',ic:'❄️',cost:180,desc:'Icy shimmering frost glow'},
+  {id:'dragon',name:'Crimson Dragon',ic:'🐉',cost:400,desc:'Fiery spinning dragon spirit'},
+  {id:'rainbow',name:'RGB Prism',ic:'🌈',cost:320,desc:'360° spinning RGB rainbow'},
+  {id:'glitch',name:'Cyber Glitch',ic:'👾',cost:260,desc:'Chromatic RGB glitch shake'},
+  {id:'moon',name:'Blood Moon',ic:'🌙',cost:240,desc:'Crimson eclipse aura'},
+  {id:'heart',name:'Love Aura',ic:'💖',cost:160,desc:'Beating pink heart pulse'},
+  {id:'toxic',name:'Venom Glow',ic:'☢️',cost:200,desc:'Spinning biohazard neon ring'},
+  {id:'starlight',name:'Starlight Sparkle',ic:'✨',cost:220,desc:'Twinkling golden stardust'},
+  {id:'ink',name:'Of Ink & Steel',ic:'🖋️',cost:300,desc:'Monochrome silver ink slash'},
+  {id:'matrix',name:'Hacker Grid',ic:'🟩',cost:250,desc:'Digital green radar pulse'}
+];
+function getOwnedDecos(){try{return JSON.parse(localStorage.getItem('kx_owned_decos')||'[]')}catch(e){return[]}}
+function saveOwnedDecos(a){try{localStorage.setItem('kx_owned_decos',JSON.stringify([...new Set(a)]))}catch(e){}}
+function getUserDeco(u,uid){
+  if(uid&&curUser&&uid===curUser.id)return S.me.deco||'';
+  if(!uid&&u===S.me.name)return S.me.deco||'';
+  const p=(uid&&S.profiles[uid])||{};
+  if(p.banner_color&&p.banner_color.includes('|'))return p.banner_color.split('|')[1]||'';
+  return '';
+}
+function decoInnerHtml(d){
+  if(!d)return '';
+  const topBadges={gold:'👑',catears:'🐱',angel:'😇',devil:'😈',dragon:'🐉',starlight:'✨'};
+  return `<span class="deco-ring"></span>${topBadges[d]?`<span class="deco-badge-top">${topBadges[d]}</span>`:''}`;
+}
+const av=(u,c='',uid='')=>{const im=avUrl(u,uid),dc=getUserDeco(u,uid);return `<div class="av ${c} ${st(u)} ${dc?'deco-'+dc:''}" style="background:${col(u,uid)}">${im?`<img src="${im}" alt="">`:E((u||'?')[0].toUpperCase())}${decoInnerHtml(dc)}<i></i></div>`};
 const tm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 const dmRoom=(a,b)=>'dm:'+[a,b].sort().join(':');
 const save=()=>{try{localStorage.setItem('drifthub_prefs',JSON.stringify({theme:S.theme,mute:0,deaf:0,mem:S.mem,micId:S.micId||'',ringtone:S.ringtone||'vortex'}))}catch(e){}};
@@ -954,7 +1020,7 @@ async function publishMyCoins(val){
   try{await sb.from('messages').insert({room_id:'vortex:coins',sender_id:curUser.id,sender_name:S.me.name,sender_color:S.me.color,txt:JSON.stringify({coins:val})})}catch(e){}
 }
 function renderSqView(){
-  $('#top').innerHTML=`<button class="ib" id="burger" data-burger>←</button><span>🎮 Squad Finder &amp; 🎁 Rewards</span><span class="sp"></span><span class="trn-badge" style="font-size:12px">🪙 ${getMyCoins()} Coins</span>`;
+  $('#top').innerHTML=`<button class="ib" id="burger" data-burger>←</button><span>🎮 Squad Finder &amp; 🎁 Rewards</span><span class="sp"></span><span class="trn-badge" style="font-size:12px">💰 ${getMyCoins()} Coins</span>`;
   $('#cmp').style.display='none';$('#typ').style.display='none';$('#callbar').classList.remove('on');$('#mem').style.display='none';
   const el=$('#msgs'),myCoins=getMyCoins(),inv=getMyInvCode();
   const lastClaim=+(localStorage.getItem('vx_daily_'+(curUser?curUser.id:'0'))||0);
@@ -967,7 +1033,7 @@ function renderSqView(){
   </div>`;
   if(sqTab==='rewards'){
     el.innerHTML=`<div class="trn-wrap">
-      <div class="trn-hdr"><div><h3 style="margin:0">🎁 KovexCoins &amp; Invite Rewards</h3><small style="color:var(--mu)">Earn free coins daily and by inviting friends!</small></div><b style="font-size:16px;color:#facc15">🪙 ${myCoins} Coins</b></div>
+      <div class="trn-hdr"><div><h3 style="margin:0">🎁 KovexCoins &amp; Invite Rewards</h3><small style="color:var(--mu)">Earn free coins daily and by inviting friends!</small></div><b style="font-size:16px;color:#facc15">💰 ${myCoins} Coins</b></div>
       ${tabs}
       <div class="trn-grid">
         <div class="trn-card">
@@ -981,11 +1047,22 @@ function renderSqView(){
           <button class="btn g" data-cpinvcode="${E(inv)}">📋 Copy Invite Code</button>
           ${!redeemed?`<div style="display:flex;gap:6px;margin-top:4px"><input id="inv_redeem_inp" placeholder="Enter friend's VX- code" style="flex:1"><button class="btn" data-redeeminv>Redeem +100</button></div>`:`<div class="ss-help" style="color:var(--ok)">✓ Referral bonus redeemed!</div>`}
         </div>
-        <div class="trn-card">
-          <b>🛒 KovexCoins Shop</b>
-          <div class="ss-help">Unlock cool perks with your free coins:</div>
-          <button class="btn g" style="justify-content:space-between" data-buyperk="frame_fire" data-cost="150"><span>🔥 Fire Profile Deco</span><span>150 🪙</span></button>
-          <button class="btn g" style="justify-content:space-between" data-buyperk="frame_gold" data-cost="300"><span>👑 Gold Crown Deco</span><span>300 🪙</span></button>
+        <div class="trn-card" style="grid-column:1/-1">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div><b>🛒 KovexCoins Shop (20 Animated Profile Decorations)</b><div class="ss-help">Tap any decoration to preview it live on your profile!</div></div>
+            ${S.me.deco?`<button class="btn g" style="padding:5px 10px;font-size:12px" data-equipdeco="">Remove Equipped</button>`:''}
+          </div>
+          <div class="shop-grid">${(()=>{
+            const owned=getOwnedDecos();
+            return SHOP_DECOS.map(it=>{
+              const isOw=owned.includes(it.id),isEq=S.me.deco===it.id;
+              return `<div class="shop-card ${isEq?'eq':''}" data-prevdeco="${E(it.id)}">
+                <div class="av deco-${E(it.id)}" style="width:48px;height:48px;background:${S.me.color};font-size:18px">${S.me.avatar?`<img src="${S.me.avatar}" alt="">`:E((S.me.name||'Y')[0].toUpperCase())}${decoInnerHtml(it.id)}</div>
+                <b style="font-size:12.5px">${it.ic} ${E(it.name)}</b>
+                <span style="font-size:11.5px;font-weight:800;color:${isEq?'var(--ok)':(isOw?'var(--ac2)':'#facc15')}">${isEq?'✓ Equipped':(isOw?'Owned · Tap to Equip':it.cost+' 💰')}</span>
+              </div>`;
+            }).join('');
+          })()}</div>
         </div>
       </div>
     </div>`;
@@ -995,7 +1072,7 @@ function renderSqView(){
     el.innerHTML=`<div class="trn-wrap">
       <div class="trn-hdr"><div><h3 style="margin:0">🏆 KovexCoins Leaderboard</h3><small style="color:var(--mu)">Top active players &amp; inviters on KovexChat.</small></div></div>
       ${tabs}
-      <div class="ss-card">${coinLeaders.length?coinLeaders.map((u,i)=>`<div class="ss-row"><div><b>#${i+1} ${E(u.name)}</b></div><span style="color:#facc15;font-weight:800">🪙 ${u.coins}</span></div>`).join(''):'<div class="ss-help">Claim your daily coins to appear on the leaderboard!</div>'}</div>
+      <div class="ss-card">${coinLeaders.length?coinLeaders.map((u,i)=>`<div class="ss-row"><div><b>#${i+1} ${E(u.name)}</b></div><span style="color:#facc15;font-weight:800">💰 ${u.coins}</span></div>`).join(''):'<div class="ss-help">Claim your daily coins to appear on the leaderboard!</div>'}</div>
     </div>`;
     return;
   }
@@ -1636,7 +1713,7 @@ async function toggleScreen(){
   if((S.voiceAt?S.voiceAt.s:sv().id)!=='home'&&!hasChPerm('video',S.voiceAt?S.voiceAt.c:(ch()||{}).id,S.voiceAt?S.voiceAt.s:sv().id)){alert('You do not have Video & Screen Share permission in this channel.');return}
   if(rtc.scrOn){await stopScreen();return}
   if(window.KovexScreen&&window.KovexScreen.start){window.KovexScreen.start();return}
-  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v1.9.17 APK to use Android Screen Share!');return}
+  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v1.9.18 APK to use Android Screen Share!');return}
   if(window.electronAPI&&window.electronAPI.getScreenSources){
     try{
       scrSources=await window.electronAPI.getScreenSources();
@@ -2319,7 +2396,7 @@ const banStyle=(c,img)=>`background:${E(c||'#1c8fd6')}`+(img?`;background-image:
 function togglePpop(){
   const p=$('#ppop');
   if(p.classList.contains('on')){p.classList.remove('on');return}
-  p.innerHTML=`<div class="p-ban" style="${banStyle(S.me.banner,S.me.bannerImg)}"><div class="p-av ${S.me.deco?'deco-'+S.me.deco:''}" style="background:${S.me.color}">${S.me.avatar?`<img src="${S.me.avatar}" alt="">`:E((S.me.name||'Y')[0].toUpperCase())}</div></div>
+  p.innerHTML=`<div class="p-ban" style="${banStyle(S.me.banner,S.me.bannerImg)}"><div class="p-av ${S.me.deco?'deco-'+S.me.deco:''}" style="background:${S.me.color}">${S.me.avatar?`<img src="${S.me.avatar}" alt="">`:E((S.me.name||'Y')[0].toUpperCase())}${decoInnerHtml(S.me.deco)}</div></div>
   <div class="p-body">
     <div><b style="font-size:17px">${E(S.me.name)}</b><div style="color:var(--mu);font-size:12px">${S.me.username?'@'+E(S.me.username):E(curUser?curUser.email:'')}</div></div>
     ${S.me.activity?`<div style="font-size:12px;background:var(--bg0);padding:6px 10px;border-radius:8px;border:1px solid var(--bd)">💬 ${E(S.me.activity)}</div>`:''}
@@ -2336,7 +2413,7 @@ function togglePpop(){
   p.classList.add('on');
 }
 
-const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.9.17.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
+const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.9.18.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
 let usTab='account';
 function getUS(){
   S.us=S.us||{};
@@ -2402,7 +2479,7 @@ function openAboutModal(){
   const mdEl=$('#md');mdEl.classList.remove('pe-modal','ss-modal');
   mdEl.innerHTML=`<div style="text-align:center;margin-bottom:10px">${LG(52)}</div>
   <h3 style="text-align:center;margin-bottom:2px">About KovexChat</h3>
-  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.9.17 • Real-time Chat, Voice, Video & Gaming</p>
+  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.9.18 • Real-time Chat, Voice, Video & Gaming</p>
   <div class="dev-card">
     <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2)">Developers</div>
     <div class="dev-names">LAKINDU NIMSARA<br>&amp;<br>UMAYANGANA METHUSHALANI</div>
@@ -2595,7 +2672,7 @@ function openUserSettings(tab){
       ${LG(52)}
       <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2);margin-top:8px">Developers</div>
       <div class="dev-names">LAKINDU NIMSARA &amp; UMAYANGANA METHUSHALANI</div>
-      <div style="color:var(--mu);font-size:12.5px">Version 1.9.17</div>
+      <div style="color:var(--mu);font-size:12.5px">Version 1.9.18</div>
     </div>
     <div class="ss-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <div><b>Developer Phone &amp; WhatsApp</b><span>078 530 5993</span></div>
@@ -2654,7 +2731,7 @@ function openProfileEditor(){
     const ac=($('#uact')&&$('#uact').value.trim())||'';
     const bi=($('#ubio')&&$('#ubio').value.trim())||'';
     pv.style.position='relative';
-    pv.innerHTML=`<div class="p-ban" style="${banStyle(S.me.banner,S.me.bannerImg)}"><div class="p-av ed ${S.me.deco?'deco-'+S.me.deco:''}" data-avpop style="background:${S.me.color}" title="Edit Avatar">${S.me.avatar?`<img src="${S.me.avatar}" alt="">`:E((nm||'Y')[0].toUpperCase())}<div class="av-ov">✎</div></div></div>
+    pv.innerHTML=`<div class="p-ban" style="${banStyle(S.me.banner,S.me.bannerImg)}"><div class="p-av ed ${S.me.deco?'deco-'+S.me.deco:''}" data-avpop style="background:${S.me.color}" title="Edit Avatar">${S.me.avatar?`<img src="${S.me.avatar}" alt="">`:E((nm||'Y')[0].toUpperCase())}${decoInnerHtml(S.me.deco)}<div class="av-ov">✎</div></div></div>
     <div class="av-menu" id="av_menu">
       <button type="button" data-avchg>Change Avatar</button>
       <button type="button" data-avdeco>Change Avatar Decoration</button>
@@ -2784,7 +2861,7 @@ async function runBotsForMessage(c,txt){
   }
   if(fun){
     if(low==='/roll')return postAsBot(c,fun,`🎲 **${S.me.name}** rolled a **${1+Math.floor(Math.random()*6)}**!`);
-    if(low==='/coinflip')return postAsBot(c,fun,`🪙 **${Math.random()<.5?'Heads':'Tails'}**!`);
+    if(low==='/coinflip')return postAsBot(c,fun,`💰 **${Math.random()<.5?'Heads':'Tails'}**!`);
     if(low.startsWith('/8ball '))return postAsBot(c,fun,`🎱 **${['Yes, definitely!','Ask again later.','Most likely.','No way!','100% yes!','Doubtful.'][Math.floor(Math.random()*6)]}**`);
     if(low.startsWith('/rps ')){
       const u=low.slice(5).trim(),opts=['rock','paper','scissors'],b=opts[Math.floor(Math.random()*3)];
@@ -3444,7 +3521,7 @@ function openSrvSettings(tab){
 }
 let updInfo=null;
 const cmpVer=(a,b)=>{const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0};
-const APP_UI_VER='1.9.17';
+const APP_UI_VER='1.9.18';
 
 
 let cloudStorageCfg=null;
@@ -4334,12 +4411,38 @@ document.addEventListener('click',async e=>{
     await publishMyCoins(getMyCoins()+100);
     renderSqView();return showToast('🎉 +100 KovexCoins added!');
   }
-  if(d.buyperk){
-    const cost=+d.cost;if(getMyCoins()<cost)return alert('Not enough KovexCoins! Need '+cost+' coins.');
-    await publishMyCoins(getMyCoins()-cost);
-    if(d.buyperk==='frame_fire')S.me.deco='fire';
-    if(d.buyperk==='frame_gold')S.me.deco='gold';
-    save();all();renderSqView();return showToast('Unlocked & Equipped!');
+  if(d.prevdeco){
+    const it=SHOP_DECOS.find(x=>x.id===d.prevdeco);if(!it)return;
+    const owned=getOwnedDecos(),isOw=owned.includes(it.id),isEq=S.me.deco===it.id;
+    return modal(`<h3>${it.ic} ${E(it.name)}</h3>
+      <p style="color:var(--mu);font-size:13px">${E(it.desc)}</p>
+      <div class="ss-card" style="padding:0;overflow:hidden;margin:10px 0">
+        <div class="p-ban" style="${banStyle(S.me.banner,S.me.bannerImg)}">
+          <div class="p-av deco-${E(it.id)}" style="background:${S.me.color}">${S.me.avatar?`<img src="${S.me.avatar}" alt="">`:E((S.me.name||'Y')[0].toUpperCase())}${decoInnerHtml(it.id)}</div>
+        </div>
+        <div style="padding:36px 14px 14px">
+          <b style="font-size:16px">${E(S.me.name)}</b>
+          <div style="color:var(--mu);font-size:12px">@${E(S.me.username||'user')}</div>
+        </div>
+      </div>
+      <div class="acts">
+        <button class="btn g" data-cl>Close</button>
+        ${isEq?`<button class="btn g" data-equipdeco="">Unequip</button>`:(isOw?`<button class="btn" data-equipdeco="${E(it.id)}">✓ Equip Now</button>`:`<button class="btn" data-buydeco="${E(it.id)}">Unlock for ${it.cost} 💰</button>`)}
+      </div>`);
+  }
+  if(d.buydeco){
+    const it=SHOP_DECOS.find(x=>x.id===d.buydeco);if(!it)return;
+    if(getMyCoins()<it.cost)return alert('Not enough KovexCoins! Need '+it.cost+' coins.');
+    await publishMyCoins(getMyCoins()-it.cost);
+    const owned=getOwnedDecos();owned.push(it.id);saveOwnedDecos(owned);
+    S.me.deco=it.id;save();
+    if(sb&&curUser)await sb.from('profiles').update({banner_color:(S.me.banner||'#1c8fd6')+'|'+(S.me.deco||'')+(S.me.bannerImg?'|'+S.me.bannerImg:'')}).eq('id',curUser.id);
+    closeM();all();renderSqView();return showToast('🎉 Unlocked & Equipped: '+it.name+'!');
+  }
+  if('equipdeco' in d){
+    S.me.deco=d.equipdeco||'';save();
+    if(sb&&curUser)await sb.from('profiles').update({banner_color:(S.me.banner||'#1c8fd6')+'|'+(S.me.deco||'')+(S.me.bannerImg?'|'+S.me.bannerImg:'')}).eq('id',curUser.id);
+    closeM();all();renderSqView();return showToast(S.me.deco?'Decoration equipped!':'Decoration removed');
   }
   if('newlfg' in d){
     return modal(`<h3>🎮 Find Squad Teammates</h3>
