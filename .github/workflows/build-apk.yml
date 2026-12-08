@@ -65,17 +65,17 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../KovexChat-1.9.13.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../KovexChat-1.9.14.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: KovexChat-1.9.13.apk
-          path: KovexChat-1.9.13.apk
+          name: KovexChat-1.9.14.apk
+          path: KovexChat-1.9.14.apk
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.9.13-apk
-          name: KovexChat Android v1.9.13
-          files: KovexChat-1.9.13.apk
+          tag_name: v1.9.14-apk
+          name: KovexChat Android v1.9.14
+          files: KovexChat-1.9.14.apk
