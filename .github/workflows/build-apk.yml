@@ -34,7 +34,7 @@ jobs:
       - name: Set KovexChat App Icon, Mic & Camera Permissions
         run: |
           python3 - << 'PY'
-          import os, shutil
+          import base64, os, shutil
 
           for d in ['mipmap-mdpi','mipmap-hdpi','mipmap-xhdpi','mipmap-xxhdpi','mipmap-xxxhdpi']:
             p = os.path.join('android/app/src/main/res', d)
@@ -56,40 +56,8 @@ jobs:
           open(mf_path, 'w', encoding='utf-8').write(mf)
 
           ma_path = 'android/app/src/main/java/com/kovexchat/live/MainActivity.java'
-          ma_code = '''package com.kovexchat.live;
-
-import android.Manifest;
-import android.content.pm.PackageManager;
-import android.os.Bundle;
-import android.webkit.PermissionRequest;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
-import com.getcapacitor.BridgeActivity;
-import com.getcapacitor.BridgeWebChromeClient;
-
-public class MainActivity extends BridgeActivity {
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
-                || ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this,
-                    new String[]{Manifest.permission.RECORD_AUDIO, Manifest.permission.CAMERA},
-                    1001);
-        }
-        if (this.bridge != null && this.bridge.getWebView() != null) {
-            this.bridge.getWebView().setWebChromeClient(new BridgeWebChromeClient(this.bridge) {
-                @Override
-                public void onPermissionRequest(final PermissionRequest request) {
-                    runOnUiThread(() -> request.grant(request.getResources()));
-                }
-            });
-        }
-    }
-}
-'''
           os.makedirs(os.path.dirname(ma_path), exist_ok=True)
-          open(ma_path, 'w', encoding='utf-8').write(ma_code)
+          open(ma_path, 'wb').write(base64.b64decode('cGFja2FnZSBjb20ua292ZXhjaGF0LmxpdmU7CgppbXBvcnQgYW5kcm9pZC5NYW5pZmVzdDsKaW1wb3J0IGFuZHJvaWQuY29udGVudC5wbS5QYWNrYWdlTWFuYWdlcjsKaW1wb3J0IGFuZHJvaWQub3MuQnVuZGxlOwppbXBvcnQgYW5kcm9pZC53ZWJraXQuUGVybWlzc2lvblJlcXVlc3Q7CmltcG9ydCBhbmRyb2lkeC5jb3JlLmFwcC5BY3Rpdml0eUNvbXBhdDsKaW1wb3J0IGFuZHJvaWR4LmNvcmUuY29udGVudC5Db250ZXh0Q29tcGF0OwppbXBvcnQgY29tLmdldGNhcGFjaXRvci5CcmlkZ2VBY3Rpdml0eTsKaW1wb3J0IGNvbS5nZXRjYXBhY2l0b3IuQnJpZGdlV2ViQ2hyb21lQ2xpZW50OwoKcHVibGljIGNsYXNzIE1haW5BY3Rpdml0eSBleHRlbmRzIEJyaWRnZUFjdGl2aXR5IHsKICAgIEBPdmVycmlkZQogICAgcHVibGljIHZvaWQgb25DcmVhdGUoQnVuZGxlIHNhdmVkSW5zdGFuY2VTdGF0ZSkgewogICAgICAgIHN1cGVyLm9uQ3JlYXRlKHNhdmVkSW5zdGFuY2VTdGF0ZSk7CiAgICAgICAgaWYgKENvbnRleHRDb21wYXQuY2hlY2tTZWxmUGVybWlzc2lvbih0aGlzLCBNYW5pZmVzdC5wZXJtaXNzaW9uLlJFQ09SRF9BVURJTykgIT0gUGFja2FnZU1hbmFnZXIuUEVSTUlTU0lPTl9HUkFOVEVECiAgICAgICAgICAgICAgICB8fCBDb250ZXh0Q29tcGF0LmNoZWNrU2VsZlBlcm1pc3Npb24odGhpcywgTWFuaWZlc3QucGVybWlzc2lvbi5DQU1FUkEpICE9IFBhY2thZ2VNYW5hZ2VyLlBFUk1JU1NJT05fR1JBTlRFRCkgewogICAgICAgICAgICBBY3Rpdml0eUNvbXBhdC5yZXF1ZXN0UGVybWlzc2lvbnModGhpcywKICAgICAgICAgICAgICAgICAgICBuZXcgU3RyaW5nW117TWFuaWZlc3QucGVybWlzc2lvbi5SRUNPUkRfQVVESU8sIE1hbmlmZXN0LnBlcm1pc3Npb24uQ0FNRVJBfSwKICAgICAgICAgICAgICAgICAgICAxMDAxKTsKICAgICAgICB9CiAgICAgICAgaWYgKHRoaXMuYnJpZGdlICE9IG51bGwgJiYgdGhpcy5icmlkZ2UuZ2V0V2ViVmlldygpICE9IG51bGwpIHsKICAgICAgICAgICAgdGhpcy5icmlkZ2UuZ2V0V2ViVmlldygpLnNldFdlYkNocm9tZUNsaWVudChuZXcgQnJpZGdlV2ViQ2hyb21lQ2xpZW50KHRoaXMuYnJpZGdlKSB7CiAgICAgICAgICAgICAgICBAT3ZlcnJpZGUKICAgICAgICAgICAgICAgIHB1YmxpYyB2b2lkIG9uUGVybWlzc2lvblJlcXVlc3QoZmluYWwgUGVybWlzc2lvblJlcXVlc3QgcmVxdWVzdCkgewogICAgICAgICAgICAgICAgICAgIHJ1bk9uVWlUaHJlYWQoKCkgLT4gcmVxdWVzdC5ncmFudChyZXF1ZXN0LmdldFJlc291cmNlcygpKSk7CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0pOwogICAgICAgIH0KICAgIH0KfQo='))
           PY
 
       - name: Build Android Debug APK
