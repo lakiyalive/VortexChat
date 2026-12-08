@@ -1,6 +1,6 @@
 {
   "name": "kovexchat-mobile",
-  "version": "1.9.13",
+  "version": "1.9.14",
   "private": true,
   "dependencies": {
     "@capacitor/core": "^6.1.2",
