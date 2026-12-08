@@ -178,8 +178,23 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
 #vctl{display:flex;justify-content:center;gap:10px;padding:14px}
 #vctl button{width:46px;height:46px;border-radius:50%;background:var(--bg3);font-size:18px}
 #vctl button.off{background:var(--er);color:#fff}#vctl .lv{background:var(--er);color:#fff}
-#emo{position:fixed;display:none;z-index:30;background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:8px;grid-template-columns:repeat(8,1fr);gap:2px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
-#emo button{font-size:20px;padding:3px;border-radius:6px}#emo button:hover{background:var(--hv)}
+#emo{position:fixed;display:none;flex-direction:column;z-index:30;width:316px;max-width:94vw;height:350px;background:var(--bg2);border:1px solid var(--bd);border-radius:14px;padding:8px;gap:6px;box-shadow:0 10px 34px rgba(0,0,0,.45)}
+#emo .emo-top{display:flex;gap:6px;align-items:center}
+#emo .emo-tab{flex:1;padding:5px 8px;border-radius:8px;font-size:12px;font-weight:800;background:var(--bg1);color:var(--mu);border:1px solid var(--bd)}
+#emo .emo-tab.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+#emo .emo-cats{display:flex;gap:3px;overflow-x:auto;padding-bottom:2px}
+#emo .emo-cat{font-size:15px;padding:4px 7px;border-radius:7px;background:transparent;color:var(--mu)}
+#emo .emo-cat.on{background:var(--bg3);color:var(--tx)}
+#emo .emo-grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(8,1fr);gap:2px;align-content:start}
+#emo .emo-grid button.eb{font-size:20px;padding:4px;border-radius:6px}
+#emo .emo-grid button.eb:hover{background:var(--hv)}
+#emo .stk-grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-content:start}
+#emo .stk-item{position:relative;aspect-ratio:1/1;border-radius:10px;background:var(--bg1);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;padding:4px;cursor:pointer;overflow:hidden}
+#emo .stk-item:hover{border-color:var(--ac);background:var(--hv)}
+#emo .stk-item img{width:100%;height:100%;object-fit:contain;border-radius:6px}
+#emo .stk-del{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;font-size:10px;display:none;align-items:center;justify-content:center}
+#emo .stk-item:hover .stk-del{display:flex}
+.msg-sticker{width:136px!important;height:136px!important;object-fit:contain!important;background:transparent!important;border:0!important;box-shadow:none!important}
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:60;padding:16px}
 #md{background:var(--bg1);border:1px solid var(--bd);border-radius:16px;padding:20px;width:min(440px,100%);max-height:86vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
 #md h3{font-size:18px}#md label{color:var(--mu);font-size:12px;font-weight:700}
@@ -551,7 +566,29 @@ function hydrateYtCards(){
     }catch(e){}
   });
 }
-const EMO='😀😂😍😎🥳😢😡👍👎🙏🔥✨💯🎉❤️👀🚀🎮🎵☕🌈⭐🤝💡'.match(/\p{Extended_Pictographic}\uFE0F?/gu);
+const EMO_CATS=[
+  {id:'smileys',ic:'😀',list:'😀😃😄😁😆😅😂🤣😊😇🙂🙃😉😌😍🥰😘😗😙😚😋😛😝😜🤪🤨🧐🤓😎🥸🤩🥳😏😒😞😔😟😕🙁☹️😣😖😫😩🥺😢😭😤😠😡🤬🤯😳🥵🥶😱😨😰😥😓🤗🤔🤭🤫🤥😶😐😑😬🙄😯😦😧😮😲🥱😴🤤😪😵🤐🥴🤢🤮🤧😷🤒🤕🤑🤠😈👿🤡💩👻💀☠️👽👾🤖🎃'},
+  {id:'people',ic:'👍',list:'👋🤚🖐️✋🖖👌🤌🤏✌️🤞🤟🤘🤙👈👉👆🖕👇☝️👍👎✊👊🤛🤜👏🙌👐🤲🤝🙏✍️💅🤳💪🦾🦵🦶👂🦻👃🧠🫀🫁🦷🦴👀👁️👅👄👶👧🧒👦👩🧑👨👩‍🦱👨‍🦱👩‍🦰👨‍🦰👱‍♀️👱‍♂️👩‍🦳👨‍🦳👩‍🦲👨‍🦲🧔👵🧓👴👲👳‍♀️👳‍♂️🧕👮‍♀️👮‍♂️👷‍♀️👷‍♂️💂‍♀️💂‍♂️🕵️‍♀️🕵️‍♂️👩‍⚕️👨‍⚕️👩‍🎓👨‍🎓👩‍🎤👨‍🎤👩‍🏫👨‍🏫👩‍💻👨‍💻🦸‍♀️🦸‍♂️🦹‍♀️🦹‍♂️🧙‍♀️🧙‍♂️🧚‍♀️🧚‍♂️🧛‍♀️🧛‍♂️🧜‍♀️🧜‍♂️🧝‍♀️🧝‍♂️🧞‍♀️🧞‍♂️🧟‍♀️🧟‍♂️'},
+  {id:'animals',ic:'🐻',list:'🐶🐱🐭🐹🐰🦊🐻🐼🐻‍❄️🐨🐯🦁🐮🐷🐽🐸🐵🙈🙉🙊🐒🐔🐧🐦🐤🐣🐥🦆🦅🦉🦇🐺🐗🐴🦄🐝🪱🐛🦋🐌🐞🐜🪰🪲🪳🦟🦗🕷️🕸️🦂🐢🐍🦎🦖🦕🐙🦑🦐🦞🦀🐡🐠🐟🐬🐳🐋🦈🐊🐅🐆🦓🦍🦧🐘🦛🦏🐪🐫🦒🦘🦬🐃🐂🐄🐎🐖🐏🐑🦙🐐🦌🐕🐩🦮🐈🐓🦃🦚🦜🦢🦩🕊️🐇🦝🦨🦡🦫🦦🦥🐁🐀🐿️🦔🐾🐉🐲🌵🎄🌲🌳🌴🌱🌿☘️🍀🎍🎋🍃🍂🍁🍄🐚🌾💐🌷🌹🥀🌺🌸🌼🌻🌞🌝🌛🌜🌚🌕🌖🌗🌘🌑🌒🌓🌔🌙🌎🌍🌏🪐💫⭐🌟✨⚡☄️💥🔥🌪️🌈☀️🌤️⛅🌥️☁️🌦️🌧️⛈️🌩️🌨️❄️☃️⛄🌬️💨💧💦☔☂️🌊🌫️'},
+  {id:'food',ic:'🍔',list:'🍏🍎🍐🍊🍋🍌🍉🍇🍓🫐🍈🍒🍑🥭🍍🥥🥝🍅🍆🥑🥦🥬🥒🌶️🫑🌽🥕🫒🧄🧅🥔🍠🥐🥯🍞🥖🥨🧀🥚🍳🧈🥞🧇🥓🥩🍗🍖🦴🌭🍔🍟🍕🫓🥪🥙🧆🌮🌯🫔🥗🥘🫕🥫🍝🍜🍲🍛🍣🍱🥟🦪🍤🍙🍚🍘🍥🥠🥮🍢🍡🍧🍨🍦🥧🧁🍰🎂🍮🍭🍬🍫🍿🍩🍪🌰🥜🍯🥛🍼🫖☕🍵🧃🥤🧋🍶🍺🍻🥂🍷🥃🍸🍹🧉🍾🧊🥄🍴🍽️🥣🥡🥢🧂'},
+  {id:'activity',ic:'⚽',list:'⚽🏀🏈⚾🥎🎾🏐🏉🥏🎱🪀🏓🏸🏒🏑🥍🏏🪃🥅⛳🪁🏹🎣🤿🥊🥋🎽🛹🛼🛷⛸️🥌🎿⛷️🏂🪂🏋️‍♀️🏋️‍♂️🤼‍♀️🤼‍♂️🤸‍♀️🤸‍♂️⛹️‍♀️⛹️‍♂️🤺🤾‍♀️🤾‍♂️🏌️‍♀️🏌️‍♂️🏇🧘‍♀️🧘‍♂️🏄‍♀️🏄‍♂️🏊‍♀️🏊‍♂️🤽‍♀️🤽‍♂️🚣‍♀️🚣‍♂️🧗‍♀️🧗‍♂️🚵‍♀️🚵‍♂️🚴‍♀️🚴‍♂️🏆🥇🥈🥉🏅🎖️🏵️🎗️🎫🎟️🎪🤹‍♀️🤹‍♂️🎭🩰🎨🎬🎤🎧🎼🎹🥁🪘🎷🎺🎸🪕🎻🎲♟️🎯🎳🎮🕹️🎰🧩'},
+  {id:'travel',ic:'✈️',list:'🚗🚕🚙🚌🚎🏎️🚓🚑🚒🚐🛻🚚🚛🚜🦯🦽🦼🛴🚲🛵🏍️🛺🚨🚔🚍🚘🚖🚡🚠🚟🚃🚋🚞🚝🚄🚅🚈🚂🚆🚇🚊🚉✈️🛫🛬🛩️💺🛰️🚀🛸🚁🛶⛵🚤🛥️🛳️⛴️🚢⚓⛽🚧🚦🚥🚏🗺️🗿🗽🗼🏰🏯🏟️🎡🎢🎠⛲⛱️🏖️🏝️🏜️🌋⛰️🏔️🗻🏕️⛺🏠🏡🏘️🏚️🏗️🏭🏢🏬🏣🏤🏥🏦🏨🏪🏫🏩💒🏛️⛪🕌🕍🛕🕋⛩️🛤️🛣️🗾🎑🏞️🌅🌄🌠🎇🎆🌇🌆🏙️🌃🌌🌉🌁'},
+  {id:'objects',ic:'💡',list:'⌚📱📲💻⌨️🖥️🖨️🖱️🖲️🕹️🗜️💽💾💿📀📼📷📸📹🎥📽️🎞️📞☎️📟📠📺📻🎙️🎚️🎛️🧭⏱️⏲️⏰🕰️⌛⏳📡🔋🔌💡🔦🕯️🪔🧯🛢️💸💵💴💶💷🪙💰💳💎⚖️🪜🧰🪛🔧🔨⚒️🛠️⛏️🪚🔩⚙️🪤🧱⛓️🧲🔫💣🧨🪓🔪🗡️⚔️🛡️🚬⚰️🪦⚱️🏺🔮📿🧿💈⚗️🔭🔬🕳️🩹🩺💊💉🩸🧬🦠🧫🧪🌡️🧹🧺🧻🚽🚰🚿🛁🛀🧼🪥🪒🧽🪣🧴🛎️🔑🗝️🚪🪑🛋️🛏️🛌🧸🪆🖼️🪞🪟🛍️🛒🎁🎈🎏🎀🎊🎉🎎🏮🎐🧧✉️📩📨📧💌📥📤📦🏷️📪📫📬📭📮📯📜📃📄📑🧾📊📈📉🗒️🗓️📆📅🗑️📇🗃️🗳️🗄️📋📁📂🗂️🗞️📰📓📔📒📕📗📘📙📚📖🔖🧷🔗📎🖇️📐📏🧮📌📍✂️🖊️🖋️✒️🖌️🖍️📝✏️🔍🔎🔏🔐🔒🔓'},
+  {id:'symbols',ic:'❤️',list:'❤️🧡💛💚💙💜🖤🤍🤎💔❣️💕💞💓💗💖💘💝💟☮️✝️☪️🕉️☸️✡️🔯🕎☯️☦️🛐⛎♈♉♊♋♌♍♎♏♐♑♒♓🆔⚛️🉑☢️☣️📴📳🈶🈚🈸🈺🈷️✴️🆚💮🉐㊙️㊗️🈴🈵🈹🅰️🅱️🆎🆑🅾️🆘❌⭕🛑⛔📛🚫💯💢♨️🚷🚯🚳🚱🔞📵🚭❗❕❓❔‼️⁉️🔅🔆〽️⚠️🚸🔱⚜️🔰♻️✅🈯💹❇️✳️❎🌐💠Ⓜ️🌀💤🏧WC♿🅿️🈳🈂️🛂🛃🛄🛅🚹🚺🚼⚧️🚻🚮🎦📶🈁🔣ℹ️🔤🔡🔠🆖🆗🆙🆒🆕🆓0️⃣1️⃣2️⃣3️⃣4️⃣5️⃣6️⃣7️⃣8️⃣9️⃣🔟🔢#️⃣*️⃣⏏️▶️⏸️⏯️⏹️⏺️⏭️⏮️⏩⏪⏫⏬◀️🔼🔽➡️⬅️⬆️⬇️↗️↘️↙️↖️↕️↔️↪️↩️⤴️⤵️🔀🔁🔂🔄🔃🎵🎶➕➖➗✖️♾️💲💱™️©️®️👁️‍🗨️🔚🔙🔛🔝🔜〰️➰➿✔️☑️🔘🔴🟠🟡🟢🔵🟣⚫⚪🟤🔺🔻🔸🔹🔶🔷🔳🔲▪️▫️◾◽◼️◻️🟥🟧🟨🟩🟦🟪⬛⬜🟫🔈🔇🔉🔊🔔🔕📣📢💬💭🗯️♠️♣️♥️♦️🃏🎴🀄🕐🕑🕒🕓🕔🕕🕖🕗🕘🕙🕚🕛🇱🇰'}
+];
+const EMO=EMO_CATS.flatMap(c=>c.list.match(/\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*/gu)||[]);
+const BUILTIN_STICKERS=[
+  {id:'s1',name:'GG!',url:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="24" fill="#5865f2"/><text x="60" y="76" text-anchor="middle" font-size="52" font-weight="900" font-family="Arial" fill="#fff">GG!</text></svg>')},
+  {id:'s2',name:'BOOYAH!',url:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="24" fill="#f59e0b"/><text x="60" y="58" text-anchor="middle" font-size="40">🔥</text><text x="60" y="96" text-anchor="middle" font-size="22" font-weight="900" font-family="Arial" fill="#fff">BOOYAH!</text></svg>')},
+  {id:'s3',name:'OP!',url:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="24" fill="#10b981"/><text x="60" y="58" text-anchor="middle" font-size="42">😎</text><text x="60" y="96" text-anchor="middle" font-size="24" font-weight="900" font-family="Arial" fill="#fff">OP BRO!</text></svg>')},
+  {id:'s4',name:'LOL',url:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="24" fill="#ec4899"/><text x="60" y="58" text-anchor="middle" font-size="44">😂</text><text x="60" y="96" text-anchor="middle" font-size="24" font-weight="900" font-family="Arial" fill="#fff">HAHAHA</text></svg>')},
+  {id:'s5',name:'LOVE',url:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="24" fill="#ef4444"/><text x="60" y="64" text-anchor="middle" font-size="50">❤️</text><text x="60" y="98" text-anchor="middle" font-size="20" font-weight="900" font-family="Arial" fill="#fff">LOVE YOU</text></svg>')},
+  {id:'s6',name:'READY?',url:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="24" fill="#06b6d4"/><text x="60" y="58" text-anchor="middle" font-size="40">🎮</text><text x="60" y="96" text-anchor="middle" font-size="22" font-weight="900" font-family="Arial" fill="#fff">LET\'S GO!</text></svg>')},
+  {id:'s7',name:'NICE!',url:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="24" fill="#8b5cf6"/><text x="60" y="60" text-anchor="middle" font-size="44">👍</text><text x="60" y="96" text-anchor="middle" font-size="22" font-weight="900" font-family="Arial" fill="#fff">SUPIRI!</text></svg>')},
+  {id:'s8',name:'RIP',url:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="24" fill="#334155"/><text x="60" y="60" text-anchor="middle" font-size="44">💀</text><text x="60" y="96" text-anchor="middle" font-size="22" font-weight="900" font-family="Arial" fill="#fff">RIP BRO</text></svg>')}
+];
+function getMyStickers(){try{return JSON.parse(localStorage.getItem('kx_my_stickers')||'[]')}catch(e){return[]}}
+function saveMyStickers(arr){try{localStorage.setItem('kx_my_stickers',JSON.stringify(arr.slice(0,60)))}catch(e){}}
 
 const DEFAULT_S=()=>({me:{id:'',username:'',name:'You',color:'#38bdf8',status:'online',avatar:'',banner:'#1c8fd6',deco:'',bannerImg:'',bio:'',activity:''},theme:'dark',cur:['home',''],mute:0,deaf:0,mem:1,micId:'',friends:[],pending:[],profiles:{},sv:[{id:'home',name:'Direct messages',ch:[]}]});
 let S=DEFAULT_S(),reply=null,find='',emoCb=null,curUser=null,authMode='login',authCol='#38bdf8',ftab='online',fsearch='',sb=null,rtCh=null,presCh=null,onlineMap={};
@@ -740,7 +777,7 @@ function renderAtt(raw){
   if(raw.startsWith('{')){
     try{
       const f=JSON.parse(raw);
-      if((f.type||'').startsWith('image/'))return `<img src="${E(f.url)}" alt="${E(f.name||'image')}" data-viewimg="${E(f.url)}" data-vname="${E(f.name||'image.png')}">`;
+      if((f.type||'').startsWith('image/'))return `<img class="${f.sticker?'msg-sticker':''}" src="${E(f.url)}" alt="${E(f.name||'image')}" data-viewimg="${E(f.url)}" data-vname="${E(f.name||'image.png')}">`;
       if((f.type||'').startsWith('video/'))return `<div style="margin-top:6px"><video src="${E(f.url)}" controls preload="metadata" style="max-width:340px;max-height:240px;border-radius:10px;display:block;background:#000"></video><button type="button" class="btn g" style="margin-top:4px;padding:4px 10px;font-size:11px" data-viewvid="${E(f.url)}" data-vname="${E(f.name||'video.mp4')}">⛶ View Fullscreen</button></div>`;
       if((f.type||'').startsWith('audio/'))return `<audio src="${E(f.url)}" controls style="margin-top:6px;max-width:320px;display:block"></audio>`;
       return `<div class="fcard"><span class="fic">📄</span><div class="fnm"><b>${E(f.name||'File')}</b><small>${fmtBytes(f.size)}</small></div><a href="${E(f.url)}" target="_blank" rel="noopener noreferrer" download="${E(f.name||'file')}">⬇ Download</a></div>`;
@@ -1304,7 +1341,47 @@ async function send(txt,img){
   }
 }
 
-function emoji(x,y,cb){const e=$('#emo');e.innerHTML=EMO.map(m=>`<button>${m}</button>`).join('');e.style.display='grid';e.style.left=Math.max(8,Math.min(x,innerWidth-290))+'px';e.style.top=Math.max(8,Math.min(y,innerHeight-190))+'px';emoCb=cb}
+let emoTab='emo',emoCat='smileys',emoAllowStickers=true;
+function renderEmoPopup(){
+  const e=$('#emo');if(!e)return;
+  if(emoTab==='stk'&&emoAllowStickers){
+    const mine=getMyStickers();
+    const allStk=[...mine.map((s,i)=>({...s,mine:true,idx:i})),...BUILTIN_STICKERS];
+    e.innerHTML=`<div class="emo-top">
+      <button type="button" class="emo-tab" data-emotab="emo">😀 Emojis</button>
+      <button type="button" class="emo-tab on" data-emotab="stk">🩹 Stickers</button>
+      <label class="btn" style="padding:5px 9px;font-size:11.5px;cursor:pointer;margin:0">＋ Add<input type="file" id="stk_add_in" accept="image/*" style="display:none"></label>
+    </div>
+    <div class="stk-grid">${allStk.map(s=>`<div class="stk-item" data-sendstk="${E(s.url)}" title="${E(s.name||'Sticker')}"><img src="${E(s.url)}" alt="${E(s.name||'Sticker')}">${s.mine?`<button type="button" class="stk-del" data-delstk="${s.idx}" title="Remove">✕</button>`:''}</div>`).join('')}</div>`;
+    const inp=$('#stk_add_in');
+    if(inp)inp.onchange=async ev=>{
+      const f=ev.target.files[0];if(!f)return;
+      if(f.size>5*1024*1024)return alert('Sticker must be under 5 MB.');
+      try{
+        showToast('Adding sticker...');
+        const url=await uploadSmallAsset(f,5);
+        if(url){const arr=getMyStickers();arr.unshift({id:'u'+Date.now(),name:f.name.replace(/\.[^.]+$/,''),url});saveMyStickers(arr);renderEmoPopup();showToast('Sticker added!')}
+      }catch(err){alert(err&&err.message?err.message:'Could not add sticker')}
+    };
+    return;
+  }
+  const cat=EMO_CATS.find(c=>c.id===emoCat)||EMO_CATS[0];
+  const list=(cat.list.match(/\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*/gu)||[]);
+  e.innerHTML=`<div class="emo-top">
+    <button type="button" class="emo-tab on" data-emotab="emo">😀 Emojis</button>
+    ${emoAllowStickers?`<button type="button" class="emo-tab" data-emotab="stk">🩹 Stickers</button>`:''}
+  </div>
+  <div class="emo-cats">${EMO_CATS.map(c=>`<button type="button" class="emo-cat ${c.id===emoCat?'on':''}" data-emocat="${c.id}" title="${c.id}">${c.ic}</button>`).join('')}</div>
+  <div class="emo-grid">${list.map(m=>`<button type="button" class="eb">${m}</button>`).join('')}</div>`;
+}
+function emoji(x,y,cb,allowStk=true){
+  const e=$('#emo');emoCb=cb;emoAllowStickers=allowStk;
+  if(!allowStk)emoTab='emo';
+  renderEmoPopup();
+  e.style.display='flex';
+  e.style.left=Math.max(8,Math.min(x,innerWidth-328))+'px';
+  e.style.top=Math.max(8,Math.min(y,innerHeight-365))+'px';
+}
 function modal(h){$('#md').innerHTML=h;$('#ov').style.display='grid';pushMobHist('modal')}
 function openLb(kind,url,name){
   const lb=$('#lb');
@@ -1849,7 +1926,7 @@ async function toggleVoiceRec(){
     const mime=MediaRecorder.isTypeSupported('audio/webm')?'audio/webm':(MediaRecorder.isTypeSupported('audio/mp4')?'audio/mp4':'');
     _vrec=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
     _vrec.ondataavailable=e=>{if(e.data&&e.data.size>0)_vchunks.push(e.data)};
-    _vrec.onstop=async()=>{
+    _vrec.onstop=()=>{
       clearInterval(_vtimer);
       stream.getTracks().forEach(t=>t.stop());
       if(btn){btn.classList.remove('rec');btn.textContent='🎙';btn.title='Record Voice Message'}
@@ -1858,12 +1935,13 @@ async function toggleVoiceRec(){
       const blob=new Blob(_vchunks,{type});
       if(blob.size<500)return;
       const ext=type.includes('mp4')?'m4a':'webm';
-      const f=new File([blob],'voice_'+Date.now()+'.'+ext,{type});
-      try{
-        showToast('Uploading voice message...');
-        const url=await uploadSmallAsset(f,25);
-        if(url)await send('',JSON.stringify({__f:1,url,name:'Voice Message ('+_vsec+'s)',type:'audio/'+ext,size:f.size}));
-      }catch(err){alert(err&&err.message?err.message:'Voice upload failed')}
+      if(window._pendVoice&&window._pendVoice.url)try{URL.revokeObjectURL(window._pendVoice.url)}catch(e){}
+      window._pendVoice={blob,ext,type,sec:_vsec,url:URL.createObjectURL(blob)};
+      const ub=$('#upbar');
+      if(ub){
+        ub.innerHTML=`<div style="display:flex;align-items:center;gap:8px;width:100%;flex-wrap:wrap"><span style="font-size:12px;font-weight:700">🎙 ${_vsec}s</span><audio controls src="${window._pendVoice.url}" style="height:34px;flex:1;min-width:140px"></audio><button type="button" class="btn g" style="padding:5px 10px;font-size:12px;color:var(--er)" data-vcan>🗑 Cancel</button><button type="button" class="btn" style="padding:5px 12px;font-size:12px" data-vsnd>➤ Send</button></div>`;
+        ub.classList.add('on');
+      }
     };
     _vrec.start();
     if(btn){btn.classList.add('rec');btn.textContent='⏹';btn.title='Stop & Send Voice Message'}
@@ -2063,6 +2141,10 @@ function setupRealtime(){
   if(!sb||!curUser)return;
   if(rtCh)sb.removeChannel(rtCh);
   rtCh=sb.channel('drifthub-rt')
+    .on('broadcast',{event:'msgdel'},({payload})=>{
+      if(!payload||!payload.id)return;
+      for(const s of S.sv)for(const c of s.ch){const before=(c.msgs||[]).length;c.msgs=(c.msgs||[]).filter(x=>x.id!==payload.id);if(c.msgs.length!==before&&ch()===c)msgs(1)}
+    })
     .on('broadcast',{event:'newmsg'},({payload})=>{
       try{
         const r=payload;if(!r||!r.id)return;
@@ -2230,7 +2312,7 @@ function togglePpop(){
   p.classList.add('on');
 }
 
-const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.9.14.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
+const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.9.16.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
 let usTab='account';
 function getUS(){
   S.us=S.us||{};
@@ -2296,7 +2378,7 @@ function openAboutModal(){
   const mdEl=$('#md');mdEl.classList.remove('pe-modal','ss-modal');
   mdEl.innerHTML=`<div style="text-align:center;margin-bottom:10px">${LG(52)}</div>
   <h3 style="text-align:center;margin-bottom:2px">About KovexChat</h3>
-  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.9.14 • Real-time Chat, Voice, Video & Gaming</p>
+  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.9.16 • Real-time Chat, Voice, Video & Gaming</p>
   <div class="dev-card">
     <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2)">Developers</div>
     <div class="dev-names">LAKINDU NIMSARA<br>&amp;<br>UMAYANGANA METHUSHALANI</div>
@@ -2489,7 +2571,7 @@ function openUserSettings(tab){
       ${LG(52)}
       <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2);margin-top:8px">Developers</div>
       <div class="dev-names">LAKINDU NIMSARA &amp; UMAYANGANA METHUSHALANI</div>
-      <div style="color:var(--mu);font-size:12.5px">Version 1.9.14</div>
+      <div style="color:var(--mu);font-size:12.5px">Version 1.9.16</div>
     </div>
     <div class="ss-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <div><b>Developer Phone &amp; WhatsApp</b><span>078 530 5993</span></div>
@@ -3338,7 +3420,7 @@ function openSrvSettings(tab){
 }
 let updInfo=null;
 const cmpVer=(a,b)=>{const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0};
-const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.9.14'}catch(e){return'1.9.14'}})();
+const APP_UI_VER='1.9.16';
 
 
 let cloudStorageCfg=null;
@@ -3412,19 +3494,35 @@ async function loadSponsoredAd(){
   }catch(e){}
 }
 
+let nativeApkVer=null;
 async function checkAppUpdate(){
   if(!sb)return;
   loadSponsoredAd();loadCloudStorageCfg();
   try{
     const isDesk=!!(window.electronAPI&&window.electronAPI.getAppVersion);
-    const cur=isDesk?await window.electronAPI.getAppVersion():MOBILE_VER;
+    let cur=APP_UI_VER;
+    if(isDesk){
+      cur=await window.electronAPI.getAppVersion();
+    }else if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App&&window.Capacitor.Plugins.App.getInfo){
+      try{const info=await window.Capacitor.Plugins.App.getInfo();if(info&&info.version){nativeApkVer=info.version;cur=info.version}}catch(e){}
+    }
     const rowId=isDesk?1:2;
     const{data}=await sb.from('app_updates').select('*').eq('id',rowId).maybeSingle();
     if(data&&data.latest_version&&data.download_url&&cmpVer(data.latest_version,cur)>0){
       if(!isDesk&&data.download_url.toLowerCase().endsWith('.exe'))return;
       updInfo=data;
-      $('#upd_tx').textContent='🚀 KovexChat v'+data.latest_version+' is available!'+(data.notes?' — '+data.notes:'');
+      $('#upd_tx').textContent='🚀 KovexChat v'+data.latest_version+' is available! (Current: v'+cur+')'+(data.notes?' — '+data.notes:'');
       $('#upd').classList.add('on');
+      if(!isDesk&&!sessionStorage.getItem('kx_upd_shown')){
+        sessionStorage.setItem('kx_upd_shown','1');
+        modal(`<h3>🚀 New Update Available (v${E(data.latest_version)})</h3>
+        <p style="color:var(--mu);font-size:13.5px;line-height:1.5">Your app version: <b>v${E(cur)}</b><br>${E(data.notes||'New features & bug fixes are ready!')}</p>
+        <div class="acts" style="flex-wrap:wrap;gap:8px">
+          <button class="btn g" data-cl>Later</button>
+          ${nativeApkVer?`<a class="btn" style="text-decoration:none" href="${E(data.download_url)}" target="_blank" rel="noopener noreferrer">⬇ Download &amp; Install APK</a>`:''}
+          <button class="btn" data-updnow>${nativeApkVer?'⚡ Reload App':'⚡ Update Now'}</button>
+        </div>`);
+      }
     }
   }catch(e){}
 }
@@ -3593,7 +3691,7 @@ document.addEventListener('click',async e=>{
   const vi=e.target.closest('[data-viewimg]');if(vi)return openLb('image',vi.dataset.viewimg,vi.dataset.vname||'image.png');
   const vv=e.target.closest('[data-viewvid]');if(vv)return openLb('video',vv.dataset.viewvid,vv.dataset.vname||'video.mp4');
   const t=e.target.closest('button,.ch');const em=$('#emo');
-  if(em.style.display==='grid'&&!e.target.closest('#emo')&&!(t&&t.id==='emb'))em.style.display='none';
+  if(em.style.display==='flex'&&!e.target.closest('#emo')&&!(t&&t.id==='emb'))em.style.display='none';
   const pp=$('#ppop');if(pp.classList.contains('on')&&!e.target.closest('#ppop')&&!(t&&'ppop' in t.dataset))pp.classList.remove('on');
   const sm=$('#srv_menu');if(sm&&sm.classList.contains('on')&&!e.target.closest('#srv_menu')&&!(t&&'menu' in t.dataset))sm.classList.remove('on');
   if(!e.target.closest('#mctx')&&!e.target.closest('#mroles')&&!(t&&t.dataset.mctx)){$('#mctx').classList.remove('on');$('#mroles').classList.remove('on')}
@@ -3678,7 +3776,16 @@ document.addEventListener('click',async e=>{
     localStorage.setItem('drifthub_sb_cfg',JSON.stringify({url,key}));
     closeM();renderAuth();return;
   }
-  if(t.closest('#emo')){if(emoCb)emoCb(t.textContent);em.style.display='none';return}
+  if(e.target.closest('#emo')){
+    const delBtn=e.target.closest('[data-delstk]');
+    if(delBtn){const arr=getMyStickers();arr.splice(Number(delBtn.dataset.delstk),1);saveMyStickers(arr);renderEmoPopup();return}
+    const stkBtn=e.target.closest('[data-sendstk]');
+    if(stkBtn){em.style.display='none';await send('',JSON.stringify({url:stkBtn.dataset.sendstk,name:'Sticker',type:'image/png',size:0,sticker:true}));return}
+    if(d.emotab){emoTab=d.emotab;return renderEmoPopup()}
+    if(d.emocat){emoCat=d.emocat;return renderEmoPopup()}
+    if(t&&t.classList.contains('eb')){if(emoCb)emoCb(t.textContent);em.style.display='none'}
+    return;
+  }
   if(d.sv){tournMode=false;statusMode=false;const v=S.sv.find(x=>x.id===d.sv);return go(v.id,v.id==='home'?'':(v.ch[0]?v.ch[0].id:''))}
   if('friends' in d){statusMode=false;return go('home','')}
   if(d.ftab){ftab=d.ftab;return all()}
@@ -3778,17 +3885,17 @@ document.addEventListener('click',async e=>{
   if(d.rx){const m=c.msgs.find(x=>x.id==d.id);if(m)react(m,d.rx);return}
   if(t.closest('.tb')){
     const m=c.msgs.find(x=>x.id==t.closest('.m').dataset.id),a=d.a;if(!m)return;
-    if(a==='re'){const r=t.getBoundingClientRect();return emoji(r.left-200,r.bottom+4,x=>react(m,x))}
+    if(a==='re'){const r=t.getBoundingClientRect();return emoji(r.left-200,r.bottom+4,x=>react(m,x),false)}
     if(a==='rp'){reply=m;rp();return $('#in').focus()}
     if(a==='pn'){m.pin=!m.pin;msgs(1);if(sb)await sb.from('messages').update({pin:m.pin}).eq('id',m.id);return}
-    if(a==='dl'){c.msgs=c.msgs.filter(x=>x!==m);msgs(1);if(sb)await sb.from('messages').delete().eq('id',m.id);return}
+    if(a==='dl'){c.msgs=c.msgs.filter(x=>x!==m);msgs(1);if(sb)await sb.from('messages').delete().eq('id',m.id);if(rtCh){try{rtCh.send({type:'broadcast',event:'msgdel',payload:{id:m.id,room:m.room}})}catch(e){}}return}
     if(a==='ed')return modal(`<h3>Edit message</h3><input id="ev" value="${E(m.txt)}"><div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" data-sv2="${E(m.id)}">Save changes</button></div>`);
   }
   if(d.stab){scrTab=d.stab;scrSel=null;return renderScreenPicker()}
   if(d.squal){scrQual=d.squal;return renderScreenPicker()}
   if(d.ssrc){scrSel=d.ssrc;return renderScreenPicker()}
   if('sgolive' in d){const id=scrSel,q=scrQual;closeM();if(id)await startScreenWith(id,q);return}
-  if('updnow' in d&&updInfo){const b=$('#upd_go');if(b){b.disabled=true;b.textContent='Updating...'}if(window.electronAPI&&window.electronAPI.installUpdate){await window.electronAPI.installUpdate(updInfo.download_url)}else{try{localStorage.setItem('vortex_app_ver',updInfo.latest_version)}catch(e){}const u=new URL(location.href);u.searchParams.set('v',updInfo.latest_version);setTimeout(()=>location.replace(u.toString()),350)}return}
+  if('updnow' in d&&updInfo){const b=$('#upd_go');if(b){b.disabled=true;b.textContent='Updating...'}if(window.electronAPI&&window.electronAPI.installUpdate){await window.electronAPI.installUpdate(updInfo.download_url)}else{if(nativeApkVer&&updInfo.download_url&&cmpVer(updInfo.latest_version,nativeApkVer)>0){window.open(updInfo.download_url,'_blank','noopener')}const u=new URL(location.href);u.searchParams.set('v',updInfo.latest_version+'_'+Date.now());setTimeout(()=>location.replace(u.toString()),400)}return}
   if('updclose' in d){$('#upd').classList.remove('on');return}
   if('cl' in d)return closeM();
   if(d.sv2){const m=c.msgs.find(x=>x.id==d.sv2);if(m){m.txt=$('#ev').value;m.ed=1;closeM();msgs(1);if(sb)await sb.from('messages').update({txt:m.txt,ed:true}).eq('id',m.id)}return}
@@ -4223,6 +4330,24 @@ document.addEventListener('click',async e=>{
     }
     return;
   }
+  if('vcan' in d){
+    if(window._pendVoice&&window._pendVoice.url)try{URL.revokeObjectURL(window._pendVoice.url)}catch(e){}
+    window._pendVoice=null;
+    const ub=$('#upbar');if(ub){ub.classList.remove('on');ub.innerHTML=''}
+    return;
+  }
+  if('vsnd' in d){
+    const pv=window._pendVoice;if(!pv)return;
+    window._pendVoice=null;
+    const ub=$('#upbar');if(ub){ub.classList.remove('on');ub.innerHTML=''}
+    const f=new File([pv.blob],'voice_'+Date.now()+'.'+pv.ext,{type:pv.type});
+    try{
+      showToast('Uploading voice message...');
+      const url=await uploadSmallAsset(f,25);
+      if(url)await send('',JSON.stringify({__f:1,url,name:'Voice Message ('+pv.sec+'s)',type:'audio/'+pv.ext,size:f.size}));
+    }catch(err){alert(err&&err.message?err.message:'Voice upload failed')}
+    return;
+  }
   if('tourn' in d){sqMode=false;vtMode=false;tournMode=true;statusMode=false;document.body.classList.remove('nv');await syncTournaments();return all()}
   if('tournback' in d){tournMode=false;activeLiveTid=null;return all()}
   
@@ -4574,12 +4699,21 @@ setInterval(async()=>{
     try{
       const rid=curC.roomId||curC.id;
       const{data:mRows}=await sb.from('messages').select('*').eq('room_id',rid).order('created_at',{ascending:false}).limit(20);
-      if(mRows&&mRows.length){
-        let added=false;
-        mRows.reverse().forEach(r=>{
-          if(!curC.msgs.some(m=>m.id===r.id)){curC.msgs.push(mapMsg(r));notifyNewMsg(r,curC);added=true}
-        });
-        if(added&&ch()===curC)msgs();
+      if(mRows){
+        const liveIds=new Set(mRows.map(r=>r.id));
+        const minT=mRows.length?Math.min(...mRows.map(r=>new Date(r.created_at).getTime())):0;
+        let changed=false;
+        if(mRows.length){
+          const prevLen=curC.msgs.length;
+          curC.msgs=curC.msgs.filter(m=>m.t<minT||liveIds.has(m.id));
+          if(curC.msgs.length!==prevLen)changed=true;
+          mRows.reverse().forEach(r=>{
+            if(!curC.msgs.some(m=>m.id===r.id)){curC.msgs.push(mapMsg(r));notifyNewMsg(r,curC);changed=true}
+          });
+        }else if(curC.msgs.length){
+          curC.msgs=[];changed=true;
+        }
+        if(changed&&ch()===curC)msgs(1);
       }
     }catch(e){}
   }
