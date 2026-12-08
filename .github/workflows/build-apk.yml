@@ -47,7 +47,7 @@ jobs:
           bg_path = 'android/app/build.gradle'
           if os.path.exists(bg_path):
             bg = open(bg_path, encoding='utf-8').read()
-            bg = re.sub(r'versionName\s+"[^"]+"', 'versionName "1.9.17"', bg)
+            bg = re.sub(r'versionName\s+"[^"]+"', 'versionName "1.9.18"', bg)
             open(bg_path, 'w', encoding='utf-8').write(bg)
 
           mf_path = 'android/app/src/main/AndroidManifest.xml'
@@ -80,17 +80,17 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../KovexChat-1.9.17.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../KovexChat-1.9.18.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: KovexChat-1.9.17.apk
-          path: KovexChat-1.9.17.apk
+          name: KovexChat-1.9.18.apk
+          path: KovexChat-1.9.18.apk
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.9.17-apk
-          name: KovexChat Android v1.9.17
-          files: KovexChat-1.9.17.apk
+          tag_name: v1.9.18-apk
+          name: KovexChat Android v1.9.18
+          files: KovexChat-1.9.18.apk
