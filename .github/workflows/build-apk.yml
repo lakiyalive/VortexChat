@@ -31,15 +31,65 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Set KovexChat App Icon & Permissions
+      - name: Set KovexChat App Icon, Mic & Camera Permissions
         run: |
           python3 - << 'PY'
           import os, shutil
+
           for d in ['mipmap-mdpi','mipmap-hdpi','mipmap-xhdpi','mipmap-xxhdpi','mipmap-xxxhdpi']:
             p = os.path.join('android/app/src/main/res', d)
             os.makedirs(p, exist_ok=True)
             shutil.copy('logo.png', os.path.join(p, 'ic_launcher.png'))
             shutil.copy('logo.png', os.path.join(p, 'ic_launcher_round.png'))
+
+          mf_path = 'android/app/src/main/AndroidManifest.xml'
+          mf = open(mf_path, encoding='utf-8').read()
+          perms = [
+            '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
+            '<uses-permission android:name="android.permission.CAMERA" />',
+            '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
+            '<uses-permission android:name="android.permission.INTERNET" />',
+          ]
+          inject = '\n    '.join([p for p in perms if p not in mf])
+          if inject:
+            mf = mf.replace('<application', inject + '\n    <application', 1)
+          open(mf_path, 'w', encoding='utf-8').write(mf)
+
+          ma_path = 'android/app/src/main/java/com/kovexchat/live/MainActivity.java'
+          ma_code = '''package com.kovexchat.live;
+
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Bundle;
+import android.webkit.PermissionRequest;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.BridgeWebChromeClient;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
+                || ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.RECORD_AUDIO, Manifest.permission.CAMERA},
+                    1001);
+        }
+        if (this.bridge != null && this.bridge.getWebView() != null) {
+            this.bridge.getWebView().setWebChromeClient(new BridgeWebChromeClient(this.bridge) {
+                @Override
+                public void onPermissionRequest(final PermissionRequest request) {
+                    runOnUiThread(() -> request.grant(request.getResources()));
+                }
+            });
+        }
+    }
+}
+'''
+          os.makedirs(os.path.dirname(ma_path), exist_ok=True)
+          open(ma_path, 'w', encoding='utf-8').write(ma_code)
           PY
 
       - name: Build Android Debug APK
@@ -47,17 +97,17 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../KovexChat-1.9.12.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../KovexChat-1.9.13.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: KovexChat-1.9.12.apk
-          path: KovexChat-1.9.12.apk
+          name: KovexChat-1.9.13.apk
+          path: KovexChat-1.9.13.apk
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.9.12-apk
-          name: KovexChat Android v1.9.12
-          files: KovexChat-1.9.12.apk
+          tag_name: v1.9.13-apk
+          name: KovexChat Android v1.9.13
+          files: KovexChat-1.9.13.apk
