@@ -1,6 +1,6 @@
 {
-  "name": "vortexchat-mobile",
-  "version": "1.9.9",
+  "name": "kovexchat-mobile",
+  "version": "1.9.10",
   "private": true,
   "dependencies": {
     "@capacitor/core": "^6.1.2",

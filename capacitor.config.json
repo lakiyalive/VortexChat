@@ -1,6 +1,6 @@
 {
-  "appId": "com.vortexchat.live",
-  "appName": "VortexChat",
+  "appId": "com.kovexchat.live",
+  "appName": "KovexChat",
   "webDir": "www",
   "server": {
     "url": "https://lakiyalive.github.io/VortexChat/app.html",

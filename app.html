@@ -3,10 +3,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="VortexChat">
+<meta name="apple-mobile-web-app-title" content="KovexChat">
 <link rel="apple-touch-icon" href="./logo.png">
 <link rel="manifest" href="./manifest.json">
-<title>VortexChat</title>
+<title>KovexChat</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap">
 <style>
 :root{--bg0:#e4ecf6;--bg1:#f4f8fc;--bg2:#eaf1f9;--bg3:#d9e4f1;--tx:#14233b;--mu:#5d6f8a;--ac:#1c8fd6;--ac2:#0fb5d1;--hv:rgba(20,35,59,.07);--bd:#cfdae9;--ok:#23a55a;--wa:#e9a40c;--er:#e5484d}
@@ -487,7 +487,7 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
   <button type="button" data-mb_st><span>⭕</span><span>Status</span></button>
   <button type="button" data-mobyou><span>👤</span><span>You</span></button>
 </nav><div id="ring"><div class="rh" id="ring-info"></div><div class="rbtns"><button class="btn d" data-ring-dec>Decline</button><button class="btn" style="background:var(--ok)" data-ring-acc>Accept</button></div></div><div id="ppop"></div><div class="srv-menu" id="srv_menu"></div><div id="lb"></div><div id="stview"></div><div id="mctx"></div><div id="mroles"></div><div id="emo"></div><div id="ov"><div id="md"></div></div>
-<div id="auth" role="dialog" aria-modal="true" aria-label="Sign in to VortexChat"></div>
+<div id="auth" role="dialog" aria-modal="true" aria-label="Sign in to KovexChat"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 (function(){
   const isIos=/iPhone|iPad|iPod/i.test(navigator.userAgent||'');
@@ -495,7 +495,7 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
   if(isIos&&!isStandalone&&!localStorage.getItem('vx_ios_hide')){
     const b=document.createElement('div');
     b.style.cssText='position:fixed;bottom:70px;left:12px;right:12px;z-index:998;background:#18191e;border:1px solid #3f4147;color:#fff;padding:10px 12px;border-radius:12px;display:flex;align-items:center;gap:10px;font-size:12.5px;box-shadow:0 10px 30px rgba(0,0,0,.6)';
-    b.innerHTML='<img src="./logo.png" width="32" height="32" style="border-radius:8px;flex:none"><div style="flex:1"><b>Install VortexChat on iPhone</b><br><span style="color:#949ba4">Tap Share (⬆) → Add to Home Screen</span></div><button style="background:none;border:0;color:#949ba4;font-size:16px;padding:4px" onclick="localStorage.setItem(\'vx_ios_hide\',\'1\');this.parentNode.remove()">✕</button>';
+    b.innerHTML='<img src="./logo.png" width="32" height="32" style="border-radius:8px;flex:none"><div style="flex:1"><b>Install KovexChat on iPhone</b><br><span style="color:#949ba4">Tap Share (⬆) → Add to Home Screen</span></div><button style="background:none;border:0;color:#949ba4;font-size:16px;padding:4px" onclick="localStorage.setItem(\'vx_ios_hide\',\'1\');this.parentNode.remove()">✕</button>';
     document.body.appendChild(b);
   }
 })();
@@ -503,7 +503,7 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
 </script>
 <script src="./supabase-config.js"></script>
 <script>
-const LG=(s=30)=>`<img src="./logo.png" width="${s}" height="${s}" style="display:block;object-fit:contain;border-radius:22%" alt="VortexChat">`;
+const LG=(s=30)=>`<img src="./logo.png" width="${s}" height="${s}" style="display:block;object-fit:contain;border-radius:22%" alt="KovexChat">`;
 const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const md=s=>E(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>').replace(/@(\w+)/g,'<span class="men">@$1</span>').replace(/\n/g,'<br>');
 const EMO='😀😂😍😎🥳😢😡👍👎🙏🔥✨💯🎉❤️👀🚀🎮🎵☕🌈⭐🤝💡'.match(/\p{Extended_Pictographic}\uFE0F?/gu);
@@ -542,7 +542,7 @@ function rail(){
   $('#rail').innerHTML=S.sv.map(v=>v.id==='home'?
     `<button class="sv ${S.cur[0]==='home'?'on':''}" data-sv="home" title="Home">${LG(30)}</button><div class="sep"></div>`:
     `<button class="sv ${v.id===S.cur[0]?'on':''}" data-sv="${E(v.id)}" title="${E(v.name)}">${getSrvMeta(v.id).icon?`<img src="${getSrvMeta(v.id).icon}" alt="">`:E(v.name.split(' ').map(w=>w[0]).join('').slice(0,3))}</button>`
-  ).join('')+`<button class="sv ${statusMode?'on':''}" data-status title="Status (24h Stories)">⭕</button><button class="sv ${tournMode?'on':''}" data-tourn title="Tournaments &amp; Scrims">🏆</button><button class="sv ${sqMode?'on':''}" data-squads title="Squad Finder &amp; Rewards">🎮</button><button class="sv" data-add title="Create or join a server">＋</button><div class="rail-bot"><button class="sv" data-about title="About VortexChat & Developers">ⓘ</button></div>`;
+  ).join('')+`<button class="sv ${statusMode?'on':''}" data-status title="Status (24h Stories)">⭕</button><button class="sv ${tournMode?'on':''}" data-tourn title="Tournaments &amp; Scrims">🏆</button><button class="sv ${sqMode?'on':''}" data-squads title="Squad Finder &amp; Rewards">🎮</button><button class="sv" data-add title="Create or join a server">＋</button><div class="rail-bot"><button class="sv" data-about title="About KovexChat & Developers">ⓘ</button></div>`;
 }
 
 const ROLE_PERMS=[
@@ -708,7 +708,7 @@ function msgs(keep){
   if(!c){
     $('#cmp').style.display='none';$('#typ').style.display='none';
     if(ftab==='add'){
-      el.innerHTML=`<div class="fwrap"><div class="add-box"><h3>ADD FRIEND</h3><p>Send a real friend request using their VortexChat email or username.</p><div class="add-row"><input id="addf_in" placeholder="Enter friend's email or username"><button class="btn" data-addfriend>Send Friend Request</button></div><div id="addf_msg" style="font-size:13px"></div></div></div>`;
+      el.innerHTML=`<div class="fwrap"><div class="add-box"><h3>ADD FRIEND</h3><p>Send a real friend request using their KovexChat email or username.</p><div class="add-row"><input id="addf_in" placeholder="Enter friend's email or username"><button class="btn" data-addfriend>Send Friend Request</button></div><div id="addf_msg" style="font-size:13px"></div></div></div>`;
       return;
     }
     if(ftab==='pending'){
@@ -729,9 +729,9 @@ function msgs(keep){
           <div class="vc-promo" style="background:radial-gradient(circle at 50% 42%,rgba(28,143,214,.32),rgba(88,101,242,.24) 48%,#0b0d10 100%)">
             <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
               <div style="width:76px;height:76px;border-radius:22px;background:rgba(15,23,42,.65);border:1.5px solid rgba(56,189,248,.45);display:grid;place-items:center;box-shadow:0 0 36px rgba(28,143,214,.45)">
-                <img src="./logo.png" width="56" height="56" alt="VortexChat" style="object-fit:contain;border-radius:14px">
+                <img src="./logo.png" width="56" height="56" alt="KovexChat" style="object-fit:contain;border-radius:14px">
               </div>
-              <div style="font-size:13px;font-weight:800;letter-spacing:.4px;color:#e2e8f0">VortexChat Voice Stage</div>
+              <div style="font-size:13px;font-weight:800;letter-spacing:.4px;color:#e2e8f0">KovexChat Voice Stage</div>
             </div>
           </div>
           <div class="vc-promo-btns">
@@ -884,12 +884,12 @@ function renderSqView(){
   </div>`;
   if(sqTab==='rewards'){
     el.innerHTML=`<div class="trn-wrap">
-      <div class="trn-hdr"><div><h3 style="margin:0">🎁 VortexCoins &amp; Invite Rewards</h3><small style="color:var(--mu)">Earn free coins daily and by inviting friends!</small></div><b style="font-size:16px;color:#facc15">🪙 ${myCoins} Coins</b></div>
+      <div class="trn-hdr"><div><h3 style="margin:0">🎁 KovexCoins &amp; Invite Rewards</h3><small style="color:var(--mu)">Earn free coins daily and by inviting friends!</small></div><b style="font-size:16px;color:#facc15">🪙 ${myCoins} Coins</b></div>
       ${tabs}
       <div class="trn-grid">
         <div class="trn-card">
           <b>📅 Daily Check-in (+50 Coins)</b>
-          <div class="ss-help">Open VortexChat every day to claim free VortexCoins.</div>
+          <div class="ss-help">Open KovexChat every day to claim free KovexCoins.</div>
           <button class="btn" ${canClaim?'':'disabled'} data-claimdaily>${canClaim?'🎁 Claim +50 Coins Now':'✓ Claimed Today (Come back in 24h)'}</button>
         </div>
         <div class="trn-card">
@@ -899,7 +899,7 @@ function renderSqView(){
           ${!redeemed?`<div style="display:flex;gap:6px;margin-top:4px"><input id="inv_redeem_inp" placeholder="Enter friend's VX- code" style="flex:1"><button class="btn" data-redeeminv>Redeem +100</button></div>`:`<div class="ss-help" style="color:var(--ok)">✓ Referral bonus redeemed!</div>`}
         </div>
         <div class="trn-card">
-          <b>🛒 VortexCoins Shop</b>
+          <b>🛒 KovexCoins Shop</b>
           <div class="ss-help">Unlock cool perks with your free coins:</div>
           <button class="btn g" style="justify-content:space-between" data-buyperk="frame_fire" data-cost="150"><span>🔥 Fire Profile Deco</span><span>150 🪙</span></button>
           <button class="btn g" style="justify-content:space-between" data-buyperk="frame_gold" data-cost="300"><span>👑 Gold Crown Deco</span><span>300 🪙</span></button>
@@ -910,7 +910,7 @@ function renderSqView(){
   }
   if(sqTab==='leaders'){
     el.innerHTML=`<div class="trn-wrap">
-      <div class="trn-hdr"><div><h3 style="margin:0">🏆 VortexCoins Leaderboard</h3><small style="color:var(--mu)">Top active players &amp; inviters on VortexChat.</small></div></div>
+      <div class="trn-hdr"><div><h3 style="margin:0">🏆 KovexCoins Leaderboard</h3><small style="color:var(--mu)">Top active players &amp; inviters on KovexChat.</small></div></div>
       ${tabs}
       <div class="ss-card">${coinLeaders.length?coinLeaders.map((u,i)=>`<div class="ss-row"><div><b>#${i+1} ${E(u.name)}</b></div><span style="color:#facc15;font-weight:800">🪙 ${u.coins}</span></div>`).join(''):'<div class="ss-help">Claim your daily coins to appear on the leaderboard!</div>'}</div>
     </div>`;
@@ -1550,7 +1550,7 @@ function showIncomingRing(p){
   $('#ring-info').innerHTML=`${av(p.name,'',p.from)}<div><b>${E(p.name)}</b><br><small style="color:var(--ok);font-weight:700">Incoming ${p.mode==='video'?'Video':'Voice'} Call...</small></div>`;
   $('#ring').classList.add('on');
   startRingTone();
-  try{if(window.Notification&&Notification.permission!=='denied'){if(Notification.permission==='default')Notification.requestPermission();new Notification('VortexChat — Incoming Call',{body:p.name+' is calling you ('+(p.mode==='video'?'Video':'Voice')+')'})}}catch(e){}
+  try{if(window.Notification&&Notification.permission!=='denied'){if(Notification.permission==='default')Notification.requestPermission();new Notification('KovexChat — Incoming Call',{body:p.name+' is calling you ('+(p.mode==='video'?'Video':'Voice')+')'})}}catch(e){}
 }
 function hideIncomingRing(){$('#ring').classList.remove('on');stopRingTone();rtc.incoming=null}
 function startRingTone(){stopRingTone();playRingTone();ringTimer=setInterval(()=>{if($('#ring').classList.contains('on'))playRingTone();else stopRingTone()},1800)}
@@ -1607,7 +1607,7 @@ function notifyNewMsg(r,target){
   playMsgChime();
   try{
     if(window.Notification&&Notification.permission==='granted'){
-      new Notification(r.sender_name||'VortexChat',{body:r.txt?r.txt.slice(0,120):'Sent an attachment'});
+      new Notification(r.sender_name||'KovexChat',{body:r.txt?r.txt.slice(0,120):'Sent an attachment'});
     }
   }catch(e){}
 }
@@ -1841,7 +1841,7 @@ function safeUrl(u){
 function checkFloodShield(){
   const now=Date.now();
   while(_msgBurst.length&&now-_msgBurst[0]>4000)_msgBurst.shift();
-  if(_msgBurst.length>=6){showToast('🛡️ VortexShield: Slow down! Anti-spam active.');return false}
+  if(_msgBurst.length>=6){showToast('🛡️ KovexShield: Slow down! Anti-spam active.');return false}
   _msgBurst.push(now);
   return true;
 }
@@ -1850,7 +1850,7 @@ document.addEventListener('click',e=>{
   if(!a)return;
   const h=a.getAttribute('href')||'';
   if(/\.(exe|bat|cmd|scr|vbs|ps1|msi)(\?|$)/i.test(h)&&!h.startsWith('https://github.com/lakiyalive/')){
-    if(!confirm('🛡️ VortexShield Security Warning:\nThis link points to an executable file ('+h+'). Only open files from people you trust. Continue?')){
+    if(!confirm('🛡️ KovexShield Security Warning:\nThis link points to an executable file ('+h+'). Only open files from people you trust. Continue?')){
       e.preventDefault();
     }
   }
@@ -2150,7 +2150,7 @@ function togglePpop(){
   p.classList.add('on');
 }
 
-const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.9.9.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
+const WA_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.84.5 3.63 1.44 5.2L2 22l4.94-1.4A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2zm5.82 14.12c-.25.7-1.43 1.34-1.97 1.41-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.21-1.6-1.21-3.06 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.03 2.12 1.35 2.42 1.9.10.15.48.13.66-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.07.13.07.75-.18 1.45z"/></svg>';
 let usTab='account';
 function getUS(){
   S.us=S.us||{};
@@ -2215,8 +2215,8 @@ function openMobYou(){
 function openAboutModal(){
   const mdEl=$('#md');mdEl.classList.remove('pe-modal','ss-modal');
   mdEl.innerHTML=`<div style="text-align:center;margin-bottom:10px">${LG(52)}</div>
-  <h3 style="text-align:center;margin-bottom:2px">About VortexChat</h3>
-  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.9.9 • Real-time Chat, Voice, Video & Gaming</p>
+  <h3 style="text-align:center;margin-bottom:2px">About KovexChat</h3>
+  <p style="text-align:center;color:var(--mu);font-size:12.5px;margin-bottom:14px">Version 1.9.10 • Real-time Chat, Voice, Video & Gaming</p>
   <div class="dev-card">
     <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2)">Developers</div>
     <div class="dev-names">LAKINDU NIMSARA<br>&amp;<br>UMAYANGANA METHUSHALANI</div>
@@ -2256,8 +2256,8 @@ function openUserSettings(tab){
     <div class="ss-card" style="border-color:rgba(229,72,77,.4)"><b style="color:var(--er)">Account Removal</b><div style="display:flex;gap:8px;margin-top:8px"><button class="btn g" onclick="showToast('Contact support on WhatsApp 078 530 5993')">Disable Account</button><button class="btn" style="background:var(--er)" data-logout>Log Out</button></div></div>`;
   }else if(usTab==='privacy'){
     body=`<h4>Data &amp; Privacy</h4>
-    <div class="ss-card"><b>How VortexChat Uses My Data</b>
-      ${tg('improveData','Use data to improve VortexChat','Help improve voice quality and app stability',us.improveData)}
+    <div class="ss-card"><b>How KovexChat Uses My Data</b>
+      ${tg('improveData','Use data to improve KovexChat','Help improve voice quality and app stability',us.improveData)}
       ${tg('personalize','Use data to personalize my experience','Tailor server &amp; activity suggestions',us.personalize)}
     </div>
     <div class="ss-card"><b>Profile Privacy</b><label>Share my full profile with</label>
@@ -2300,13 +2300,13 @@ function openUserSettings(tab){
     </div>`;
   }else if(usTab==='billing'){
     const uTag=encodeURIComponent(S.me.username?'@'+S.me.username:S.me.name);
-    const waPlus=`https://wa.me/94785305993?text=Hi%20LAKIYA,%20I%20want%20to%20buy%20VortexChat%20Plus%20(LKR%20490/mo)%20for%20${uTag}`;
+    const waPlus=`https://wa.me/94785305993?text=Hi%20LAKIYA,%20I%20want%20to%20buy%20KovexChat%20Plus%20(LKR%20490/mo)%20for%20${uTag}`;
     const waBoost=`https://wa.me/94785305993?text=Hi%20LAKIYA,%20I%20want%20to%20buy%20a%20Server%20Boost%20(LKR%20790/mo)%20for%20${uTag}`;
-    const waAd=`https://wa.me/94785305993?text=Hi%20LAKIYA,%20I%20want%20to%20promote%20my%20Server%20or%20Business%20on%20VortexChat`;
-    body=`<h4>VortexChat Plus &amp; Subscriptions</h4>
+    const waAd=`https://wa.me/94785305993?text=Hi%20LAKIYA,%20I%20want%20to%20promote%20my%20Server%20or%20Business%20on%20KovexChat`;
+    body=`<h4>KovexChat Plus &amp; Subscriptions</h4>
     <div class="plus-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-        <b style="font-size:16px">💎 VortexChat Plus</b>
+        <b style="font-size:16px">💎 KovexChat Plus</b>
         <span class="plus-badge">LKR 490 / mo</span>
       </div>
       <div class="ss-help" style="margin:6px 0 10px">Unlock Verified 💎 Plus Badge, Priority Support, Custom Profile Effects &amp; 100 MB File Uploads.</div>
@@ -2321,7 +2321,7 @@ function openUserSettings(tab){
       <a class="wa-btn" href="${waBoost}" target="_blank" rel="noopener noreferrer">${WA_SVG} Boost Server via WhatsApp</a>
     </div>
     <div class="ss-card">
-      <b>📢 Sponsor / Advertise on VortexChat</b>
+      <b>📢 Sponsor / Advertise on KovexChat</b>
       <div class="ss-help" style="margin:4px 0 10px">Promote your Gaming Server, YouTube Channel, or Shop in the Active Now &amp; Website banner slots.</div>
       <a class="btn g" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none" href="${waAd}" target="_blank" rel="noopener noreferrer">📩 Contact Owner (078 530 5993)</a>
     </div>`;
@@ -2351,7 +2351,7 @@ function openUserSettings(tab){
   }else if(usTab==='system'){
     body=`<h4>System &amp; Keybinds</h4>
     <div class="ss-card"><b>General</b>
-      ${tg('autoStart','Automatically open VortexChat on startup','',us.autoStart)}
+      ${tg('autoStart','Automatically open KovexChat on startup','',us.autoStart)}
       ${tg('minTray','Minimize to System Tray','',us.minTray)}
       ${tg('hwAccel','Enable Hardware Acceleration','',us.hwAccel)}
     </div>
@@ -2404,12 +2404,12 @@ function openUserSettings(tab){
       <label>Application Test Mode ID</label><input placeholder="Enter application ID..." value="${E(us.testAppId||'')}" data-usinp="testAppId">
     </div>`;
   }else if(usTab==='about'){
-    body=`<h4>About VortexChat</h4>
+    body=`<h4>About KovexChat</h4>
     <div class="dev-card">
       ${LG(52)}
       <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac2);margin-top:8px">Developers</div>
       <div class="dev-names">LAKINDU NIMSARA &amp; UMAYANGANA METHUSHALANI</div>
-      <div style="color:var(--mu);font-size:12.5px">Version 1.9.9</div>
+      <div style="color:var(--mu);font-size:12.5px">Version 1.9.10</div>
     </div>
     <div class="ss-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <div><b>Developer Phone &amp; WhatsApp</b><span>078 530 5993</span></div>
@@ -3088,7 +3088,7 @@ function openSrvSettings(tab){
   }else if(ssTab==='boost'){
     body=`<h3>Boost Perks</h3><p style="color:var(--mu);font-size:13px">Server Banner Background, Server Invite Background, and Custom Invite Link perks for <b>${E(v.name)}</b>.</p>
     <div class="prow"><div><b>Show Boost progress bar</b><small>Display boost level progress bar in channel list.</small></div><label class="rsw"><input type="checkbox" checked><i></i></label></div>
-    <div class="act-card"><b>✨ Level 1–3 Perks Unlocked</b><small>Custom Banner, Server Icon, Tag &amp; Unlimited Emoji/Stickers are free in VortexChat!</small></div>`;
+    <div class="act-card"><b>✨ Level 1–3 Perks Unlocked</b><small>Custom Banner, Server Icon, Tag &amp; Unlimited Emoji/Stickers are free in KovexChat!</small></div>`;
   }else if(ssTab==='emoji'){
     const ems=m.emojis||[];
     body=`<h3>Emoji — ${ems.length}/50</h3><p style="color:var(--mu);font-size:13px">Upload custom emojis anyone in this server can use.</p>
@@ -3258,7 +3258,7 @@ function openSrvSettings(tab){
 }
 let updInfo=null;
 const cmpVer=(a,b)=>{const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0};
-const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.9.9'}catch(e){return'1.9.9'}})();
+const MOBILE_VER=(()=>{try{return localStorage.getItem('vortex_app_ver')||'1.9.10'}catch(e){return'1.9.10'}})();
 
 
 let cloudStorageCfg=null;
@@ -3318,7 +3318,7 @@ async function checkAppUpdate(){
     if(data&&data.latest_version&&data.download_url&&cmpVer(data.latest_version,cur)>0){
       if(!isDesk&&data.download_url.toLowerCase().endsWith('.exe'))return;
       updInfo=data;
-      $('#upd_tx').textContent='🚀 VortexChat v'+data.latest_version+' is available!'+(data.notes?' — '+data.notes:'');
+      $('#upd_tx').textContent='🚀 KovexChat v'+data.latest_version+' is available!'+(data.notes?' — '+data.notes:'');
       $('#upd').classList.add('on');
     }
   }catch(e){}
@@ -3339,7 +3339,7 @@ function renderAuth(){
   const el=$('#auth');el.style.display='grid';const reg=authMode==='register';
   const ok=initSb();
   el.innerHTML=`<form class="auth-card" id="authf" novalidate>
-  <div class="auth-brand">${LG(48)}<h1>VortexChat</h1><p>${reg?'Create your account to chat with friends':'Sign in to continue to VortexChat'}</p>
+  <div class="auth-brand">${LG(48)}<h1>KovexChat</h1><p>${reg?'Create your account to chat with friends':'Sign in to continue to KovexChat'}</p>
   ${ok?'':`<button type="button" class="sb-pill" data-sbcfg><i></i>Configure Supabase</button>`}</div>
   <div class="auth-tabs"><button type="button" class="${!reg?'on':''}" data-am="login">Sign in</button><button type="button" class="${reg?'on':''}" data-am="register">Create account</button></div>
   <div class="auth-err" id="aerr"></div>
@@ -3905,7 +3905,7 @@ document.addEventListener('click',async e=>{
   }
   if('togpinv' in d){const mt=getChMeta(csTargetId);mt.pausedInvites=!mt.pausedInvites;saveChMeta(csTargetId,mt);return openChSettings(csTargetId,'invites')}
   if(d.tpf){const tp=$('#cs_topic');if(tp){const w=d.tpf==='b'?'**':(d.tpf==='i'?'*':(d.tpf==='u'?'__':'~~'));tp.value+=w+'text'+w;tp.focus()}return}
-  if('addchwh' in d){const nm=$('#cs_whn')?$('#cs_whn').value.trim():'';if(!nm)return;const mt=getChMeta(csTargetId);mt.webhooks=mt.webhooks||[];mt.webhooks.push({name:nm,url:'https://vortexchat.app/webhook/'+Date.now()});saveChMeta(csTargetId,mt);return openChSettings(csTargetId,'integrations')}
+  if('addchwh' in d){const nm=$('#cs_whn')?$('#cs_whn').value.trim():'';if(!nm)return;const mt=getChMeta(csTargetId);mt.webhooks=mt.webhooks||[];mt.webhooks.push({name:nm,url:'https://kovexchat.app/webhook/'+Date.now()});saveChMeta(csTargetId,mt);return openChSettings(csTargetId,'integrations')}
   if(d.rmchwh!==undefined){const mt=getChMeta(csTargetId);if(mt.webhooks)mt.webhooks.splice(+d.rmchwh,1);saveChMeta(csTargetId,mt);return openChSettings(csTargetId,'integrations')}
   if('delch' in d){
     const v=sv();
@@ -4067,7 +4067,7 @@ document.addEventListener('click',async e=>{
     if(Date.now()-last<24*3600*1000)return;
     localStorage.setItem(k,String(Date.now()));
     await publishMyCoins(getMyCoins()+50);
-    renderSqView();return showToast('🎁 +50 VortexCoins claimed!');
+    renderSqView();return showToast('🎁 +50 KovexCoins claimed!');
   }
   if(d.cpinvcode){try{navigator.clipboard.writeText(d.cpinvcode)}catch(e){}return showToast('Copied Invite Code: '+d.cpinvcode)}
   if('redeeminv' in d){
@@ -4075,10 +4075,10 @@ document.addEventListener('click',async e=>{
     if(!code.startsWith('VX-')||code===getMyInvCode())return alert('Enter a valid friend invite code (not your own).');
     localStorage.setItem('vx_redeemed_'+(curUser?curUser.id:'0'),'1');
     await publishMyCoins(getMyCoins()+100);
-    renderSqView();return showToast('🎉 +100 VortexCoins added!');
+    renderSqView();return showToast('🎉 +100 KovexCoins added!');
   }
   if(d.buyperk){
-    const cost=+d.cost;if(getMyCoins()<cost)return alert('Not enough VortexCoins! Need '+cost+' coins.');
+    const cost=+d.cost;if(getMyCoins()<cost)return alert('Not enough KovexCoins! Need '+cost+' coins.');
     await publishMyCoins(getMyCoins()-cost);
     if(d.buyperk==='frame_fire')S.me.deco='fire';
     if(d.buyperk==='frame_gold')S.me.deco='gold';
@@ -4323,7 +4323,7 @@ document.addEventListener('click',async e=>{
   if('mobyou' in d)return openMobYou();
   if(d.ustab)return openUserSettings(d.ustab);
   if(d.settheme){S.theme=d.settheme;save();all();return openUserSettings('appear')}
-  if('reqdata' in d){const b=new Blob([JSON.stringify({user:S.me,settings:getUS()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='vortexchat-data.json';a.click();return showToast('Data exported!')}
+  if('reqdata' in d){const b=new Blob([JSON.stringify({user:S.me,settings:getUS()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='kovexchat-data.json';a.click();return showToast('Data exported!')}
   if(d.unblk){const u=getUS();saveUS({blocked:(u.blocked||[]).filter(x=>x!==d.unblk)});return openUserSettings('msgperm')}
   if('testring' in d){const v=$('#uring')?$('#uring').value:S.ringtone;playRingTone(v);return}
   if(d.bc){S.me.banner=d.bc;[...t.parentNode.children].forEach(b=>b.classList.toggle('on',b===t));const ban=$('#pe_prev .p-ban');if(ban)ban.style.background=d.bc;return}
