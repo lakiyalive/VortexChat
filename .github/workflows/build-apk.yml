@@ -41,6 +41,8 @@ jobs:
             os.makedirs(p, exist_ok=True)
             shutil.copy('logo.png', os.path.join(p, 'ic_launcher.png'))
             shutil.copy('logo.png', os.path.join(p, 'ic_launcher_round.png'))
+            shutil.copy('logo.png', os.path.join(p, 'ic_launcher_foreground.png'))
+          shutil.rmtree('android/app/src/main/res/mipmap-anydpi-v26', ignore_errors=True)
 
           mf_path = 'android/app/src/main/AndroidManifest.xml'
           mf = open(mf_path, encoding='utf-8').read()
@@ -65,17 +67,17 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../KovexChat-1.9.14.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../KovexChat-1.9.16.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: KovexChat-1.9.14.apk
-          path: KovexChat-1.9.14.apk
+          name: KovexChat-1.9.16.apk
+          path: KovexChat-1.9.16.apk
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.9.14-apk
-          name: KovexChat Android v1.9.14
-          files: KovexChat-1.9.14.apk
+          tag_name: v1.9.16-apk
+          name: KovexChat Android v1.9.16
+          files: KovexChat-1.9.16.apk
