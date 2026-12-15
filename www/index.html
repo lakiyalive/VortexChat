@@ -393,6 +393,17 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
 .pe-slash-beam{position:absolute;width:220px;height:6px;background:linear-gradient(90deg,transparent,#fff,#38bdf8,transparent);box-shadow:0 0 18px #38bdf8;animation:kxSlash 2s ease-in-out infinite}
 .pe-bg-pe_dragon_fly{box-shadow:inset 0 0 48px rgba(249,115,22,.42)}
 .pe-bg-pe_dragon_fire{box-shadow:inset 0 0 52px rgba(239,68,68,.5)}
+.pe-bg-pe_crimson_dragon{box-shadow:inset 0 0 60px rgba(220,38,38,.62)}
+@keyframes kxCrimsonHover{0%,100%{transform:scaleX(-1) translateY(0) scale(1)}50%{transform:scaleX(-1) translateY(-4px) scale(1.04)}}
+@keyframes kxFlameBlast{0%,100%{transform:scaleX(.72) scaleY(.88);opacity:.78;filter:blur(0px)}45%{transform:scaleX(1.22) scaleY(1.12);opacity:1;filter:drop-shadow(0 0 12px #f97316)}}
+@keyframes kxFlameCone{0%,100%{opacity:.55;transform:scaleX(.8)}50%{opacity:.95;transform:scaleX(1.18)}}
+.pe-crimson-wrap{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.pe-crimson-img{position:absolute;left:6px;bottom:8px;width:94px;height:94px;object-fit:contain;animation:kxCrimsonHover 2.2s ease-in-out infinite;filter:drop-shadow(0 0 12px rgba(239,68,68,.75))}
+.pe-crimson-flame{position:absolute;left:76px;bottom:48px;width:155px;height:44px;background:radial-gradient(ellipse at 0% 50%,rgba(254,240,138,.96) 0%,rgba(249,115,22,.9) 35%,rgba(220,38,38,.7) 70%,transparent 100%);clip-path:polygon(0 45%,100% 5%,100% 95%,0 55%);transform-origin:0% 50%;animation:kxFlameBlast .55s ease-in-out infinite;pointer-events:none}
+.pe-crimson-core{position:absolute;left:74px;bottom:57px;width:95px;height:24px;background:linear-gradient(90deg,#fffbeb,#fde047,#fb923c,transparent);clip-path:polygon(0 45%,100% 10%,100% 90%,0 55%);transform-origin:0% 50%;animation:kxFlameCone .38s ease-in-out infinite}
+.shop-card .pe-crimson-img{width:54px;height:54px;left:6px;bottom:2px}
+.shop-card .pe-crimson-flame{left:48px;bottom:24px;width:72px;height:22px}
+.shop-card .pe-crimson-core{left:47px;bottom:29px;width:46px;height:12px}
 .pe-bg-pe_wolf_moon{box-shadow:inset 0 0 48px rgba(59,130,246,.42)}
 .pe-bg-pe_lion{box-shadow:inset 0 0 46px rgba(245,158,11,.42)}
 .pe-bg-pe_phoenix{box-shadow:inset 0 0 48px rgba(251,146,60,.45)}
@@ -741,10 +752,27 @@ const SHOP_NAMEPLATES=[
   {id:'np_crimson',name:'Crimson Dragon Aura',ic:'🐉',cost:1800,desc:'Fierce dragon crimson sweep'}
 ];
 const FF_MEMBERSHIPS=[
-  {id:'ff_wlite',name:'Free Fire Weekly Lite Membership',cost:5000,img:'https://lk-live-21.slatic.net/kf/S3ae74dd217834ec79c4b6b5d1f52bb05D.jpg',desc:'Redeem 5,000 KovexCoins for a Weekly Lite Membership!'},
-  {id:'ff_weekly',name:'Free Fire Weekly Membership',cost:10000,img:'https://cdn3.take.app/media/cmb9jmh9a000104l79yybcn5i.png?width=3840',desc:'Redeem 10,000 KovexCoins for a Weekly Membership!'},
-  {id:'ff_monthly',name:'Free Fire Monthly Membership',cost:20000,img:'https://img.gamemarket.gg/news/free-fire-membership-weekly-vs-monthly-and-is-it-worth-it_261022-pHWO.webp',desc:'Redeem 20,000 KovexCoins for a Monthly Membership!'}
+  {id:'ff_wlite',name:'Free Fire Weekly Lite Membership',cost:5000,maxStock:10,img:'https://lk-live-21.slatic.net/kf/S3ae74dd217834ec79c4b6b5d1f52bb05D.jpg',desc:'Redeem 5,000 KovexCoins for a Weekly Lite Membership!'},
+  {id:'ff_weekly',name:'Free Fire Weekly Membership',cost:10000,maxStock:5,img:'https://cdn3.take.app/media/cmb9jmh9a000104l79yybcn5i.png?width=3840',desc:'Redeem 10,000 KovexCoins for a Weekly Membership!'},
+  {id:'ff_monthly',name:'Free Fire Monthly Membership',cost:20000,maxStock:2,img:'https://img.gamemarket.gg/news/free-fire-membership-weekly-vs-monthly-and-is-it-worth-it_261022-pHWO.webp',desc:'Redeem 20,000 KovexCoins for a Monthly Membership!'}
 ];
+const FF_DEFAULT_STOCK={ff_wlite:10,ff_weekly:5,ff_monthly:2};
+let ffStock=(()=>{try{return Object.assign({},FF_DEFAULT_STOCK,JSON.parse(localStorage.getItem('kx_ff_stock')||'{}'))}catch(e){return{...FF_DEFAULT_STOCK}}})();
+async function loadFfStock(){
+  if(!sb)return;
+  try{
+    const{data}=await sb.from('app_updates').select('notes').eq('id',9).maybeSingle();
+    if(data&&data.notes){
+      const parsed=JSON.parse(data.notes);
+      ffStock=Object.assign({},FF_DEFAULT_STOCK,parsed);
+      try{localStorage.setItem('kx_ff_stock',JSON.stringify(ffStock))}catch(e){}
+    }
+  }catch(e){}
+}
+async function saveFfStock(){
+  try{localStorage.setItem('kx_ff_stock',JSON.stringify(ffStock))}catch(e){}
+  if(sb){try{await sb.from('app_updates').upsert({id:9,latest_version:'FF_STOCK',notes:JSON.stringify(ffStock)})}catch(e){}}
+}
 const SHOP_PROFILES=[
   {id:'pe_dragon',name:'Dragon Embers',ic:'🐉',cost:1600,mode:'rise',syms:['🔥','🐉','✨'],desc:'Rising fiery dragon embers (Boys & Gaming)'},
   {id:'pe_cyber',name:'Cyber Matrix Rain',ic:'⚡',cost:1200,mode:'fall',syms:['⚡','💠','🟩'],desc:'Falling neon cyber streaks'},
@@ -760,6 +788,7 @@ const SHOP_PROFILES=[
   {id:'pe_moon',name:'Moonlight Fairy',ic:'🌙',cost:1550,mode:'twinkle',syms:['🌙','✨','🔮'],desc:'Soft silver-lavender moonlight'},
   {id:'pe_dragon_fly',name:'Flying Sky Dragon',ic:'🐉',cost:2200,mode:'fly',syms:['🐉','🔥','✨'],desc:'Big animated dragon flying across your profile'},
   {id:'pe_dragon_fire',name:'Dragon Fire Breath',ic:'🔥',cost:2500,mode:'firebreath',syms:['🔥','💥','✨'],desc:'Fierce dragon breathing blazing fire flames'},
+  {id:'pe_crimson_dragon',name:'Crimson Winged Fire Dragon',ic:'🐉',img:'./crimson_dragon.png',cost:2800,mode:'crimsonfire',syms:['🔥','💥','✨','🌋'],desc:'Red winged dragon breathing blazing fire animation'},
   {id:'pe_wolf_moon',name:'Wolf & Full Moon',ic:'🐺',cost:2000,mode:'wolfmoon',syms:['🌙','💨','✨'],desc:'Wolf howling at the glowing full moon'},
   {id:'pe_lion',name:'Roaring Gold Lion',ic:'🦁',cost:1700,mode:'rise',syms:['🦁','👑','🔥'],desc:'Royal golden lion mane aura'},
   {id:'pe_phoenix',name:'Golden Phoenix',ic:'🦅',cost:1900,mode:'fly',syms:['🦅','🔥','🌟'],desc:'Blazing phoenix soaring across the card'},
@@ -772,6 +801,7 @@ function renderPeOverlay(peId){
   let extra='';
   if(pe.mode==='fly')extra=`<span class="pe-hero-fly">${pe.ic}</span>`;
   if(pe.mode==='firebreath')extra=`<div class="pe-fire-wrap"><span class="pe-fire-drg">🐉</span><span class="pe-fire-jet">🔥🔥🔥</span></div>`;
+  if(pe.mode==='crimsonfire')extra=`<div class="pe-crimson-wrap"><img class="pe-crimson-img" src="./crimson_dragon.png" alt=""><div class="pe-crimson-flame"></div><div class="pe-crimson-core"></div></div>`;
   if(pe.mode==='wolfmoon')extra=`<div class="pe-wolf-wrap"><span class="pe-wolf-ic">🐺</span><span style="font-size:12px;font-weight:800;color:#93c5fd;margin-bottom:14px">AWOOO~</span></div><span class="pe-moon-orb">🌕</span>`;
   if(pe.mode==='slash')extra=`<div class="pe-slash-beam" style="top:45%;left:-20px"></div>`;
   const items=[];
@@ -1242,7 +1272,7 @@ function renderSqView(){
               return `<div class="shop-card ${isEq?'eq':''}" data-prevpe="${E(pe.id)}">
                 <div class="pe-bg-${E(pe.id)}" style="position:relative;width:100%;height:58px;border-radius:8px;overflow:hidden;border:1px solid var(--bd);display:grid;place-items:center;background:var(--bg0)">
                   ${renderPeOverlay(pe.id)}
-                  <span style="position:relative;z-index:5;font-size:22px">${pe.ic}</span>
+                  ${pe.img?'':`<span style="position:relative;z-index:5;font-size:22px">${pe.ic}</span>`}
                 </div>
                 <b style="font-size:12.5px">${pe.ic} ${E(pe.name)}</b>
                 <span style="font-size:11.5px;font-weight:800;color:#facc15">${pe.cost} 💰</span>
@@ -1252,14 +1282,29 @@ function renderSqView(){
           })()}</div>
         </div>
         <div class="trn-card" style="grid-column:1/-1">
-          <div><b>💎 Free Fire Memberships Shop</b><div class="ss-help">Exchange your KovexCoins for real Free Fire Memberships!</div></div>
-          <div class="trn-grid" style="margin-top:8px">${FF_MEMBERSHIPS.map(ff=>`<div class="ff-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <div><b>💎 Free Fire Memberships Shop</b><div class="ss-help">Exchange your KovexCoins for real Free Fire Memberships!</div></div>
+            ${isMainOwner()?`<button class="btn g" style="font-size:11.5px;padding:4px 10px" data-ffreset="all">🔄 Reset All Stock (10 / 5 / 2)</button>`:''}
+          </div>
+          <div class="trn-grid" style="margin-top:8px">${FF_MEMBERSHIPS.map(ff=>{
+            const left=Math.max(0,Number(ffStock[ff.id]??ff.maxStock));
+            return `<div class="ff-card">
             <img src="${E(ff.img)}" alt="${E(ff.name)}">
             <div class="ff-card-b">
-              <div><b style="font-size:13.5px;display:block">${E(ff.name)}</b><small style="color:var(--mu)">${E(ff.desc)}</small></div>
-              <button class="btn" style="width:100%" data-buyff="${E(ff.id)}">Claim for ${ff.cost.toLocaleString()} 💰</button>
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px">
+                  <b style="font-size:13.5px">${E(ff.name)}</b>
+                  <span class="trn-badge" style="background:${left>0?'rgba(35,165,90,.18)':'rgba(239,68,68,.22)'};color:${left>0?'#4ade80':'#f87171'};white-space:nowrap">${left} / ${ff.maxStock} Left</span>
+                </div>
+                <small style="color:var(--mu)">${E(ff.desc)}</small>
+              </div>
+              <button class="btn" style="width:100%;${left<=0?'opacity:.5;cursor:not-allowed':''}" data-buyff="${E(ff.id)}" ${left<=0?'disabled':''}>${left>0?`Claim for ${ff.cost.toLocaleString()} 💰`:'Sold Out (0 Left)'}</button>
+              ${isMainOwner()?`<div style="display:flex;gap:6px;margin-top:6px">
+                <button class="btn d" style="flex:1;padding:4px 6px;font-size:11px" data-ffadj="${E(ff.id)}" data-delta="-1" ${left<=0?'disabled':''}>➖ Given (-1)</button>
+                <button class="btn g" style="padding:4px 8px;font-size:11px" data-ffadj="${E(ff.id)}" data-delta="1" ${left>=ff.maxStock?'disabled':''}>➕ +1</button>
+              </div>`:''}
             </div>
-          </div>`).join('')}</div>
+          </div>`;}).join('')}</div>
         </div>
       </div>
     </div>`;
@@ -2187,13 +2232,15 @@ async function pollRunningGame(){
     if(g&&g.name){
       if(_autoGameId!==g.id+'|'+g.name){_autoGameId=g.id+'|'+g.name;_autoGameStart=Date.now()}
       await setMyGameActivity({id:g.id,name:g.name,sub:g.sub||'Playing',start:_autoGameStart});
-    }else if(_autoGameId){
+    }else if(_autoGameId||parseGameAct(S.me.activity)){
       _autoGameId=null;_autoGameStart=0;
       await setMyGameActivity(null);
     }
   }catch(e){}
 }
-setInterval(pollRunningGame,8000);
+setInterval(pollRunningGame,5000);
+setTimeout(pollRunningGame,2000);
+window.addEventListener('beforeunload',()=>{if(parseGameAct(S.me.activity)){S.me.activity='';save();}});
 
 
 const _msgBurst=[];
@@ -2609,7 +2656,7 @@ function togglePpop(){
   p.innerHTML=`${renderPeOverlay(S.me.profEffect)}<div class="p-ban" style="${banStyle(S.me.banner,S.me.bannerImg)}"><div class="p-av ${S.me.deco?'deco-'+S.me.deco:''}" style="background:${S.me.color}">${S.me.avatar?`<img src="${S.me.avatar}" alt="">`:E((S.me.name||'Y')[0].toUpperCase())}${decoInnerHtml(S.me.deco)}</div></div>
   <div class="p-body">
     <div><b style="font-size:17px">${E(S.me.name)}</b><div style="color:var(--mu);font-size:12px">${S.me.username?'@'+E(S.me.username):E(curUser?curUser.email:'')}</div></div>
-    ${S.me.activity?`<div style="font-size:12px;background:var(--bg0);padding:6px 10px;border-radius:8px;border:1px solid var(--bd)">💬 ${E(S.me.activity)}</div>`:''}
+    ${(()=>{const ga=parseGameAct(S.me.activity);return ga?`<div style="font-size:12px;background:var(--bg0);padding:6px 10px;border-radius:8px;border:1px solid var(--bd);color:var(--ok)">🎮 Playing <b>${E(ga.name)}</b></div>`:(S.me.activity?`<div style="font-size:12px;background:var(--bg0);padding:6px 10px;border-radius:8px;border:1px solid var(--bd)">💬 ${E(S.me.activity)}</div>`:'');})()}
     ${S.me.bio?`<div style="font-size:12px;color:var(--mu)">${E(S.me.bio)}</div>`:''}
     <div class="p-menu">
       <button data-set>✎ Edit Profile & Settings</button>
@@ -3745,7 +3792,7 @@ function openSrvSettings(tab){
 }
 let updInfo=null;
 const cmpVer=(a,b)=>{const pa=String(a).split('.').map(Number),pb=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}return 0};
-const APP_UI_VER='2.0.4';
+const APP_UI_VER='2.0.5';
 
 
 let cloudStorageCfg=null;
@@ -4631,7 +4678,7 @@ document.addEventListener('click',async e=>{
   }
 
   
-  if('squads' in d){sqMode=true;tournMode=false;statusMode=false;vtMode=false;document.body.classList.remove('nv');await syncCoinsAndSquads();return all()}
+  if('squads' in d){loadFfStock().then(()=>renderSqView());sqMode=true;tournMode=false;statusMode=false;vtMode=false;document.body.classList.remove('nv');await syncCoinsAndSquads();return all()}
   if(d.sqtab){sqTab=d.sqtab;return renderSqView()}
   if('lowdata' in d){
     const cur=!!getUS().lowDataVoice;saveUS({lowDataVoice:!cur});
@@ -4744,8 +4791,25 @@ document.addEventListener('click',async e=>{
     if(sb&&curUser)await sb.from('profiles').update({banner_color:packBannerCfg()}).eq('id',curUser.id);
     closeM();all();renderSqView();return showToast(S.me.profEffect?'Profile Effect equipped!':'Profile Effect removed');
   }
+  if(d.ffadj){
+    if(!isMainOwner())return;
+    const ff=FF_MEMBERSHIPS.find(x=>x.id===d.ffadj);if(!ff)return;
+    const delta=Number(d.delta||0);
+    const cur=Math.max(0,Number(ffStock[ff.id]??ff.maxStock));
+    ffStock[ff.id]=Math.max(0,Math.min(ff.maxStock,cur+delta));
+    await saveFfStock();renderSqView();
+    return showToast(`${ff.name}: ${ffStock[ff.id]} / ${ff.maxStock} remaining`);
+  }
+  if(d.ffreset){
+    if(!isMainOwner())return;
+    ffStock={...FF_DEFAULT_STOCK};
+    await saveFfStock();renderSqView();
+    return showToast('🔄 Membership stock reset to 10 / 5 / 2');
+  }
   if(d.buyff){
     const ff=FF_MEMBERSHIPS.find(x=>x.id===d.buyff);if(!ff)return;
+    const left=Math.max(0,Number(ffStock[ff.id]??ff.maxStock));
+    if(left<=0)return alert('Sorry! This membership is currently Sold Out (0 left).');
     if(getMyCoins()<ff.cost)return alert('You need '+ff.cost.toLocaleString()+' KovexCoins! (You have '+getMyCoins().toLocaleString()+')');
     return modal(`<h3>💎 ${E(ff.name)}</h3>
       <img src="${E(ff.img)}" alt="" style="width:100%;height:140px;object-fit:cover;border-radius:10px;margin:8px 0">
@@ -4761,7 +4825,11 @@ document.addEventListener('click',async e=>{
     const ff=FF_MEMBERSHIPS.find(x=>x.id===d.claimff);if(!ff)return;
     const uid=($('#ff_uid_inp')?$('#ff_uid_inp').value.trim():'');
     if(!uid)return alert('Please enter your Free Fire UID!');
+    const left=Math.max(0,Number(ffStock[ff.id]??ff.maxStock));
+    if(left<=0)return alert('Sorry! This membership is Sold Out (0 left).');
     if(getMyCoins()<ff.cost)return alert('Not enough KovexCoins!');
+    ffStock[ff.id]=Math.max(0,left-1);
+    await saveFfStock();
     await publishMyCoins(getMyCoins()-ff.cost);
     closeM();renderSqView();
     const waTxt='Hi LAKIYA! I redeemed '+ff.name+' ('+ff.cost+' KovexCoins) on KovexChat!\nName: '+S.me.name+'\nFree Fire UID: '+uid;
