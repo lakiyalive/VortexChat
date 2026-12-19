@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KovexChat — Offline</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    color:#f2f4f8;
+    background:radial-gradient(circle at 50% 25%,rgba(34,211,238,.14),transparent 55%),
+               radial-gradient(circle at 80% 80%,rgba(88,101,242,.18),transparent 50%),
+               #08090e;
+  }
+  .card{
+    width:100%;max-width:360px;text-align:center;padding:34px 24px 28px;border-radius:24px;
+    background:rgba(18,20,29,.92);border:1px solid rgba(255,255,255,.09);
+    box-shadow:0 20px 60px rgba(0,0,0,.65);
+  }
+  .logo-wrap{
+    position:relative;width:88px;height:88px;margin:0 auto 18px;
+    display:grid;place-items:center;
+  }
+  .logo-wrap::before{
+    content:"";position:absolute;inset:-6px;border-radius:26px;
+    background:linear-gradient(135deg,#22d3ee,#5865f2);opacity:.35;filter:blur(12px);
+    animation:pulse 2.2s ease-in-out infinite;
+  }
+  .logo-wrap img{
+    position:relative;width:84px;height:84px;border-radius:22px;object-fit:cover;
+    border:1px solid rgba(255,255,255,.15);box-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
+    background:rgba(242,63,67,.14);border:1px solid rgba(242,63,67,.35);
+    color:#ff7b7e;font-size:12px;font-weight:700;margin-bottom:14px;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:#ff5c60;animation:blink 1.2s infinite}
+  h1{
+    font-size:22px;font-weight:800;margin-bottom:10px;
+    background:linear-gradient(90deg,#fff,#9ae6ff);-webkit-background-clip:text;color:transparent;
+  }
+  p{font-size:13.5px;line-height:1.55;color:#a5adbd;margin-bottom:22px}
+  .btn{
+    width:100%;border:0;border-radius:14px;padding:13px 18px;cursor:pointer;
+    font-size:15px;font-weight:800;color:#fff;
+    background:linear-gradient(135deg,#22d3ee,#4f46e5);
+    box-shadow:0 10px 26px rgba(79,70,229,.35);
+    transition:transform .12s ease,opacity .15s ease;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn:disabled{opacity:.65}
+  .sub{margin-top:14px;font-size:11.5px;color:#6c7385}
+  @keyframes pulse{0%,100%{transform:scale(.96);opacity:.28}50%{transform:scale(1.06);opacity:.5}}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo-wrap"><img src="./logo.png" alt="KovexChat"></div>
+    <div class="badge"><span class="dot"></span> Offline</div>
+    <h1>No Internet Connection</h1>
+    <p>ඔබේ Mobile Data හෝ Wi-Fi Off වී ඇත.<br>Internet සම්බන්ධතාවය On කර නැවත උත්සාහ කරන්න.</p>
+    <button class="btn" id="retryBtn" onclick="retryNow()">🔄 Retry Connection</button>
+    <div class="sub" id="statusTxt">KovexChat will reconnect automatically when online</div>
+  </div>
+<script>
+const TARGET_URL = "https://lakiyalive.github.io/VortexChat/app.html";
+function retryNow() {
+  const b = document.getElementById("retryBtn");
+  const s = document.getElementById("statusTxt");
+  b.disabled = true;
+  b.textContent = "⏳ Connecting...";
+  s.textContent = "Checking internet connection...";
+  setTimeout(() => {
+    window.location.replace(TARGET_URL);
+  }, 350);
+}
+window.addEventListener("online", () => {
+  retryNow();
+});
+</script>
+</body>
+</html>
