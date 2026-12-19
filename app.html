@@ -1178,9 +1178,9 @@ function getMyInvCode(){return curUser?'VX-'+curUser.id.slice(0,6).toUpperCase()
 async function syncCoinsAndSquads(){
   if(!sb)return;
   try{
-    const{data:lfg}=await sb.from('messages').select('*').eq('room_id','squads:lfg').order('created_at',{ascending:false}).limit(40);
+    const{data:lfg}=await sb.from('messages').select('*').eq('room_id','squads:lfg').order('created_at',{ascending:false}).limit(100);
     const seen=new Set();lfgList=[];
-    (lfg||[]).forEach(r=>{try{const p=JSON.parse(r.txt||'{}');if(p&&p.lid&&!p.deleted&&!seen.has(p.lid)){seen.add(p.lid);lfgList.push({...p,t:new Date(r.created_at).getTime()})}}catch(e){}});
+    (lfg||[]).forEach(r=>{try{const p=JSON.parse(r.txt||'{}');if(!p||!p.lid||seen.has(p.lid))return;seen.add(p.lid);if(!p.deleted)lfgList.push({...p,t:new Date(r.created_at).getTime()})}catch(e){}});
   }catch(e){}
   try{
     const{data:cs}=await sb.from('messages').select('*').eq('room_id','vortex:coins').order('created_at',{ascending:false}).limit(80);
@@ -2727,7 +2727,7 @@ function openMobYou(){
   <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
     <button class="btn g" style="justify-content:space-between" data-setgame><span>🎮 Playing Game Activity</span><span>›</span></button>
     <button class="btn g" style="justify-content:space-between" data-ustab="account"><span>⚙ User Settings</span><span>›</span></button>
-    <button class="btn g" style="justify-content:space-between" data-about><span>ⓘ About &amp; WhatsApp Support</span><span>›</span></button>
+    <button class="btn g" style="justify-content:space-between" data-about><span>ⓘ About KovexChat</span><span>›</span></button>
     <button class="btn" style="background:var(--er);margin-top:4px" data-logout>🚪 Log Out</button>
   </div>`);
 }
@@ -2742,12 +2742,12 @@ function openAboutModal(){
     <div class="dev-names">LAKINDU NIMSARA<br>&amp;<br>UMAYANGANA METHUSHALANI</div>
     <div style="color:var(--mu);font-size:12.5px;margin-top:6px">Built with passion for communities &amp; gamers.</div>
   </div>
-  <div class="ss-card" style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-    <div>
-      <div style="font-size:12px;color:var(--mu)">Phone / WhatsApp Support</div>
-      <div style="font-size:15px;font-weight:800;letter-spacing:.3px">078 530 5993</div>
+  <div class="ss-card" style="margin-top:12px">
+    <div style="font-size:12px;color:var(--mu);margin-bottom:10px;text-align:center;font-weight:600">Follow LAKIYA LIVE</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a href="https://www.youtube.com/@lakiyalive" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:140px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-radius:10px;background:#FF0000;color:#fff;font-weight:700;font-size:13px;text-decoration:none;box-shadow:0 4px 12px rgba(255,0,0,.28)"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0"><path d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg> YouTube</a>
+      <a href="https://www.tiktok.com/@lakindunimsara62?_r=1&_t=ZS-9CLqJNFzIzV" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:140px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-radius:10px;background:#111;color:#fff;font-weight:700;font-size:13px;text-decoration:none;border:1px solid rgba(255,255,255,.18);box-shadow:0 4px 12px rgba(0,0,0,.35)"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg> TikTok</a>
     </div>
-    <a class="wa-btn" href="https://wa.me/94785305993" target="_blank" rel="noopener noreferrer">${WA_SVG} Chat on WhatsApp</a>
   </div>
   <div class="acts" style="margin-top:14px"><button class="btn g" data-cl>Close</button></div>`;
   $('#ov').style.display='grid';
@@ -2931,9 +2931,12 @@ function openUserSettings(tab){
       <div class="dev-names">LAKINDU NIMSARA &amp; UMAYANGANA METHUSHALANI</div>
       <div style="color:var(--mu);font-size:12.5px">Version 2.0.4</div>
     </div>
-    <div class="ss-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-      <div><b>Developer Phone &amp; WhatsApp</b><span>078 530 5993</span></div>
-      <a class="wa-btn" href="https://wa.me/94785305993" target="_blank" rel="noopener noreferrer">${WA_SVG} Chat on WhatsApp</a>
+    <div class="ss-card">
+      <div style="font-size:12px;color:var(--mu);margin-bottom:10px;font-weight:600">Follow LAKIYA LIVE</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a href="https://www.youtube.com/@lakiyalive" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:140px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-radius:10px;background:#FF0000;color:#fff;font-weight:700;font-size:13px;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0"><path d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg> YouTube</a>
+        <a href="https://www.tiktok.com/@lakindunimsara62?_r=1&_t=ZS-9CLqJNFzIzV" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:140px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-radius:10px;background:#111;color:#fff;font-weight:700;font-size:13px;text-decoration:none;border:1px solid rgba(255,255,255,.18)"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg> TikTok</a>
+      </div>
     </div>`;
   }
   const navBtn=(k,lbl)=>`<button class="${usTab===k?'on':''}" data-ustab="${k}">${lbl}</button>`;
@@ -4855,7 +4858,13 @@ document.addEventListener('click',async e=>{
     await syncCoinsAndSquads();closeM();renderSqView();return showToast('Squad posted!');
   }
   if(d.dellfg){
-    if(sb)await sb.from('messages').insert({room_id:'squads:lfg',sender_id:curUser.id,sender_name:S.me.name,sender_color:S.me.color,txt:JSON.stringify({lid:d.dellfg,deleted:true})});
+    const targetLid=d.dellfg;
+    lfgList=lfgList.filter(q=>q.lid!==targetLid);
+    renderSqView();
+    if(sb){
+      const{error}=await sb.from('messages').insert({room_id:'squads:lfg',sender_id:curUser.id,sender_name:S.me.name,sender_color:S.me.color,txt:JSON.stringify({lid:targetLid,deleted:true})});
+      if(error){await syncCoinsAndSquads();renderSqView();return showToast('Delete failed: '+(error.message||'try again'));}
+    }
     await syncCoinsAndSquads();renderSqView();return showToast('Squad post removed');
   }
 
