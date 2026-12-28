@@ -636,6 +636,14 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
 </script>
 <script src="./supabase-config.js"></script>
 <script>
+if(!window.DRIFTHUB_CONFIG||!window.DRIFTHUB_CONFIG.SUPABASE_URL){
+window.DRIFTHUB_CONFIG = {
+  SUPABASE_URL: "https://hbinnlghbsnynitkzzws.supabase.co",
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhiaW5ubGdoYnNueW5pdGt6endzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzOTUyMjEsImV4cCI6MjExMTk3MTIyMX0.Bxg79TLsaUCeLWe6GpR5x_bzqPonYd37rsO5_BaNUn4"
+};
+}
+</script>
+<script>
 const LG=(s=30)=>`<img src="./logo.png" width="${s}" height="${s}" style="display:block;object-fit:contain;border-radius:22%" alt="KovexChat">`;
 const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const md=s=>E(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer" style="color:#00a8fc;text-decoration:none">$1</a>').replace(/@(\w+)/g,'<span class="men">@$1</span>').replace(/\n/g,'<br>');
