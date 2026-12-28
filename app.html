@@ -1872,7 +1872,7 @@ async function replaceVideoTrack(newTrack){
         if(!prm.encodings||!prm.encodings.length)prm.encodings=[{}];
         prm.encodings[0].maxBitrate=_liveCfg.kbps*1000;
         prm.encodings[0].maxFramerate=_liveCfg.fps;
-        prm.degradationPreference='maintain-framerate';
+        prm.degradationPreference=_liveCfg.mode||'maintain-resolution';
         await pc._vSender.setParameters(prm);
       }catch(e){}
     }
@@ -1940,9 +1940,9 @@ function renderScreenPicker(){
   $('#ov').style.display='grid';
 }
 
-let _liveCfg=(()=>{try{const c=JSON.parse(localStorage.getItem('kx_live_cfg')||'{}');return {kbps:Math.max(500,Math.min(12000,Number(c.kbps)||3500)),fps:Math.max(15,Math.min(60,Number(c.fps)||30))}}catch(e){return {kbps:3500,fps:30}}})();
+let _liveCfg=(()=>{try{const c=JSON.parse(localStorage.getItem('kx_live_cfg')||'{}');return {kbps:Math.max(500,Math.min(12000,Number(c.kbps)||4500)),fps:Math.max(15,Math.min(60,Number(c.fps)||30)),mode:c.mode==='maintain-framerate'?'maintain-framerate':'maintain-resolution'}}catch(e){return {kbps:4500,fps:30,mode:'maintain-resolution'}}})();
 function saveLiveCfg(){try{localStorage.setItem('kx_live_cfg',JSON.stringify(_liveCfg))}catch(e){}}
-function liveJpgQ(){const k=_liveCfg.kbps;if(k<=1200)return 58;if(k<=2500)return 70;if(k<=4500)return 78;if(k<=7000)return 84;return 88}
+function liveJpgQ(){const k=_liveCfg.kbps;if(k<=1200)return 62;if(k<=2500)return 74;if(k<=4500)return 82;if(k<=7000)return 86;return 90}
 async function applyLiveVideoParams(){
   const maxBitrate=_liveCfg.kbps*1000;
   const maxFramerate=_liveCfg.fps;
@@ -1958,7 +1958,7 @@ async function applyLiveVideoParams(){
         if(!prm.encodings||!prm.encodings.length)prm.encodings=[{}];
         prm.encodings[0].maxBitrate=maxBitrate;
         prm.encodings[0].maxFramerate=maxFramerate;
-        prm.degradationPreference='maintain-framerate';
+        prm.degradationPreference=_liveCfg.mode||'maintain-resolution';
         await sender.setParameters(prm);
       }catch(e){}
     }
@@ -1979,16 +1979,22 @@ function openLiveBitrateModal(){
       <option value="30" ${_liveCfg.fps===30?'selected':''}>30 fps (Smooth · Recommended)</option>
       <option value="60" ${_liveCfg.fps===60?'selected':''}>60 fps (Ultra Smooth · Fast Net)</option>
     </select>
+    <label>Stream Priority</label>
+    <select id="br_mode" style="width:100%">
+      <option value="maintain-resolution" ${_liveCfg.mode!=='maintain-framerate'?'selected':''}>Sharp (Maintain Resolution · No Blur)</option>
+      <option value="maintain-framerate" ${_liveCfg.mode==='maintain-framerate'?'selected':''}>Smooth (Maintain FPS · Less Lag)</option>
+    </select>
     <div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" id="br_apply">Apply Live</button></div>`);
   setTimeout(()=>{
     const b=document.getElementById('br_apply');
     if(b)b.onclick=async()=>{
-      _liveCfg.kbps=Math.max(500,Math.min(12000,Number(document.getElementById('br_rng').value)||4000));
+      _liveCfg.kbps=Math.max(500,Math.min(12000,Number(document.getElementById('br_rng').value)||4500));
       _liveCfg.fps=Math.max(15,Math.min(60,Number(document.getElementById('br_fps').value)||30));
+      const bm=document.getElementById('br_mode');if(bm)_liveCfg.mode=bm.value;
       saveLiveCfg();
       await applyLiveVideoParams();
       $('#ov').style.display='none';
-      if(typeof showToast==='function')showToast('⚡ Live set to '+(_liveCfg.kbps/1000).toFixed(1)+' Mbps · '+_liveCfg.fps+' fps');
+      if(typeof showToast==='function')showToast('⚡ Live: '+(_liveCfg.kbps/1000).toFixed(1)+' Mbps · '+_liveCfg.fps+' fps · '+(_liveCfg.mode==='maintain-framerate'?'Smooth':'Sharp'));
     };
   },30);
 }
@@ -2135,7 +2141,7 @@ async function toggleScreen(){
       </div>
       <div class="acts"><button class="btn g" data-cl>Cancel</button></div>`);
   }
-  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.10 APK to use Android Screen Share!');return}
+  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.12 APK to use Android Screen Share!');return}
   if(window.electronAPI&&window.electronAPI.getScreenSources){
     try{
       scrSources=await window.electronAPI.getScreenSources();
