@@ -2149,7 +2149,7 @@ async function toggleScreen(){
       </div>
       <div class="acts"><button class="btn g" data-cl>Cancel</button></div>`);
   }
-  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.12 APK to use Android Screen Share!');return}
+  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.14 APK to use Android Screen Share!');return}
   if(window.electronAPI&&window.electronAPI.getScreenSources){
     try{
       scrSources=await window.electronAPI.getScreenSources();
@@ -4097,26 +4097,120 @@ function openSbConfig(){
   <div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" data-savesb>Save & Connect</button></div>`);
 }
 
+const KOVEX_OTP_URL = "https://kovex-otp.gamingdragnc.workers.dev"; // Live 3-Gmail Cloudflare OTP Rotator
+function getOtpUrl(){try{return (localStorage.getItem('kx_otp_url')||KOVEX_OTP_URL||'').trim().replace(/\/+$/,'')}catch(e){return (KOVEX_OTP_URL||'').trim().replace(/\/+$/,'')}}
+function openOtpCfg(){
+  modal(`<h3>🔐 OTP Server Setup (3-Gmail Free)</h3>
+    <p style="color:var(--mu);font-size:12.5px">Paste your Cloudflare OTP Worker URL to enable 6-digit Gmail OTP on Sign in &amp; Create account:</p>
+    <label>OTP Worker URL</label>
+    <input id="otp_url_in" placeholder="https://kovexchat-otp.xxxx.workers.dev" value="${E(getOtpUrl())}">
+    <div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" id="otp_url_save">Save URL</button></div>`);
+  setTimeout(()=>{
+    const b=document.getElementById('otp_url_save');
+    if(b)b.onclick=()=>{
+      const v=(document.getElementById('otp_url_in').value||'').trim().replace(/\/+$/,'');
+      try{if(v)localStorage.setItem('kx_otp_url',v);else localStorage.removeItem('kx_otp_url')}catch(e){}
+      $('#ov').style.display='none';
+      renderAuth();
+    };
+  },30);
+}
+let _otpState=null; // { mode, email, pw, name, uname, col, token, slot, sentAt, user }
+
+async function sendGmailOtp(email,purpose){
+  const base=getOtpUrl();
+  if(!base)throw new Error('OTP Server URL is not configured yet.');
+  const r=await fetch(base+'/send-otp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,purpose})});
+  const d=await r.json().catch(()=>({ok:false,error:'Bad server response'}));
+  if(!r.ok||!d.ok)throw new Error(d.error||'Failed to send OTP email.');
+  return d;
+}
+async function verifyGmailOtp(email,otp,purpose,token){
+  const base=getOtpUrl();
+  const r=await fetch(base+'/verify-otp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,otp,purpose,token})});
+  const d=await r.json().catch(()=>({ok:false,error:'Bad server response'}));
+  if(!r.ok||!d.ok)throw new Error(d.error||'Invalid OTP code.');
+  return d;
+}
+
 function renderAuth(){
   const el=$('#auth');el.style.display='grid';const reg=authMode==='register';
   const ok=initSb();
+  const hasOtp=!!getOtpUrl();
+
+  if(_otpState){
+    const st=_otpState;
+    const isReg=st.mode==='register';
+    el.innerHTML=`<form class="auth-card" id="otpf" novalidate>
+      <div class="auth-brand">${LG(48)}<h1>Verify Gmail OTP</h1><p>We sent a 6-digit code to <b>${E(st.email)}</b>${st.slot?' (Sender #'+st.slot+')':''}</p></div>
+      <div class="auth-err" id="aerr"></div>
+      <div class="auth-field"><label for="otp_code">6-Digit OTP Code</label><input id="otp_code" type="text" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code" style="font-size:22px;font-weight:800;letter-spacing:8px;text-align:center"></div>
+      <button class="btn auth-sub" type="submit" id="otp_go">${isReg?'Verify & Create Account':'Verify & Sign In'}</button>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button type="button" class="btn g" style="flex:1" id="otp_resend">↻ Resend OTP</button>
+        <button type="button" class="btn g" style="flex:1" id="otp_back">← Back</button>
+      </div>
+    </form>`;
+    const err=m=>{const b=$('#aerr');b.textContent=m;b.style.display=m?'block':'none'};
+    $('#otp_back').onclick=async()=>{
+      if(_otpState&&_otpState.mode==='login'&&sb){try{await sb.auth.signOut()}catch(e){}}
+      _otpState=null;renderAuth();
+    };
+    $('#otp_resend').onclick=async()=>{
+      err('');
+      const b=$('#otp_resend');b.disabled=true;
+      try{
+        const res=await sendGmailOtp(st.email,st.mode);
+        st.token=res.token;st.slot=res.senderSlot;st.sentAt=Date.now();
+        if(typeof showToast==='function')showToast('📧 New OTP sent to '+st.email);
+      }catch(ex){err(ex.message)}finally{b.disabled=false}
+    };
+    $('#otpf').onsubmit=async e=>{
+      e.preventDefault();err('');
+      const code=($('#otp_code').value||'').trim().replace(/\D/g,'');
+      if(code.length!==6)return err('Please enter the 6-digit OTP code from your Gmail.');
+      const btn=$('#otp_go');btn.disabled=true;
+      try{
+        await verifyGmailOtp(st.email,code,st.mode,st.token);
+        if(isReg){
+          const{data,error}=await sb.auth.signUp({email:st.email,password:st.pw,options:{data:{display_name:st.name,username:st.uname,color:st.col}}});
+          if(error)return err(error.message);
+          _otpState=null;
+          if(data.session&&data.user){await enterApp(data.user);return}
+          err('Account created! Please disable "Confirm email" in Supabase Auth settings for instant OTP login.');
+          return;
+        }
+        // Login OTP passed!
+        const u=st.user;
+        _otpState=null;
+        if(u)await enterApp(u);
+      }catch(ex){err(ex.message)}finally{if($('#otp_go'))$('#otp_go').disabled=false}
+    };
+    setTimeout(()=>{const f=$('#otp_code');if(f)f.focus()},20);
+    return;
+  }
+
   el.innerHTML=`<form class="auth-card" id="authf" novalidate>
-  <div class="auth-brand">${LG(48)}<h1>KovexChat</h1><p>${reg?'Create your account to chat with friends':'Sign in to continue to KovexChat'}</p>
-  ${ok?'':`<button type="button" class="sb-pill" data-sbcfg><i></i>Configure Supabase</button>`}</div>
+  <div class="auth-brand">${LG(48)}<h1>KovexChat</h1><p>${reg?'Create your account with Gmail OTP':'Sign in with Gmail + OTP verification'}</p>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:4px">
+    ${ok?'':`<button type="button" class="sb-pill" data-sbcfg><i></i>Configure Supabase</button>`}
+    <button type="button" class="sb-pill" id="otpcfg" style="border-color:${hasOtp?'#23a55a':'#e9a40c'};color:${hasOtp?'#23a55a':'#e9a40c'}">🔐 ${hasOtp?'Gmail OTP Active':'Set OTP Server'}</button>
+  </div></div>
   <div class="auth-tabs"><button type="button" class="${!reg?'on':''}" data-am="login">Sign in</button><button type="button" class="${reg?'on':''}" data-am="register">Create account</button></div>
   <div class="auth-err" id="aerr"></div>
   ${reg?`<div class="auth-field"><label for="an">Display name</label><input id="an" placeholder="e.g. LAKIYA LIVE" required autocomplete="name"></div><div class="auth-field"><label for="au">Username <small style="font-weight:400">(unique, lowercase, no spaces)</small></label><input id="au" placeholder="e.g. lakiya_live" required autocomplete="username"></div>`:''}
-  <div class="auth-field"><label for="ae">Email</label><input id="ae" type="email" placeholder="you@example.com" required autocomplete="email"></div>
+  <div class="auth-field"><label for="ae">Gmail / Email</label><input id="ae" type="email" placeholder="you@gmail.com" required autocomplete="email"></div>
   <div class="auth-field"><label for="ap">Password</label><div class="pw-wrap"><input id="ap" type="password" placeholder="${reg?'At least 6 characters':'Enter your password'}" required autocomplete="${reg?'new-password':'current-password'}"><button type="button" data-pw="ap" title="Show/hide password">👁</button></div></div>
   ${reg?`<div class="auth-field"><label for="ap2">Confirm password</label><div class="pw-wrap"><input id="ap2" type="password" placeholder="Re-enter password" required autocomplete="new-password"><button type="button" data-pw="ap2" title="Show/hide password">👁</button></div></div>
   <div class="auth-field"><label>Avatar colour</label><div class="sw">${['#38bdf8','#a78bfa','#f472b6','#34d399','#fbbf24','#fb7185'].map(c=>`<button type="button" data-ac="${c}" class="${authCol===c?'on':''}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div></div>`:''}
-  <button class="btn auth-sub" type="submit" id="asub">${reg?'Create account':'Sign in'}</button>
+  <button class="btn auth-sub" type="submit" id="asub">${reg?(hasOtp?'Send OTP & Create Account':'Create account'):(hasOtp?'Send OTP & Sign In':'Sign in')}</button>
   </form>`;
   const err=m=>{const b=$('#aerr');b.textContent=m;b.style.display=m?'block':'none'};
   el.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{authMode=b.dataset.am;renderAuth()});
   el.querySelectorAll('[data-pw]').forEach(b=>b.onclick=()=>{const i=$('#'+b.dataset.pw);i.type=i.type==='password'?'text':'password'});
   el.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{authCol=b.dataset.ac;el.querySelectorAll('[data-ac]').forEach(x=>x.classList.toggle('on',x===b))});
   const sbb=el.querySelector('[data-sbcfg]');if(sbb)sbb.onclick=()=>openSbConfig();
+  const otpb=el.querySelector('#otpcfg');if(otpb)otpb.onclick=()=>openOtpCfg();
   $('#authf').onsubmit=async e=>{
     e.preventDefault();err('');
     if(!initSb()){openSbConfig();return err('Please configure your Supabase URL & Key first.')}
@@ -4133,6 +4227,13 @@ function renderAuth(){
         if(pw!==pw2)return err('Passwords do not match.');
         const{data:taken}=await sb.from('profiles').select('id').ilike('username',uname).limit(1);
         if(taken&&taken.length)return err('That username (@'+uname+') is already taken. Please choose another.');
+        if(getOtpUrl()){
+          try{
+            const res=await sendGmailOtp(email,'register');
+            _otpState={mode:'register',email,pw,name,uname,col:authCol,token:res.token,slot:res.senderSlot,sentAt:Date.now()};
+            renderAuth();return;
+          }catch(ex){return err(ex.message)}
+        }
         const{data,error}=await sb.auth.signUp({email,password:pw,options:{data:{display_name:name,username:uname,color:authCol}}});
         if(error)return err(error.message);
         if(data.session&&data.user){await enterApp(data.user);return}
@@ -4141,6 +4242,16 @@ function renderAuth(){
       }
       const{data,error}=await sb.auth.signInWithPassword({email,password:pw});
       if(error)return err(error.message);
+      if(getOtpUrl()&&data.user){
+        try{
+          const res=await sendGmailOtp(email,'login');
+          _otpState={mode:'login',email,pw,token:res.token,slot:res.senderSlot,sentAt:Date.now(),user:data.user};
+          renderAuth();return;
+        }catch(ex){
+          try{await sb.auth.signOut()}catch(_e){}
+          return err(ex.message);
+        }
+      }
       if(data.user)await enterApp(data.user);
     }finally{if($('#asub'))$('#asub').disabled=false}
   };
