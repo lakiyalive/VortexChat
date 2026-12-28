@@ -1885,7 +1885,7 @@ async function toggleCam(){
 }
 
 async function stopScreen(){
-  rtc.scrOn=false;if(_natScrKeep){clearInterval(_natScrKeep);_natScrKeep=null}
+  rtc.scrOn=false;_natFastLoop=false;if(_natScrKeep){clearInterval(_natScrKeep);_natScrKeep=null}if(_natLastBmp&&_natLastBmp.close){try{_natLastBmp.close()}catch(e){}_natLastBmp=null}
   if(window.KovexScreen&&window.KovexScreen.stop){try{window.KovexScreen.stop()}catch(e){}}
   if(rtc.scrStream){rtc.scrStream.getTracks().forEach(t=>t.stop());rtc.scrStream=null}
   await replaceVideoTrack(rtc.camOn&&rtc.localStream?rtc.localStream.getVideoTracks()[0]:null);
@@ -1922,9 +1922,9 @@ function renderScreenPicker(){
   $('#ov').style.display='grid';
 }
 
-let _liveCfg=(()=>{try{const c=JSON.parse(localStorage.getItem('kx_live_cfg')||'{}');return {kbps:Math.max(500,Math.min(12000,Number(c.kbps)||4000)),fps:Math.max(15,Math.min(60,Number(c.fps)||30))}}catch(e){return {kbps:4000,fps:30}}})();
+let _liveCfg=(()=>{try{const c=JSON.parse(localStorage.getItem('kx_live_cfg')||'{}');return {kbps:Math.max(500,Math.min(12000,Number(c.kbps)||3500)),fps:Math.max(15,Math.min(60,Number(c.fps)||30))}}catch(e){return {kbps:3500,fps:30}}})();
 function saveLiveCfg(){try{localStorage.setItem('kx_live_cfg',JSON.stringify(_liveCfg))}catch(e){}}
-function liveJpgQ(){const k=_liveCfg.kbps;if(k<=1200)return 58;if(k<=2500)return 68;if(k<=4500)return 78;if(k<=7000)return 85;return 90}
+function liveJpgQ(){const k=_liveCfg.kbps;if(k<=1200)return 58;if(k<=2500)return 70;if(k<=4500)return 78;if(k<=7000)return 84;return 88}
 async function applyLiveVideoParams(){
   const maxBitrate=_liveCfg.kbps*1000;
   const maxFramerate=_liveCfg.fps;
@@ -1974,47 +1974,99 @@ function openLiveBitrateModal(){
     };
   },30);
 }
-let _natScrCanvas=null,_natScrCtx=null,_natScrImg=null,_natScrBusy=false,_natScrKeep=null,_natLastFrameMs=0,_natLastImgOk=false,_natTick=0;
-window.__onNativeScreenStarted=async()=>{
+let _natScrCanvas=null,_natScrCtx=null,_natScrImg=null,_natScrBusy=false,_natScrKeep=null,_natLastFrameMs=0,_natLastImgOk=false,_natTick=0,_natFastPort=0,_natFastSeq=0,_natFastLoop=false,_natLastBmp=null;
+function _natDrawBitmap(bmp){
+  if(!_natScrCanvas||!_natScrCtx||!bmp)return;
+  if(_natScrCanvas.width!==bmp.width||_natScrCanvas.height!==bmp.height){
+    _natScrCanvas.width=bmp.width;_natScrCanvas.height=bmp.height;
+    _natScrCtx.imageSmoothingEnabled=false;
+  }
+  _natScrCtx.drawImage(bmp,0,0);
+  _natLastImgOk=true;_natLastFrameMs=Date.now();
+  try{const vt=rtc.scrStream&&rtc.scrStream.getVideoTracks()[0];if(vt&&vt.requestFrame)vt.requestFrame()}catch(e){}
+}
+async function _natStartFastLoop(){
+  if(_natFastLoop)return;
+  _natFastLoop=true;
+  let lastSeq=-1;
+  while(rtc.scrOn&&_natFastLoop){
+    try{
+      if(!_natFastPort&&window.KovexScreen&&window.KovexScreen.getFramePort){
+        _natFastPort=Number(window.KovexScreen.getFramePort())||0;
+      }
+      if(!_natFastPort){await new Promise(r=>setTimeout(r,80));continue}
+      const targetSeq=_natFastSeq;
+      if(targetSeq>0&&targetSeq===lastSeq){
+        await new Promise(r=>setTimeout(r,8));
+        continue;
+      }
+      const res=await fetch('http://127.0.0.1:'+_natFastPort+'/frame.jpg?s='+targetSeq,{cache:'no-store'});
+      if(res.ok){
+        const sqHdr=Number(res.headers.get('X-Frame-Seq'))||targetSeq;
+        lastSeq=sqHdr;
+        const blob=await res.blob();
+        if(blob&&blob.size>100&&typeof createImageBitmap==='function'){
+          const bmp=await createImageBitmap(blob);
+          if(_natLastBmp&&_natLastBmp.close)try{_natLastBmp.close()}catch(e){}
+          _natLastBmp=bmp;
+          _natDrawBitmap(bmp);
+        }
+      }else{
+        await new Promise(r=>setTimeout(r,20));
+      }
+    }catch(e){
+      await new Promise(r=>setTimeout(r,40));
+    }
+  }
+  _natFastLoop=false;
+}
+window.__onNativeFrameSeq=seq=>{
+  _natFastSeq=Number(seq)||(_natFastSeq+1);
+  if(rtc.scrOn&&!_natFastLoop)_natStartFastLoop();
+};
+window.__onNativeScreenStarted=async(portArg)=>{
   try{
-    if(!_natScrCanvas){_natScrCanvas=document.createElement('canvas');_natScrCanvas.width=720;_natScrCanvas.height=1280;_natScrCtx=_natScrCanvas.getContext('2d')}
+    _natFastPort=Number(portArg)||(window.KovexScreen&&window.KovexScreen.getFramePort?Number(window.KovexScreen.getFramePort()):0)||0;
+    _natFastSeq=0;
+    if(!_natScrCanvas){_natScrCanvas=document.createElement('canvas');_natScrCanvas.width=1280;_natScrCanvas.height=720;_natScrCtx=_natScrCanvas.getContext('2d',{alpha:false,desynchronized:true});_natScrCtx.imageSmoothingEnabled=false}
     if(!_natScrImg){
       _natScrImg=new Image();
       _natScrImg.onload=()=>{
-        if(_natScrCanvas.width!==_natScrImg.width||_natScrCanvas.height!==_natScrImg.height){_natScrCanvas.width=_natScrImg.width;_natScrCanvas.height=_natScrImg.height}
-        _natScrCtx.drawImage(_natScrImg,0,0);
-        _natLastImgOk=true;_natLastFrameMs=Date.now();
-        try{const vt=rtc.scrStream&&rtc.scrStream.getVideoTracks()[0];if(vt&&vt.requestFrame)vt.requestFrame()}catch(e){}
+        _natDrawBitmap(_natScrImg);
         _natScrBusy=false;
       };
       _natScrImg.onerror=()=>{_natScrBusy=false};
     }
     _natScrCtx.fillStyle='#000';_natScrCtx.fillRect(0,0,_natScrCanvas.width,_natScrCanvas.height);
-    const ds=_natScrCanvas.captureStream(_liveCfg.fps||30);
+    const fps=_liveCfg.fps||30;
+    const ds=_natScrCanvas.captureStream(fps);
     rtc.scrStream=ds;rtc.scrOn=true;rtc.camOn=false;_natLastFrameMs=Date.now();_natScrBusy=false;
     const vt=ds.getVideoTracks()[0];
     if(vt){if('contentHint' in vt)vt.contentHint='motion';vt.onended=()=>stopScreen();await replaceVideoTrack(vt)}
     await applyLiveVideoParams();
+    if(_natFastPort>0)_natStartFastLoop();
     if(_natScrKeep)clearInterval(_natScrKeep);
     _natScrKeep=setInterval(()=>{
       if(!rtc.scrOn||!_natScrCtx)return;
       const now=Date.now();
-      if(_natScrBusy&&now-_natLastFrameMs>900)_natScrBusy=false;
-      if(_natLastImgOk&&now-_natLastFrameMs>220){
+      if(_natScrBusy&&now-_natLastFrameMs>800)_natScrBusy=false;
+      if(_natLastImgOk&&now-_natLastFrameMs>260){
         try{
-          _natScrCtx.drawImage(_natScrImg,0,0);
+          const src=_natLastBmp||_natScrImg;
+          if(src)_natScrCtx.drawImage(src,0,0);
           _natTick=(_natTick+1)&1;
           _natScrCtx.fillStyle=_natTick?'rgba(255,255,255,0.01)':'rgba(0,0,0,0.01)';
           _natScrCtx.fillRect(0,0,1,1);
         }catch(e){}
       }
       try{const t=rtc.scrStream&&rtc.scrStream.getVideoTracks()[0];if(t&&t.requestFrame)t.requestFrame()}catch(e){}
-    },180);
-    showToast('📱 Live Screen Share started ('+(_liveCfg.kbps/1000).toFixed(1)+' Mbps · '+_liveCfg.fps+' fps)');
+    },200);
+    showToast('⚡ Ultra-Smooth Live started ('+(_liveCfg.kbps/1000).toFixed(1)+' Mbps · '+fps+' fps)');
   }catch(e){alert('Screen share error: '+e.message)}
 };
 window.__onNativeScreenFrame=b64=>{
   if(!rtc.scrOn||!_natScrCtx||!_natScrImg)return;
+  if(_natFastLoop)return;
   if(_natScrBusy&&Date.now()-_natLastFrameMs<800)return;
   _natScrBusy=true;
   _natScrImg.src='data:image/jpeg;base64,'+b64;
@@ -2046,7 +2098,7 @@ async function toggleScreen(){
       </div>
       <div class="acts"><button class="btn g" data-cl>Cancel</button></div>`);
   }
-  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.7 APK to use Android Screen Share!');return}
+  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.8 APK to use Android Screen Share!');return}
   if(window.electronAPI&&window.electronAPI.getScreenSources){
     try{
       scrSources=await window.electronAPI.getScreenSources();
