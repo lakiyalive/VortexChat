@@ -1706,25 +1706,35 @@ async function react(m,e){
 const ICE={iceServers:[
   {urls:'stun:stun.l.google.com:19302'},
   {urls:'stun:stun1.l.google.com:19302'},
+  {urls:'stun:stun2.l.google.com:19302'},
   {urls:'stun:stun.cloudflare.com:3478'}
-]};
-let cachedIce=null,cachedIceAt=0;
+],iceCandidatePoolSize:10};
+let cachedIce=null,cachedIceAt=0,_iceLoading=null;
 async function loadIceConfig(){
   if(cachedIce&&Date.now()-cachedIceAt<1800000)return cachedIce;
-  try{
-    if(sb){
-      const{data}=await sb.from('app_updates').select('download_url').eq('id',3).maybeSingle();
-      if(data&&data.download_url&&data.download_url.startsWith('http')){
-        const r=await fetch(data.download_url);
-        if(r.ok){
-          const arr=await r.json();
-          if(Array.isArray(arr)&&arr.length){cachedIce={iceServers:[...ICE.iceServers,...arr]};cachedIceAt=Date.now();return cachedIce}
-        }
+  if(_iceLoading)return _iceLoading;
+  _iceLoading=(async()=>{
+    try{
+      if(sb){
+        const ctl=typeof AbortController!=='undefined'?new AbortController():null;
+        const tm=ctl?setTimeout(()=>ctl.abort(),1500):null;
+        const q=sb.from('app_updates').select('download_url').eq('id',3).maybeSingle();
+        const{data}=await Promise.race([q,new Promise(res=>setTimeout(()=>res({data:null}),1600))]);
+        if(data&&data.download_url&&data.download_url.startsWith('http')){
+          const r=await fetch(data.download_url,ctl?{signal:ctl.signal}:undefined);
+          if(tm)clearTimeout(tm);
+          if(r.ok){
+            const arr=await r.json();
+            if(Array.isArray(arr)&&arr.length){cachedIce={iceServers:[...ICE.iceServers,...arr],iceCandidatePoolSize:10};cachedIceAt=Date.now();return cachedIce}
+          }
+        }else if(tm)clearTimeout(tm);
       }
-    }
-  }catch(e){}
-  return ICE;
+    }catch(e){}
+    return ICE;
+  })().finally(()=>{_iceLoading=null});
+  return _iceLoading;
 }
+setTimeout(()=>{try{loadIceConfig()}catch(e){}},1200);
 let bigTileId=null;
 let rtc={active:false,room:null,peerId:null,label:'',peers:{},pcs:{},pendingIce:{},streams:{},peerVidOn:{},localStream:null,scrStream:null,camOn:false,scrOn:false,ch:null,ringCh:null,incoming:null};
 
@@ -1801,7 +1811,7 @@ function applyLowDataToPc(pc){
 function createPeer(pid,pname,initiator){
   stopOutRing();
   if(rtc.pcs[pid])return rtc.pcs[pid];
-  const pc=new RTCPeerConnection({...(cachedIce||ICE),bundlePolicy:'max-bundle',rtcpMuxPolicy:'require'});
+  const pc=new RTCPeerConnection({...(cachedIce||ICE),bundlePolicy:'max-bundle',rtcpMuxPolicy:'require',iceCandidatePoolSize:10});
   rtc.pcs[pid]=pc;
   rtc.peers[pid]={id:pid,name:pname};
   rtc.pendingIce[pid]=[];
@@ -1820,7 +1830,15 @@ function createPeer(pid,pname,initiator){
     e.track.onunmute=()=>updateCallUI();
     updateCallUI();
   };
-  pc.onconnectionstatechange=()=>{updateCallUI();if(pc.connectionState==='failed'){try{pc.restartIce()}catch(e){}}else if(pc.connectionState==='closed'){removePeer(pid)}};
+  pc.onconnectionstatechange=()=>{updateCallUI();if(pc.connectionState==='connected'&&pc._wdTimer){clearTimeout(pc._wdTimer);pc._wdTimer=null}if(pc.connectionState==='failed'){try{pc.restartIce()}catch(e){}}else if(pc.connectionState==='closed'){if(pc._wdTimer){clearTimeout(pc._wdTimer);pc._wdTimer=null}removePeer(pid)}};
+  pc.oniceconnectionstatechange=()=>{updateCallUI();if((pc.iceConnectionState==='connected'||pc.iceConnectionState==='completed')&&pc._wdTimer){clearTimeout(pc._wdTimer);pc._wdTimer=null}};
+  if(initiator){
+    pc._wdTimer=setTimeout(()=>{
+      if(rtc.pcs[pid]===pc&&pc.connectionState!=='connected'&&pc.iceConnectionState!=='connected'&&pc.iceConnectionState!=='completed'){
+        try{pc.restartIce();pc.createOffer({iceRestart:true}).then(o=>pc.setLocalDescription(o)).then(()=>{if(rtc.ch)rtc.ch.send({type:'broadcast',event:'offer',payload:{to:pid,from:curUser.id,name:S.me.name,sdp:pc.localDescription}})}).catch(()=>{})}catch(e){}
+      }
+    },4000);
+  }
   if(initiator){
     pc.createOffer().then(o=>pc.setLocalDescription(o)).then(()=>{
       if(rtc.ch)rtc.ch.send({type:'broadcast',event:'offer',payload:{to:pid,from:curUser.id,name:S.me.name,sdp:pc.localDescription}});
@@ -1885,7 +1903,7 @@ async function toggleCam(){
 }
 
 async function stopScreen(){
-  rtc.scrOn=false;_natFastLoop=false;if(_natScrKeep){clearInterval(_natScrKeep);_natScrKeep=null}if(_natLastBmp&&_natLastBmp.close){try{_natLastBmp.close()}catch(e){}_natLastBmp=null}
+  rtc.scrOn=false;_natFastLoop=false;_natFastOk=false;if(_natScrKeep){clearInterval(_natScrKeep);_natScrKeep=null}if(_natLastBmp&&_natLastBmp.close){try{_natLastBmp.close()}catch(e){}_natLastBmp=null}
   if(window.KovexScreen&&window.KovexScreen.stop){try{window.KovexScreen.stop()}catch(e){}}
   if(rtc.scrStream){rtc.scrStream.getTracks().forEach(t=>t.stop());rtc.scrStream=null}
   await replaceVideoTrack(rtc.camOn&&rtc.localStream?rtc.localStream.getVideoTracks()[0]:null);
@@ -1974,7 +1992,7 @@ function openLiveBitrateModal(){
     };
   },30);
 }
-let _natScrCanvas=null,_natScrCtx=null,_natScrImg=null,_natScrBusy=false,_natScrKeep=null,_natLastFrameMs=0,_natLastImgOk=false,_natTick=0,_natFastPort=0,_natFastSeq=0,_natFastLoop=false,_natLastBmp=null;
+let _natScrCanvas=null,_natScrCtx=null,_natScrImg=null,_natScrBusy=false,_natScrKeep=null,_natLastFrameMs=0,_natLastImgOk=false,_natTick=0,_natFastPort=0,_natFastSeq=0,_natFastLoop=false,_natFastOk=false,_natLastBmp=null;
 function _natDrawBitmap(bmp){
   if(!_natScrCanvas||!_natScrCtx||!bmp)return;
   if(_natScrCanvas.width!==bmp.width||_natScrCanvas.height!==bmp.height){
@@ -1988,7 +2006,7 @@ function _natDrawBitmap(bmp){
 async function _natStartFastLoop(){
   if(_natFastLoop)return;
   _natFastLoop=true;
-  let lastSeq=-1;
+  let lastSeq=-1,fails=0;
   while(rtc.scrOn&&_natFastLoop){
     try{
       if(!_natFastPort&&window.KovexScreen&&window.KovexScreen.getFramePort){
@@ -2002,20 +2020,39 @@ async function _natStartFastLoop(){
       }
       const res=await fetch('http://127.0.0.1:'+_natFastPort+'/frame.jpg?s='+targetSeq,{cache:'no-store'});
       if(res.ok){
+        fails=0;
         const sqHdr=Number(res.headers.get('X-Frame-Seq'))||targetSeq;
         lastSeq=sqHdr;
         const blob=await res.blob();
-        if(blob&&blob.size>100&&typeof createImageBitmap==='function'){
-          const bmp=await createImageBitmap(blob);
-          if(_natLastBmp&&_natLastBmp.close)try{_natLastBmp.close()}catch(e){}
-          _natLastBmp=bmp;
-          _natDrawBitmap(bmp);
+        if(blob&&blob.size>100){
+          if(!_natFastOk){
+            _natFastOk=true;
+            try{if(window.KovexScreen&&window.KovexScreen.confirmFastMode)window.KovexScreen.confirmFastMode()}catch(e){}
+          }
+          if(typeof createImageBitmap==='function'){
+            const bmp=await createImageBitmap(blob);
+            if(_natLastBmp&&_natLastBmp.close)try{_natLastBmp.close()}catch(e){}
+            _natLastBmp=bmp;
+            _natDrawBitmap(bmp);
+          }else{
+            const url=URL.createObjectURL(blob);
+            await new Promise(done=>{
+              const im=new Image();
+              im.onload=()=>{_natDrawBitmap(im);URL.revokeObjectURL(url);done()};
+              im.onerror=()=>{URL.revokeObjectURL(url);done()};
+              im.src=url;
+            });
+          }
         }
       }else{
-        await new Promise(r=>setTimeout(r,20));
+        fails++;
+        if(fails>=8&&!_natFastOk){_natFastLoop=false;break}
+        await new Promise(r=>setTimeout(r,25));
       }
     }catch(e){
-      await new Promise(r=>setTimeout(r,40));
+      fails++;
+      if(fails>=4&&!_natFastOk){_natFastLoop=false;break}
+      await new Promise(r=>setTimeout(r,45));
     }
   }
   _natFastLoop=false;
@@ -2027,7 +2064,7 @@ window.__onNativeFrameSeq=seq=>{
 window.__onNativeScreenStarted=async(portArg)=>{
   try{
     _natFastPort=Number(portArg)||(window.KovexScreen&&window.KovexScreen.getFramePort?Number(window.KovexScreen.getFramePort()):0)||0;
-    _natFastSeq=0;
+    _natFastSeq=0;_natFastOk=false;
     if(!_natScrCanvas){_natScrCanvas=document.createElement('canvas');_natScrCanvas.width=1280;_natScrCanvas.height=720;_natScrCtx=_natScrCanvas.getContext('2d',{alpha:false,desynchronized:true});_natScrCtx.imageSmoothingEnabled=false}
     if(!_natScrImg){
       _natScrImg=new Image();
@@ -2066,7 +2103,7 @@ window.__onNativeScreenStarted=async(portArg)=>{
 };
 window.__onNativeScreenFrame=b64=>{
   if(!rtc.scrOn||!_natScrCtx||!_natScrImg)return;
-  if(_natFastLoop)return;
+  if(_natFastOk)return;
   if(_natScrBusy&&Date.now()-_natLastFrameMs<800)return;
   _natScrBusy=true;
   _natScrImg.src='data:image/jpeg;base64,'+b64;
@@ -2098,7 +2135,7 @@ async function toggleScreen(){
       </div>
       <div class="acts"><button class="btn g" data-cl>Cancel</button></div>`);
   }
-  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.8 APK to use Android Screen Share!');return}
+  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.10 APK to use Android Screen Share!');return}
   if(window.electronAPI&&window.electronAPI.getScreenSources){
     try{
       scrSources=await window.electronAPI.getScreenSources();
@@ -2112,7 +2149,7 @@ async function toggleScreen(){
 
 async function joinCallRoom(roomId,label,withVideo){
   if(rtc.active)await leaveCall();
-  await loadIceConfig();
+  if(!cachedIce)loadIceConfig().catch(()=>{});
   const ok=await ensureLocalMedia(withVideo);
   if(!ok)return;
   rtc.active=true;rtc.room=roomId;rtc.label=label;
