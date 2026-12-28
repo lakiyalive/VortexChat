@@ -33,7 +33,7 @@ input,select{font:inherit;color:var(--tx);background:var(--bg0);border:1px solid
 .ch:hover{background:var(--hv);color:var(--tx)}.ch.on{background:var(--bg3);color:var(--tx)}
 .ch .bd{margin-left:auto;background:var(--er);color:#fff;border-radius:9px;font-size:11px;padding:0 6px}
 .vp{padding:2px 8px 4px 30px;color:var(--mu);font-size:13px;display:flex;flex-direction:column;gap:2px}
-.vp span{display:flex;gap:6px;align-items:center}
+.vp>span{display:flex;gap:6px;align-items:center;min-width:0}
 .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#06101f;flex:none;position:relative}
 .av.s{width:28px;height:28px;font-size:12px}
 .av i{position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;border:2px solid var(--bg2);background:var(--mu)}
@@ -264,7 +264,7 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
 .sb-pill i{width:8px;height:8px;border-radius:50%;background:var(--wa);display:inline-block}
 .sb-pill.ok i{background:var(--ok)}
 .ftab .bd{background:var(--er);color:#fff;border-radius:9px;font-size:11px;padding:0 5px;margin-left:4px}
-.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:13px;background:#000}
+.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:13px;background:#000}
 .tile.scr video{object-fit:contain}
 .tile .tile-z{position:absolute;top:8px;right:8px;z-index:3;background:rgba(0,0,0,.6);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:4px 8px;font-size:12px;font-weight:700;cursor:pointer;backdrop-filter:blur(6px)}
 .tile .tile-z:hover{background:var(--ac)}
@@ -273,7 +273,7 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
 .tile .mute-tag{position:absolute;right:10px;bottom:8px;background:rgba(229,72,77,.85);color:#fff;padding:2px 6px;border-radius:6px;font-size:11px}
 #callbar{display:none;background:color-mix(in srgb,var(--bg0) 92%,var(--ac));border-bottom:1px solid var(--bd);padding:10px 14px;flex-direction:column;gap:10px}
 #callbar.on{display:flex}
-#call-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;max-height:320px;overflow-y:auto}
+#call-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;max-height:62vh;overflow-y:auto}
 @keyframes ringPulse{0%,100%{box-shadow:0 0 0 0 rgba(35,165,90,.55),0 16px 40px rgba(0,0,0,.55)}50%{box-shadow:0 0 0 12px rgba(35,165,90,0),0 16px 40px rgba(0,0,0,.55)}}
 #ring{position:fixed;top:20px;right:20px;z-index:80;background:var(--bg2);border:2px solid var(--ok);border-radius:16px;padding:18px 20px;width:320px;display:none;flex-direction:column;gap:14px;animation:ringPulse 1.4s infinite}
 #ring.on{display:flex}
@@ -303,7 +303,7 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
 #ppop{position:fixed;left:76px;bottom:64px;z-index:65;width:300px;background:var(--bg2);border:1px solid var(--bd);border-radius:16px;overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.55);display:none;flex-direction:column}
 #ppop.on{display:flex}
 .p-ban{height:76px;background:var(--ac);position:relative}
-.p-av{position:absolute;left:16px;bottom:-28px;width:68px;height:68px;border-radius:50%;border:5px solid var(--bg2);background:var(--bg3);display:grid;place-items:center;font-size:26px;font-weight:800;overflow:hidden}
+.p-av{position:absolute;left:16px;bottom:-28px;width:68px;height:68px;border-radius:50%;border:5px solid var(--bg2);background:var(--bg3);display:grid;place-items:center;font-size:26px;font-weight:800;overflow:visible}
 .p-av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .p-body{padding:36px 16px 14px;display:flex;flex-direction:column;gap:8px}
 .p-menu{background:var(--bg0);border:1px solid var(--bd);border-radius:10px;padding:4px;display:flex;flex-direction:column;gap:2px}
@@ -326,32 +326,36 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
 @keyframes kxGlitch{0%,90%,100%{transform:translate(0,0)}92%{transform:translate(-2px,1px)}95%{transform:translate(2px,-1px)}98%{transform:translate(-1px,-1px)}}
 @keyframes kxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes kxFlash{0%,84%,100%{filter:brightness(1)}88%,94%{filter:brightness(1.7)}}
-.av,.p-av{position:relative}
-.deco-ring{position:absolute;inset:-5px;border-radius:50%;pointer-events:none;z-index:2}
-.deco-badge-top{position:absolute;top:-11px;left:50%;transform:translateX(-50%);font-size:15px;line-height:1;pointer-events:none;z-index:3;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7))}
-.av.s .deco-ring{inset:-3px}
-.av.s .deco-badge-top{top:-7px;font-size:10px}
-.deco-fire .deco-ring{border:3px solid transparent;background:conic-gradient(#ff4500,#ffae00,#ff0055,#ff4500) border-box;-webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:kxSpin 1.6s linear infinite;filter:drop-shadow(0 0 8px #ff5500)}
-.deco-gold .deco-ring{border:3px solid #fbbf24;box-shadow:0 0 14px #f59e0b,inset 0 0 8px #fde047;animation:kxPulse 2s ease-in-out infinite}
-.deco-cyber .deco-ring{border:3px dashed #22d3ee;box-shadow:0 0 14px #06b6d4;animation:kxSpin 4s linear infinite}
-.deco-galaxy .deco-ring{border:3px solid transparent;background:conic-gradient(#6366f1,#a855f7,#ec4899,#38bdf8,#6366f1) border-box;-webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:kxSpin 3s linear infinite;filter:drop-shadow(0 0 10px #a855f7)}
-.deco-emerald .deco-ring{border:3px solid #34d399;box-shadow:0 0 15px #10b981;animation:kxPulse 1.8s ease-in-out infinite}
-.deco-catears .deco-ring{border:3px solid #f472b6;box-shadow:0 0 12px #ec4899;animation:kxFloat 2.2s ease-in-out infinite}
-.deco-sakura .deco-ring{border:3px dotted #fbcfe8;box-shadow:0 0 12px #f472b6;animation:kxSpin 6s linear infinite}
-.deco-lightning .deco-ring{border:3px solid #38bdf8;box-shadow:0 0 16px #0ea5e9;animation:kxFlash 2.2s infinite}
-.deco-angel .deco-ring{border:3px solid #fef08a;box-shadow:0 0 16px #fde047;animation:kxFloat 2.5s ease-in-out infinite}
-.deco-devil .deco-ring{border:3px solid #dc2626;box-shadow:0 0 16px #ef4444;animation:kxPulse 1.5s ease-in-out infinite}
-.deco-ice .deco-ring{border:3px solid #bae6fd;box-shadow:0 0 15px #7dd3fc;animation:kxPulse 2.4s ease-in-out infinite}
-.deco-dragon .deco-ring{border:3px solid transparent;background:conic-gradient(#dc2626,#f97316,#111827,#dc2626) border-box;-webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:kxSpin 1.8s linear infinite;filter:drop-shadow(0 0 10px #ef4444)}
-.deco-rainbow .deco-ring{border:3px solid transparent;background:conic-gradient(#ef4444,#f59e0b,#10b981,#3b82f6,#8b5cf6,#ec4899,#ef4444) border-box;-webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:kxSpin 2.2s linear infinite}
-.deco-glitch .deco-ring{border:3px solid #00f5d4;box-shadow:-3px 0 #ff006e,3px 0 #3a86ff;animation:kxGlitch 1.2s infinite}
-.deco-moon .deco-ring{border:3px solid #991b1b;box-shadow:0 0 16px #dc2626;animation:kxPulse 2.6s ease-in-out infinite}
-.deco-heart .deco-ring{border:3px solid #fb7185;box-shadow:0 0 14px #f43f5e;animation:kxPulse 1.1s ease-in-out infinite}
-.deco-toxic .deco-ring{border:3px dashed #84cc16;box-shadow:0 0 14px #65a30d;animation:kxSpin 3.5s linear infinite}
-.deco-starlight .deco-ring{border:3px dotted #fde047;box-shadow:0 0 16px #facc15;animation:kxSpin 5s linear infinite}
-.deco-ink .deco-ring{border:3px solid transparent;background:conic-gradient(#ffffff,#475569,#0f172a,#ffffff) border-box;-webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:kxSpin 2s linear infinite;filter:drop-shadow(0 0 8px #94a3b8)}
-.deco-matrix .deco-ring{border:3px solid #22c55e;box-shadow:0 0 14px #16a34a;animation:kxFlash 1.8s infinite}
-.deco-flame .deco-ring{border:3px solid #f43f5e;box-shadow:0 0 14px #ef4444;animation:kxPulse 1.4s ease-in-out infinite}
+.av,.p-av{position:relative;isolation:isolate}
+.av img,.p-av img{position:relative;z-index:1;border-radius:50%}
+.av i{z-index:3}
+.av .deco-ring,.p-av .deco-ring{position:absolute;top:-4px;left:-4px;right:-4px;bottom:-4px;width:auto;height:auto;border-radius:50%;pointer-events:none;z-index:-1;box-sizing:border-box;transform-origin:50% 50%;display:block}
+.av.s .deco-ring{top:-3px;left:-3px;right:-3px;bottom:-3px}
+.p-av .deco-ring{top:-9px;left:-9px;right:-9px;bottom:-9px}
+.deco-badge-top{position:absolute;top:-11px;left:50%;transform:translateX(-50%);font-size:15px;line-height:1;pointer-events:none;z-index:4;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7))}
+.av.s .deco-badge-top{top:-8px;font-size:10px}
+.deco-fire .deco-ring{border:0;background:conic-gradient(#ff4500,#ffae00,#ff0055,#ff4500);box-shadow:0 0 10px rgba(255,85,0,.75);animation:kxSpin 1.6s linear infinite}
+.deco-gold .deco-ring{border:3px solid #fbbf24;box-shadow:0 0 12px #f59e0b;animation:kxPulse 2s ease-in-out infinite}
+.deco-cyber .deco-ring{border:3px dashed #22d3ee;box-shadow:0 0 12px #06b6d4;animation:kxSpin 4s linear infinite}
+.deco-galaxy .deco-ring{border:0;background:conic-gradient(#6366f1,#a855f7,#ec4899,#38bdf8,#6366f1);box-shadow:0 0 12px rgba(168,85,247,.75);animation:kxSpin 3s linear infinite}
+.deco-emerald .deco-ring{border:3px solid #34d399;box-shadow:0 0 12px #10b981;animation:kxPulse 1.8s ease-in-out infinite}
+.deco-catears .deco-ring{border:3px solid #f472b6;box-shadow:0 0 10px #ec4899;animation:kxFloat 2.2s ease-in-out infinite}
+.deco-sakura .deco-ring{border:3px dotted #fbcfe8;box-shadow:0 0 10px #f472b6;animation:kxSpin 6s linear infinite}
+.deco-lightning .deco-ring{border:3px solid #38bdf8;box-shadow:0 0 14px #0ea5e9;animation:kxFlash 2.2s infinite}
+.deco-angel .deco-ring{border:3px solid #fef08a;box-shadow:0 0 14px #fde047;animation:kxFloat 2.5s ease-in-out infinite}
+.deco-devil .deco-ring{border:3px solid #dc2626;box-shadow:0 0 14px #ef4444;animation:kxPulse 1.5s ease-in-out infinite}
+.deco-ice .deco-ring{border:3px solid #bae6fd;box-shadow:0 0 12px #7dd3fc;animation:kxPulse 2.4s ease-in-out infinite}
+.deco-dragon .deco-ring{border:0;background:conic-gradient(#dc2626,#f97316,#111827,#dc2626);box-shadow:0 0 12px rgba(239,68,68,.75);animation:kxSpin 1.8s linear infinite}
+.deco-rainbow .deco-ring{border:0;background:conic-gradient(#ef4444,#f59e0b,#10b981,#3b82f6,#8b5cf6,#ec4899,#ef4444);animation:kxSpin 2.2s linear infinite}
+.deco-glitch .deco-ring{border:3px solid #00f5d4;box-shadow:-2px 0 #ff006e,2px 0 #3a86ff;animation:kxGlitch 1.2s infinite}
+.deco-moon .deco-ring{border:3px solid #991b1b;box-shadow:0 0 14px #dc2626;animation:kxPulse 2.6s ease-in-out infinite}
+.deco-heart .deco-ring{border:3px solid #fb7185;box-shadow:0 0 12px #f43f5e;animation:kxPulse 1.1s ease-in-out infinite}
+.deco-toxic .deco-ring{border:3px dashed #84cc16;box-shadow:0 0 12px #65a30d;animation:kxSpin 3.5s linear infinite}
+.deco-starlight .deco-ring{border:3px dotted #fde047;box-shadow:0 0 14px #facc15;animation:kxSpin 5s linear infinite}
+.deco-ink .deco-ring{border:0;background:conic-gradient(#ffffff,#475569,#0f172a,#ffffff);box-shadow:0 0 10px rgba(148,163,184,.7);animation:kxSpin 2s linear infinite}
+.deco-matrix .deco-ring{border:3px solid #22c55e;box-shadow:0 0 12px #16a34a;animation:kxFlash 1.8s infinite}
+.deco-flame .deco-ring{border:3px solid #f43f5e;box-shadow:0 0 12px #ef4444;animation:kxPulse 1.4s ease-in-out infinite}
+#rail,#side,#top,#vc,#up,.cat,.ch,.mh,.btn,.ib,.vc-pill-btn{user-select:none;-webkit-user-select:none}
 .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin-top:10px}
 .shop-card{background:var(--bg1);border:1px solid var(--bd);border-radius:12px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;text-align:center;transition:transform .15s,border-color .15s}
 .shop-card:hover{transform:translateY(-2px);border-color:var(--ac)}
@@ -937,7 +941,7 @@ function side(){applyVoicePresence();
       return out;
     })();
   const va=S.voiceAt;$('#vc').style.display=va?'block':'none';
-  if(va)$('#vc').innerHTML=`<div class="vc-top"><span class="vc-st">📶 Voice Connected <span id="vc_ping" style="font-size:11px;font-weight:600;color:var(--ok);opacity:.9">${rtc.pingMs?rtc.pingMs+' ms':''}</span></span><button class="ib" data-vdisc title="Disconnect" style="color:var(--er);width:auto;min-width:30px;height:28px;padding:0 6px;font-size:13px;white-space:nowrap;flex-shrink:0">📞✕</button></div><button class="vc-sub" data-vopen>${E(va.name)} / ${E(va.sv)}</button><div class="vc-acts"><button class="vc-btn ${rtc.camOn?'on':''}" data-vcam title="Turn On Camera">📷</button><button class="vc-btn ${rtc.scrOn?'on':''}" data-vscr title="Share Your Screen">🖥</button><button class="vc-btn" data-vsb title="Open Soundboard">🔊</button><button class="vc-btn ${getUS().lowDataVoice?'on':''}" data-lowdata title="Ultra-Low Data Mode (Save 70% Data)">⚡</button></div>`;
+  if(va)$('#vc').innerHTML=`<div class="vc-top"><span class="vc-st">📶 Voice Connected <span id="vc_ping" style="font-size:11px;font-weight:600;color:var(--ok);opacity:.9">${rtc.pingMs?rtc.pingMs+' ms':''}</span></span><button class="ib" data-vdisc title="Disconnect" style="color:var(--er);width:auto;min-width:30px;height:28px;padding:0 6px;font-size:13px;white-space:nowrap;flex-shrink:0">📞✕</button></div><button class="vc-sub" data-vopen>${E(va.name)} / ${E(va.sv)}</button><div class="vc-acts"><button class="vc-btn ${rtc.camOn?'on':''}" data-vcam title="Turn On Camera">📷</button><button class="vc-btn ${rtc.scrOn?'on':''}" data-vscr title="Share Your Screen">🖥</button><button class="vc-btn" data-vsb title="Open Soundboard">🔊</button><button class="vc-btn ${getUS().lowDataVoice?'on':''}" data-lowdata title="Ultra-Low Data Mode (Save 70% Data)">⚡</button><button class="vc-btn" onclick="openLiveBitrateModal()" title="Live Bitrate & FPS (${(_liveCfg.kbps/1000).toFixed(1)} Mbps)">📶</button></div>`;
   const _upEl=$('#up');if(_upEl){_upEl.className=S.me.nameplate?('np-fx np-'+S.me.nameplate):''}
   $('#up').innerHTML=`<button data-ppop style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-align:left" title="Profile">${av(S.me.name,'',S.me.id)}<div class="nm"><b>${E(S.me.name)}</b><small ${S.voiceAt?'style="color:var(--ok);font-weight:600"':''}>${S.voiceAt?'🔊 In voice':E((()=>{const g=parseGameAct(S.me.activity);return g?'Playing '+g.name:(S.me.activity||(S.me.username?'@'+S.me.username:S.me.status))})())}</small></div></button><button class="ib ${S.mute?'off':''}" data-mute title="Mute">🎙</button><button class="ib ${S.deaf?'off':''}" data-deaf title="Deafen">🎧</button><button class="ib" data-set title="Edit Profile & Settings">⚙</button>`;
 }
@@ -1848,8 +1852,9 @@ async function replaceVideoTrack(newTrack){
       try{
         const prm=pc._vSender.getParameters();
         if(!prm.encodings||!prm.encodings.length)prm.encodings=[{}];
-        prm.encodings[0].maxBitrate=4000000;
-        prm.encodings[0].maxFramerate=30;
+        prm.encodings[0].maxBitrate=_liveCfg.kbps*1000;
+        prm.encodings[0].maxFramerate=_liveCfg.fps;
+        prm.degradationPreference='maintain-framerate';
         await pc._vSender.setParameters(prm);
       }catch(e){}
     }
@@ -1891,7 +1896,7 @@ async function startScreenWith(sourceId,qual){
   try{
     if(window.electronAPI&&sourceId)await window.electronAPI.selectScreenSource(sourceId);
     const hd=qual==='hd';
-    const ds=await navigator.mediaDevices.getDisplayMedia({video:{width:{ideal:hd?1920:1280},height:{ideal:hd?1080:720},frameRate:{ideal:hd?60:30}},audio:false});
+    const ds=await navigator.mediaDevices.getDisplayMedia({video:{width:{ideal:hd?1920:1280},height:{ideal:hd?1080:720},frameRate:{ideal:_liveCfg.fps||(hd?60:30),max:60}},audio:false});
     rtc.scrStream=ds;
     rtc.scrOn=true;rtc.camOn=false;
     const vt=ds.getVideoTracks()[0];
@@ -1909,42 +1914,108 @@ function renderScreenPicker(){
   <div class="scr-foot">
     <div><small style="color:var(--mu);display:block">${scrQual==='hd'?'Crisper video · 1080p · 60fps':'Smoother video · 720p · 30fps'}</small></div>
     <div style="display:flex;align-items:center;gap:10px">
-      <div class="scr-q"><button class="${scrQual==='sd'?'on':''}" data-squal="sd">SD</button><button class="${scrQual==='hd'?'on':''}" data-squal="hd">HD</button></div>
+      <button type="button" class="btn g" style="padding:5px 9px;font-size:12px" onclick="openLiveBitrateModal()">📶 ${(_liveCfg.kbps/1000).toFixed(1)} Mbps · ${_liveCfg.fps}fps</button><div class="scr-q"><button class="${scrQual==='sd'?'on':''}" data-squal="sd">SD</button><button class="${scrQual==='hd'?'on':''}" data-squal="hd">HD</button></div>
       <button class="btn g" data-cl>Cancel</button>
       <button class="btn" data-sgolive ${!scrSel?'disabled':''}>Go Live</button>
     </div>
   </div>`;
   $('#ov').style.display='grid';
 }
-let _natScrCanvas=null,_natScrCtx=null,_natScrImg=null,_natScrBusy=false,_natScrKeep=null;
+
+let _liveCfg=(()=>{try{const c=JSON.parse(localStorage.getItem('kx_live_cfg')||'{}');return {kbps:Math.max(500,Math.min(12000,Number(c.kbps)||4000)),fps:Math.max(15,Math.min(60,Number(c.fps)||30))}}catch(e){return {kbps:4000,fps:30}}})();
+function saveLiveCfg(){try{localStorage.setItem('kx_live_cfg',JSON.stringify(_liveCfg))}catch(e){}}
+function liveJpgQ(){const k=_liveCfg.kbps;if(k<=1200)return 58;if(k<=2500)return 68;if(k<=4500)return 78;if(k<=7000)return 85;return 90}
+async function applyLiveVideoParams(){
+  const maxBitrate=_liveCfg.kbps*1000;
+  const maxFramerate=_liveCfg.fps;
+  if(window.KovexScreen&&window.KovexScreen.setQuality){
+    try{window.KovexScreen.setQuality(maxFramerate,liveJpgQ())}catch(e){}
+  }
+  for(const pid of Object.keys(rtc.pcs||{})){
+    const pc=rtc.pcs[pid];
+    const sender=pc._vSender||pc.getSenders().find(s=>s.track&&s.track.kind==='video');
+    if(sender&&sender.getParameters&&sender.setParameters){
+      try{
+        const prm=sender.getParameters();
+        if(!prm.encodings||!prm.encodings.length)prm.encodings=[{}];
+        prm.encodings[0].maxBitrate=maxBitrate;
+        prm.encodings[0].maxFramerate=maxFramerate;
+        prm.degradationPreference='maintain-framerate';
+        await sender.setParameters(prm);
+      }catch(e){}
+    }
+  }
+}
+function openLiveBitrateModal(){
+  const mb=(_liveCfg.kbps/1000).toFixed(1);
+  modal(`<h3>⚡ Live Bitrate &amp; Quality</h3>
+    <p style="color:var(--mu);font-size:12.5px">Adjust live video bitrate &amp; FPS anytime without stopping your stream:</p>
+    <label style="display:flex;justify-content:space-between;align-items:center"><span>Video Bitrate</span><b id="br_lbl" style="color:var(--ac2)">${mb} Mbps (${_liveCfg.kbps} kbps)</b></label>
+    <input type="range" id="br_rng" min="500" max="12000" step="250" value="${_liveCfg.kbps}" style="width:100%;accent-color:var(--ac2)" oninput="document.getElementById('br_lbl').textContent=(this.value/1000).toFixed(1)+' Mbps ('+this.value+' kbps)'">
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px">
+      ${[1000,2500,4000,6000,8000,12000].map(k=>`<button type="button" class="btn g" style="padding:4px 9px;font-size:11.5px" onclick="document.getElementById('br_rng').value=${k};document.getElementById('br_lbl').textContent='${(k/1000).toFixed(1)} Mbps (${k} kbps)'">${k>=1000?(k/1000)+' Mbps':k+'k'}</button>`).join('')}
+    </div>
+    <label>Frame Rate (FPS)</label>
+    <select id="br_fps" style="width:100%">
+      <option value="24" ${_liveCfg.fps===24?'selected':''}>24 fps (Battery / Low Data)</option>
+      <option value="30" ${_liveCfg.fps===30?'selected':''}>30 fps (Smooth · Recommended)</option>
+      <option value="60" ${_liveCfg.fps===60?'selected':''}>60 fps (Ultra Smooth · Fast Net)</option>
+    </select>
+    <div class="acts"><button class="btn g" data-cl>Cancel</button><button class="btn" id="br_apply">Apply Live</button></div>`);
+  setTimeout(()=>{
+    const b=document.getElementById('br_apply');
+    if(b)b.onclick=async()=>{
+      _liveCfg.kbps=Math.max(500,Math.min(12000,Number(document.getElementById('br_rng').value)||4000));
+      _liveCfg.fps=Math.max(15,Math.min(60,Number(document.getElementById('br_fps').value)||30));
+      saveLiveCfg();
+      await applyLiveVideoParams();
+      $('#ov').style.display='none';
+      if(typeof showToast==='function')showToast('⚡ Live set to '+(_liveCfg.kbps/1000).toFixed(1)+' Mbps · '+_liveCfg.fps+' fps');
+    };
+  },30);
+}
+let _natScrCanvas=null,_natScrCtx=null,_natScrImg=null,_natScrBusy=false,_natScrKeep=null,_natLastFrameMs=0,_natLastImgOk=false,_natTick=0;
 window.__onNativeScreenStarted=async()=>{
   try{
-    if(!_natScrCanvas){_natScrCanvas=document.createElement('canvas');_natScrCanvas.width=540;_natScrCanvas.height=960;_natScrCtx=_natScrCanvas.getContext('2d')}
+    if(!_natScrCanvas){_natScrCanvas=document.createElement('canvas');_natScrCanvas.width=720;_natScrCanvas.height=1280;_natScrCtx=_natScrCanvas.getContext('2d')}
     if(!_natScrImg){
       _natScrImg=new Image();
       _natScrImg.onload=()=>{
         if(_natScrCanvas.width!==_natScrImg.width||_natScrCanvas.height!==_natScrImg.height){_natScrCanvas.width=_natScrImg.width;_natScrCanvas.height=_natScrImg.height}
         _natScrCtx.drawImage(_natScrImg,0,0);
+        _natLastImgOk=true;_natLastFrameMs=Date.now();
         try{const vt=rtc.scrStream&&rtc.scrStream.getVideoTracks()[0];if(vt&&vt.requestFrame)vt.requestFrame()}catch(e){}
         _natScrBusy=false;
       };
       _natScrImg.onerror=()=>{_natScrBusy=false};
     }
     _natScrCtx.fillStyle='#000';_natScrCtx.fillRect(0,0,_natScrCanvas.width,_natScrCanvas.height);
-    const ds=_natScrCanvas.captureStream(20);
-    rtc.scrStream=ds;rtc.scrOn=true;rtc.camOn=false;
+    const ds=_natScrCanvas.captureStream(_liveCfg.fps||30);
+    rtc.scrStream=ds;rtc.scrOn=true;rtc.camOn=false;_natLastFrameMs=Date.now();_natScrBusy=false;
     const vt=ds.getVideoTracks()[0];
     if(vt){if('contentHint' in vt)vt.contentHint='motion';vt.onended=()=>stopScreen();await replaceVideoTrack(vt)}
+    await applyLiveVideoParams();
     if(_natScrKeep)clearInterval(_natScrKeep);
     _natScrKeep=setInterval(()=>{
       if(!rtc.scrOn||!_natScrCtx)return;
+      const now=Date.now();
+      if(_natScrBusy&&now-_natLastFrameMs>900)_natScrBusy=false;
+      if(_natLastImgOk&&now-_natLastFrameMs>220){
+        try{
+          _natScrCtx.drawImage(_natScrImg,0,0);
+          _natTick=(_natTick+1)&1;
+          _natScrCtx.fillStyle=_natTick?'rgba(255,255,255,0.01)':'rgba(0,0,0,0.01)';
+          _natScrCtx.fillRect(0,0,1,1);
+        }catch(e){}
+      }
       try{const t=rtc.scrStream&&rtc.scrStream.getVideoTracks()[0];if(t&&t.requestFrame)t.requestFrame()}catch(e){}
-    },120);
-    showToast('📱 Live Screen Share started!');
+    },180);
+    showToast('📱 Live Screen Share started ('+(_liveCfg.kbps/1000).toFixed(1)+' Mbps · '+_liveCfg.fps+' fps)');
   }catch(e){alert('Screen share error: '+e.message)}
 };
 window.__onNativeScreenFrame=b64=>{
-  if(!rtc.scrOn||!_natScrCtx||!_natScrImg||_natScrBusy)return;
+  if(!rtc.scrOn||!_natScrCtx||!_natScrImg)return;
+  if(_natScrBusy&&Date.now()-_natLastFrameMs<800)return;
   _natScrBusy=true;
   _natScrImg.src='data:image/jpeg;base64,'+b64;
 };
@@ -1964,9 +2035,18 @@ async function toggleScreen(){
         <button class="btn g" data-mobscr="2160">💎 4K (Ultra HD)</button>
         <button class="btn g" style="grid-column:1/-1" data-mobscr="2880">🚀 8K (Max Ultra)</button>
       </div>
+      <div style="margin:8px 0;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg0)">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Bitrate</span><b id="mbr_lbl" style="color:var(--ac2)">${(_liveCfg.kbps/1000).toFixed(1)} Mbps</b></div>
+        <input type="range" min="500" max="12000" step="250" value="${_liveCfg.kbps}" style="width:100%;accent-color:var(--ac2)" oninput="_liveCfg.kbps=Number(this.value);saveLiveCfg();document.getElementById('mbr_lbl').textContent=(this.value/1000).toFixed(1)+' Mbps'">
+        <div style="display:flex;gap:6px;margin-top:6px">
+          <button type="button" class="btn g" style="flex:1;padding:4px;font-size:11px" onclick="_liveCfg.fps=24;saveLiveCfg()">24 fps</button>
+          <button type="button" class="btn g" style="flex:1;padding:4px;font-size:11px" onclick="_liveCfg.fps=30;saveLiveCfg()">30 fps</button>
+          <button type="button" class="btn g" style="flex:1;padding:4px;font-size:11px" onclick="_liveCfg.fps=60;saveLiveCfg()">60 fps</button>
+        </div>
+      </div>
       <div class="acts"><button class="btn g" data-cl>Cancel</button></div>`);
   }
-  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.4 APK to use Android Screen Share!');return}
+  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.7 APK to use Android Screen Share!');return}
   if(window.electronAPI&&window.electronAPI.getScreenSources){
     try{
       scrSources=await window.electronAPI.getScreenSources();
@@ -4996,7 +5076,7 @@ async function syncCoinKeyPin(){
 if(d.mobscr){
     const w=Number(d.mobscr)||1080;
     closeM();
-    if(window.KovexScreen&&window.KovexScreen.startWith){window.KovexScreen.startWith(w,24)}
+    if(window.KovexScreen&&window.KovexScreen.startWithQuality){window.KovexScreen.startWithQuality(w,_liveCfg.fps,liveJpgQ())}else if(window.KovexScreen&&window.KovexScreen.startWith){window.KovexScreen.startWith(w,_liveCfg.fps)}
     else if(window.KovexScreen&&window.KovexScreen.start){window.KovexScreen.start()}
     return;
   }
