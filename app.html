@@ -2149,7 +2149,7 @@ async function toggleScreen(){
       </div>
       <div class="acts"><button class="btn g" data-cl>Cancel</button></div>`);
   }
-  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.14 APK to use Android Screen Share!');return}
+  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.16 APK to use Android Screen Share!');return}
   if(window.electronAPI&&window.electronAPI.getScreenSources){
     try{
       scrSources=await window.electronAPI.getScreenSources();
@@ -5757,4 +5757,195 @@ document.addEventListener('touchend',e=>{
     else if(dx<0)document.body.classList.remove('nv');
   }
 },{passive:true});
+
+/* === KOVEXCHAT IN-APP AUTO-UPDATER (v2.0.16) === */
+(function(){
+  const KOVEX_APP_VERSION = '2.0.16';
+  const KOVEX_UPDATE_REPO = 'lakiyalive/VortexChat';
+  window.KOVEX_APP_VERSION = KOVEX_APP_VERSION;
+
+  function cmpVer(a, b) {
+    const pa = String(a || '').replace(/^[^0-9]*/, '').split('.').map(x => parseInt(x, 10) || 0);
+    const pb = String(b || '').replace(/^[^0-9]*/, '').split('.').map(x => parseInt(x, 10) || 0);
+    for (let i = 0; i < 3; i++) {
+      if ((pa[i] || 0) > (pb[i] || 0)) return 1;
+      if ((pa[i] || 0) < (pb[i] || 0)) return -1;
+    }
+    return 0;
+  }
+
+  function ensureUpdateUI() {
+    if (document.getElementById('kx-upd-overlay')) return;
+    const style = document.createElement('style');
+    style.textContent = `
+      #kx-upd-overlay {
+        position: fixed; inset: 0; z-index: 99999; display: none;
+        align-items: center; justify-content: center;
+        background: rgba(6, 9, 16, 0.78); backdrop-filter: blur(8px);
+        font-family: 'Segoe UI', system-ui, sans-serif;
+      }
+      #kx-upd-overlay.show { display: flex; }
+      #kx-upd-card {
+        width: 92%; max-width: 420px; border-radius: 16px; padding: 22px;
+        background: #131722; border: 1px solid rgba(56,189,248,0.4);
+        box-shadow: 0 24px 60px rgba(0,0,0,0.65); color: #f1f5f9;
+      }
+      #kx-upd-card h3 { margin: 0 0 6px; font-size: 18px; font-weight: 800; }
+      #kx-upd-ver { font-size: 12px; color: #38bdf8; font-weight: 700; margin-bottom: 10px; }
+      #kx-upd-notes {
+        font-size: 12px; color: #94a3b8; background: #0b0e16; border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 10px; padding: 10px; max-height: 120px; overflow-y: auto; white-space: pre-wrap; margin-bottom: 14px;
+      }
+      #kx-upd-bar-wrap { display: none; margin-bottom: 12px; }
+      #kx-upd-bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; }
+      #kx-upd-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #a855f7); transition: width 0.15s; }
+      #kx-upd-pct { font-size: 11px; color: #cbd5e1; margin-top: 5px; text-align: right; font-weight: 700; }
+      #kx-upd-btns { display: flex; gap: 10px; justify-content: flex-end; }
+      .kx-ubtn { border: none; border-radius: 9px; padding: 9px 16px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+      .kx-ubtn-pri { background: linear-gradient(135deg, #38bdf8, #8b5cf6); color: #050810; }
+      .kx-ubtn-sec { background: #232a3b; color: #cbd5e1; }
+      #kx-upd-toast {
+        position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+        background: #131722; border: 1px solid #38bdf8; color: #fff; padding: 8px 16px;
+        border-radius: 99px; font-size: 12px; font-weight: 700; z-index: 100000;
+        opacity: 0; pointer-events: none; transition: opacity 0.2s;
+      }
+      #kx-upd-toast.show { opacity: 1; }
+    `;
+    document.head.appendChild(style);
+
+    const ov = document.createElement('div');
+    ov.id = 'kx-upd-overlay';
+    ov.innerHTML = `
+      <div id="kx-upd-card">
+        <h3>Update Available!</h3>
+        <div id="kx-upd-ver"></div>
+        <div id="kx-upd-notes"></div>
+        <div id="kx-upd-bar-wrap">
+          <div id="kx-upd-bar"><div id="kx-upd-fill"></div></div>
+          <div id="kx-upd-pct">Downloading 0%</div>
+        </div>
+        <div id="kx-upd-btns">
+          <button class="kx-ubtn kx-ubtn-sec" id="kx-upd-later">Later</button>
+          <button class="kx-ubtn kx-ubtn-pri" id="kx-upd-go">Update Now</button>
+        </div>
+      </div>`;
+    document.body.appendChild(ov);
+
+    const toast = document.createElement('div');
+    toast.id = 'kx-upd-toast';
+    document.body.appendChild(toast);
+
+    document.getElementById('kx-upd-later').onclick = () => ov.classList.remove('show');
+  }
+
+  function showUpdToast(msg) {
+    ensureUpdateUI();
+    const t = document.getElementById('kx-upd-toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showUpdToast._t);
+    showUpdToast._t = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  async function checkUpdate(manual) {
+    ensureUpdateUI();
+    let info = null;
+    try {
+      if (window.electronAPI && typeof window.electronAPI.checkUpdate === 'function') {
+        info = await window.electronAPI.checkUpdate();
+      } else {
+        const res = await fetch('https://api.github.com/repos/' + KOVEX_UPDATE_REPO + '/releases/latest');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rel = await res.json();
+        const latestVersion = String(rel.tag_name || rel.name || '').replace(/^[^0-9]*/, '');
+        const assets = Array.isArray(rel.assets) ? rel.assets : [];
+        const exe = assets.find(a => /setup.*\.exe$/i.test(a.name)) || assets.find(a => /\.exe$/i.test(a.name));
+        const apk = assets.find(a => /\.apk$/i.test(a.name));
+        info = {
+          ok: true,
+          hasUpdate: Boolean(latestVersion && cmpVer(latestVersion, KOVEX_APP_VERSION) > 0),
+          currentVersion: KOVEX_APP_VERSION,
+          latestVersion: latestVersion || KOVEX_APP_VERSION,
+          notes: String(rel.body || 'Bug fixes and performance improvements.').slice(0, 600),
+          exeUrl: exe ? exe.browser_download_url : '',
+          apkUrl: apk ? apk.browser_download_url : '',
+          htmlUrl: rel.html_url || ('https://github.com/' + KOVEX_UPDATE_REPO + '/releases')
+        };
+      }
+    } catch (err) {
+      if (manual) showUpdToast('Could not check updates right now.');
+      return;
+    }
+
+    if (!info || !info.ok) {
+      if (manual) showUpdToast('Update check failed.');
+      return;
+    }
+    if (!info.hasUpdate) {
+      if (manual) showUpdToast('You are on the latest version (v' + info.currentVersion + ')');
+      return;
+    }
+
+    const ov = document.getElementById('kx-upd-overlay');
+    document.getElementById('kx-upd-ver').textContent = 'v' + info.currentVersion + '  ->  v' + info.latestVersion;
+    document.getElementById('kx-upd-notes').textContent = info.notes || 'Improvements and bug fixes.';
+    const barWrap = document.getElementById('kx-upd-bar-wrap');
+    const fill = document.getElementById('kx-upd-fill');
+    const pctEl = document.getElementById('kx-upd-pct');
+    const goBtn = document.getElementById('kx-upd-go');
+    const laterBtn = document.getElementById('kx-upd-later');
+    barWrap.style.display = 'none';
+    fill.style.width = '0%';
+    goBtn.disabled = false;
+    laterBtn.disabled = false;
+    goBtn.textContent = 'Update Now';
+
+    goBtn.onclick = async () => {
+      const isPC = Boolean(window.electronAPI && window.electronAPI.isDesktop);
+      const isAndroidNative = Boolean(window.KovexNative && typeof window.KovexNative.installApk === 'function');
+      const url = isPC ? (info.exeUrl || info.htmlUrl) : (info.apkUrl || info.htmlUrl);
+
+      if (isPC && typeof window.electronAPI.installUpdate === 'function') {
+        goBtn.disabled = true; laterBtn.disabled = true;
+        goBtn.textContent = 'Downloading...';
+        barWrap.style.display = 'block';
+        const unsub = window.electronAPI.onUpdateProgress ? window.electronAPI.onUpdateProgress((pct) => {
+          fill.style.width = pct + '%';
+          pctEl.textContent = pct >= 100 ? 'Launching installer...' : ('Downloading ' + pct + '%');
+        }) : null;
+        await window.electronAPI.installUpdate(url);
+        if (unsub) unsub();
+      } else if (isAndroidNative && info.apkUrl) {
+        goBtn.disabled = true; laterBtn.disabled = true;
+        goBtn.textContent = 'Downloading...';
+        barWrap.style.display = 'block';
+        window.__onNativeUpdProg = (pct) => {
+          const p = Math.max(0, Math.min(100, Number(pct) || 0));
+          fill.style.width = p + '%';
+          pctEl.textContent = p >= 100 ? 'Opening Android Installer...' : ('Downloading ' + p + '%');
+          if (p >= 100) {
+            goBtn.disabled = false; laterBtn.disabled = false;
+            goBtn.textContent = 'Install Again';
+          }
+        };
+        window.__onNativeUpdErr = (msg) => {
+          showUpdToast('Update error: ' + (msg || 'Failed'));
+          goBtn.disabled = false; laterBtn.disabled = false;
+          goBtn.textContent = 'Retry';
+        };
+        window.KovexNative.installApk(info.apkUrl);
+      } else {
+        window.open(url, '_blank');
+        ov.classList.remove('show');
+      }
+    };
+
+    ov.classList.add('show');
+  }
+
+  window.kovexCheckUpdate = checkUpdate;
+  setTimeout(() => checkUpdate(false), 6000);
+})();
+
 </script></body></html>
