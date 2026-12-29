@@ -2150,7 +2150,7 @@ async function toggleScreen(){
       </div>
       <div class="acts"><button class="btn g" data-cl>Cancel</button></div>`);
   }
-  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.18 APK to use Android Screen Share!');return}
+  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.19 APK to use Android Screen Share!');return}
   if(window.electronAPI&&window.electronAPI.getScreenSources){
     try{
       scrSources=await window.electronAPI.getScreenSources();
@@ -5761,9 +5761,9 @@ document.addEventListener('touchend',e=>{
   }
 },{passive:true});
 
-/* === KOVEXCHAT IN-APP AUTO-UPDATER (v2.0.18) === */
+/* === KOVEXCHAT IN-APP AUTO-UPDATER (v2.0.19) === */
 (function(){
-  const KOVEX_APP_VERSION = '2.0.18';
+  const KOVEX_APP_VERSION = '2.0.19';
   const KOVEX_UPDATE_REPO = 'lakiyalive/VortexChat';
   window.KOVEX_APP_VERSION = KOVEX_APP_VERSION;
 
@@ -5952,7 +5952,7 @@ document.addEventListener('touchend',e=>{
 })();
 
 
-/* === KOVEXCHAT GOOGLE OAUTH LOGIN (v2.0.18) === */
+/* === KOVEXCHAT GOOGLE OAUTH LOGIN (v2.0.19) === */
 (function(){
   const OAUTH_REDIRECT = 'com.kovexchat.live://auth/callback';
 
@@ -6008,7 +6008,7 @@ document.addEventListener('touchend',e=>{
     if(!initSb()){ openSbConfig(); return showErr('Please configure your Supabase URL & Key first.'); }
     const isElectron = !!(window.electronAPI && window.electronAPI.googleOAuth);
     const isAndroidNative = !!(window.KovexNative && window.KovexNative.openExternalUrl);
-    const redirectTo = (isElectron || isAndroidNative) ? OAUTH_REDIRECT : (window.location.origin + window.location.pathname);
+    const redirectTo = isElectron ? 'http://127.0.0.1:47891/auth/callback' : (isAndroidNative ? OAUTH_REDIRECT : (window.location.origin + window.location.pathname));
 
     if(btn){
       btn.disabled = true;
@@ -6031,7 +6031,7 @@ document.addEventListener('touchend',e=>{
       }
 
       if(isElectron){
-        const res = await window.electronAPI.googleOAuth(data.url, OAUTH_REDIRECT);
+        const res = await window.electronAPI.googleOAuth(data.url, redirectTo);
         if(!res || !res.ok){
           if(res && res.error && res.error !== 'Sign-in window closed.') throw new Error(res.error);
           return;
