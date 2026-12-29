@@ -2150,7 +2150,7 @@ async function toggleScreen(){
       </div>
       <div class="acts"><button class="btn g" data-cl>Cancel</button></div>`);
   }
-  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.19 APK to use Android Screen Share!');return}
+  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.20 APK to use Android Screen Share!');return}
   if(window.electronAPI&&window.electronAPI.getScreenSources){
     try{
       scrSources=await window.electronAPI.getScreenSources();
@@ -4195,7 +4195,7 @@ function renderAuth(){
   <div class="auth-brand">${LG(48)}<h1>KovexChat</h1><p>${reg?'Create your account with Gmail OTP':'Sign in with Gmail + OTP verification'}</p>
   <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:4px">
     ${ok?'':`<button type="button" class="sb-pill" data-sbcfg><i></i>Configure Supabase</button>`}
-    <button type="button" class="sb-pill" id="otpcfg" style="border-color:${hasOtp?'#23a55a':'#e9a40c'};color:${hasOtp?'#23a55a':'#e9a40c'}">🔐 ${hasOtp?'Gmail OTP Active':'Set OTP Server'}</button>
+    <button type="button" class="sb-pill" id="otpcfg" style="display:none;border-color:${hasOtp?'#23a55a':'#e9a40c'};color:${hasOtp?'#23a55a':'#e9a40c'}">🔐 ${hasOtp?'Gmail OTP Active':'Set OTP Server'}</button>
   </div></div>
   <div class="auth-tabs"><button type="button" class="${!reg?'on':''}" data-am="login">Sign in</button><button type="button" class="${reg?'on':''}" data-am="register">Create account</button></div>
   <div class="auth-err" id="aerr"></div>
@@ -5761,9 +5761,9 @@ document.addEventListener('touchend',e=>{
   }
 },{passive:true});
 
-/* === KOVEXCHAT IN-APP AUTO-UPDATER (v2.0.19) === */
+/* === KOVEXCHAT IN-APP AUTO-UPDATER (v2.0.20) === */
 (function(){
-  const KOVEX_APP_VERSION = '2.0.19';
+  const KOVEX_APP_VERSION = '2.0.20';
   const KOVEX_UPDATE_REPO = 'lakiyalive/VortexChat';
   window.KOVEX_APP_VERSION = KOVEX_APP_VERSION;
 
@@ -5952,7 +5952,7 @@ document.addEventListener('touchend',e=>{
 })();
 
 
-/* === KOVEXCHAT GOOGLE OAUTH LOGIN (v2.0.19) === */
+/* === KOVEXCHAT GOOGLE OAUTH LOGIN (v2.0.20) === */
 (function(){
   const OAUTH_REDIRECT = 'com.kovexchat.live://auth/callback';
 
@@ -5977,14 +5977,48 @@ document.addEventListener('touchend',e=>{
       if(accessToken && refreshToken){
         const {data, error} = await sb.auth.setSession({access_token: accessToken, refresh_token: refreshToken});
         if(error){ if(errCb) errCb(error.message); return false; }
-        if(data && data.user){ await enterApp(data.user); return true; }
+        if(data && data.user){
+          if(getOtpUrl && getOtpUrl()){
+            try{
+              const email = String(data.user.email || '').trim().toLowerCase();
+              if(!email) throw new Error('Google account did not return an email address.');
+              const res = await sendGmailOtp(email, 'login');
+              _otpState = {mode:'login', email, pw:'', token:res.token, slot:res.senderSlot, sentAt:Date.now(), user:data.user};
+              renderAuth();
+              return true;
+            }catch(otpEx){
+              try{ await sb.auth.signOut(); }catch(_e){}
+              if(errCb) errCb(otpEx && otpEx.message ? otpEx.message : 'Failed to send Gmail OTP.');
+              return false;
+            }
+          }
+          await enterApp(data.user);
+          return true;
+        }
       }
 
       const code = queryParams.get('code');
       if(code){
         const {data, error} = await sb.auth.exchangeCodeForSession(code);
         if(error){ if(errCb) errCb(error.message); return false; }
-        if(data && data.user){ await enterApp(data.user); return true; }
+        if(data && data.user){
+          if(getOtpUrl && getOtpUrl()){
+            try{
+              const email = String(data.user.email || '').trim().toLowerCase();
+              if(!email) throw new Error('Google account did not return an email address.');
+              const res = await sendGmailOtp(email, 'login');
+              _otpState = {mode:'login', email, pw:'', token:res.token, slot:res.senderSlot, sentAt:Date.now(), user:data.user};
+              renderAuth();
+              return true;
+            }catch(otpEx){
+              try{ await sb.auth.signOut(); }catch(_e){}
+              if(errCb) errCb(otpEx && otpEx.message ? otpEx.message : 'Failed to send Gmail OTP.');
+              return false;
+            }
+          }
+          await enterApp(data.user);
+          return true;
+        }
       }
       return false;
     }catch(ex){
