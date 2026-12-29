@@ -218,6 +218,7 @@ code{background:var(--bg0);padding:1px 5px;border-radius:4px}
 .pw-wrap input{width:100%;padding-right:38px}
 .pw-wrap button{position:absolute;right:6px;width:28px;height:28px;border-radius:6px;display:grid;place-items:center;color:var(--mu)}
 .pw-wrap button:hover{background:var(--hv);color:var(--tx)}
+.auth-or{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.auth-or::before,.auth-or::after{content:'';flex:1;height:1px;background:var(--bd)}.btn-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:11px 14px;border-radius:10px;background:#fff;color:#1f1f1f;border:1px solid rgba(255,255,255,.18);font-weight:700;font-size:14px;cursor:pointer;transition:transform .12s,box-shadow .15s,background .15s;box-shadow:0 2px 10px rgba(0,0,0,.18)}.btn-google:hover{background:#f3f4f6;transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.28)}.btn-google:active{transform:translateY(0)}.btn-google:disabled{opacity:.6;cursor:not-allowed;transform:none}
 .auth-err{display:none;color:var(--er);background:color-mix(in srgb,var(--er) 12%,transparent);border:1px solid color-mix(in srgb,var(--er) 35%,transparent);padding:8px 10px;border-radius:8px;font-size:13px}
 .auth-row{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--mu)}
 .auth-row label{display:flex;align-items:center;gap:6px;cursor:pointer}
@@ -2149,7 +2150,7 @@ async function toggleScreen(){
       </div>
       <div class="acts"><button class="btn g" data-cl>Cancel</button></div>`);
   }
-  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.16 APK to use Android Screen Share!');return}
+  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.17 APK to use Android Screen Share!');return}
   if(window.electronAPI&&window.electronAPI.getScreenSources){
     try{
       scrSources=await window.electronAPI.getScreenSources();
@@ -2808,12 +2809,12 @@ async function enterApp(user){
   curUser=user;
   const meta=user.user_metadata||{};
   const{data:profRow}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
-  const name=(profRow&&profRow.display_name)||meta.display_name||user.email.split('@')[0];
+  const name=(profRow&&profRow.display_name)||meta.display_name||meta.full_name||meta.name||user.email.split('@')[0];
   const username=(profRow&&profRow.username)||meta.username||user.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_.]/g,'');
   const color=(profRow&&profRow.color)||meta.color||'#38bdf8';
-  const{error:uerr}=await sb.from('profiles').upsert({id:user.id,email:user.email,username,display_name:name,color,status:'online',updated_at:new Date().toISOString()});
+  const _gAv=(profRow&&profRow.avatar_url)||meta.avatar_url||meta.picture||'';const _profPayload={id:user.id,email:user.email,username,display_name:name,color,status:'online',updated_at:new Date().toISOString()};if(_gAv&&!(profRow&&profRow.avatar_url))_profPayload.avatar_url=_gAv;const{error:uerr}=await sb.from('profiles').upsert(_profPayload);
   if(uerr){await sb.from('profiles').upsert({id:user.id,email:user.email,username:username+'_'+user.id.slice(0,4),display_name:name,color,status:'online',updated_at:new Date().toISOString()})}
-  const _bc=parseBannerCfg(profRow&&profRow.banner_color);S.me={id:user.id,username,name,color,status:'online',avatar:(profRow&&profRow.avatar_url)||'',banner:_bc.banner,deco:_bc.deco,bannerImg:_bc.bannerImg,nameplate:_bc.nameplate,profEffect:_bc.profEffect,bio:(profRow&&profRow.bio)||'',activity:(profRow&&profRow.activity)||''};
+  const _bc=parseBannerCfg(profRow&&profRow.banner_color);S.me={id:user.id,username,name,color,status:'online',avatar:(profRow&&profRow.avatar_url)||meta.avatar_url||meta.picture||'',banner:_bc.banner,deco:_bc.deco,bannerImg:_bc.bannerImg,nameplate:_bc.nameplate,profEffect:_bc.profEffect,bio:(profRow&&profRow.bio)||'',activity:(profRow&&profRow.activity)||''};
   S.sv=[{id:'home',name:'Direct messages',ch:[]}];
   S.cur=['home',''];
   await Promise.all([syncFriendsAndDMs(),syncServers()]);
@@ -4144,6 +4145,7 @@ function renderAuth(){
     el.innerHTML=`<form class="auth-card" id="otpf" novalidate>
       <div class="auth-brand">${LG(48)}<h1>Verify Gmail OTP</h1><p>We sent a 6-digit code to <b>${E(st.email)}</b>${st.slot?' (Sender #'+st.slot+')':''}</p></div>
       <div class="auth-err" id="aerr"></div>
+  <button type="button" class="btn-google" id="agoogle"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59a14.5 14.5 0 0 1 0-9.18l-7.98-6.19a24.0 24.0 0 0 0 0 21.56l7.98-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button><div class="auth-or">OR</div>
       <div class="auth-field"><label for="otp_code">6-Digit OTP Code</label><input id="otp_code" type="text" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code" style="font-size:22px;font-weight:800;letter-spacing:8px;text-align:center"></div>
       <button class="btn auth-sub" type="submit" id="otp_go">${isReg?'Verify & Create Account':'Verify & Sign In'}</button>
       <div style="display:flex;gap:8px;margin-top:10px">
@@ -4211,6 +4213,7 @@ function renderAuth(){
   el.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{authCol=b.dataset.ac;el.querySelectorAll('[data-ac]').forEach(x=>x.classList.toggle('on',x===b))});
   const sbb=el.querySelector('[data-sbcfg]');if(sbb)sbb.onclick=()=>openSbConfig();
   const otpb=el.querySelector('#otpcfg');if(otpb)otpb.onclick=()=>openOtpCfg();
+  const gb=el.querySelector('#agoogle');if(gb)gb.onclick=()=>window.kovexGoogleLogin&&window.kovexGoogleLogin(gb,err);
   $('#authf').onsubmit=async e=>{
     e.preventDefault();err('');
     if(!initSb()){openSbConfig();return err('Please configure your Supabase URL & Key first.')}
@@ -5758,9 +5761,9 @@ document.addEventListener('touchend',e=>{
   }
 },{passive:true});
 
-/* === KOVEXCHAT IN-APP AUTO-UPDATER (v2.0.16) === */
+/* === KOVEXCHAT IN-APP AUTO-UPDATER (v2.0.17) === */
 (function(){
-  const KOVEX_APP_VERSION = '2.0.16';
+  const KOVEX_APP_VERSION = '2.0.17';
   const KOVEX_UPDATE_REPO = 'lakiyalive/VortexChat';
   window.KOVEX_APP_VERSION = KOVEX_APP_VERSION;
 
@@ -5946,6 +5949,126 @@ document.addEventListener('touchend',e=>{
 
   window.kovexCheckUpdate = checkUpdate;
   setTimeout(() => checkUpdate(false), 6000);
+})();
+
+
+/* === KOVEXCHAT GOOGLE OAUTH LOGIN (v2.0.17) === */
+(function(){
+  const OAUTH_REDIRECT = 'com.kovexchat.live://auth/callback';
+
+  async function finishOAuthFromUrl(rawUrl, errCb){
+    try{
+      if(!rawUrl) return false;
+      if(!initSb()) return false;
+      const hashIdx = rawUrl.indexOf('#');
+      const queryIdx = rawUrl.indexOf('?');
+      const hashParams = new URLSearchParams(hashIdx >= 0 ? rawUrl.slice(hashIdx + 1) : '');
+      const queryStr = queryIdx >= 0 ? rawUrl.slice(queryIdx + 1, hashIdx >= 0 ? hashIdx : undefined) : '';
+      const queryParams = new URLSearchParams(queryStr);
+
+      const errMsg = hashParams.get('error_description') || queryParams.get('error_description') || hashParams.get('error') || queryParams.get('error');
+      if(errMsg){
+        if(errCb) errCb(decodeURIComponent(errMsg.replace(/\+/g,' ')));
+        return false;
+      }
+
+      const accessToken = hashParams.get('access_token');
+      const refreshToken = hashParams.get('refresh_token');
+      if(accessToken && refreshToken){
+        const {data, error} = await sb.auth.setSession({access_token: accessToken, refresh_token: refreshToken});
+        if(error){ if(errCb) errCb(error.message); return false; }
+        if(data && data.user){ await enterApp(data.user); return true; }
+      }
+
+      const code = queryParams.get('code');
+      if(code){
+        const {data, error} = await sb.auth.exchangeCodeForSession(code);
+        if(error){ if(errCb) errCb(error.message); return false; }
+        if(data && data.user){ await enterApp(data.user); return true; }
+      }
+      return false;
+    }catch(ex){
+      if(errCb) errCb(ex && ex.message ? ex.message : 'Google sign-in failed.');
+      return false;
+    }
+  }
+
+  window.__onKovexOAuthCallback = async function(url){
+    const errFn = (m)=>{ const b=document.getElementById('aerr'); if(b){ b.textContent=m; b.style.display='block'; } };
+    const ok = await finishOAuthFromUrl(url, errFn);
+    if(!ok){
+      const gb = document.getElementById('agoogle');
+      if(gb){ gb.disabled=false; gb.querySelector('span').textContent='Continue with Google'; }
+    }
+  };
+
+  window.kovexGoogleLogin = async function(btn, errCb){
+    const showErr = (m)=>{ if(errCb) errCb(m); else alert(m); };
+    showErr('');
+    if(!initSb()){ openSbConfig(); return showErr('Please configure your Supabase URL & Key first.'); }
+    const isElectron = !!(window.electronAPI && window.electronAPI.googleOAuth);
+    const isAndroidNative = !!(window.KovexNative && window.KovexNative.openExternalUrl);
+    const redirectTo = (isElectron || isAndroidNative) ? OAUTH_REDIRECT : (window.location.origin + window.location.pathname);
+
+    if(btn){
+      btn.disabled = true;
+      const sp = btn.querySelector('span');
+      if(sp) sp.textContent = 'Opening Google...';
+    }
+    try{
+      const {data, error} = await sb.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo,
+          skipBrowserRedirect: (isElectron || isAndroidNative),
+          queryParams: { prompt: 'select_account' }
+        }
+      });
+      if(error) throw error;
+      if(!data || !data.url){
+        if(isElectron || isAndroidNative) throw new Error('Could not start Google sign-in.');
+        return;
+      }
+
+      if(isElectron){
+        const res = await window.electronAPI.googleOAuth(data.url, OAUTH_REDIRECT);
+        if(!res || !res.ok){
+          if(res && res.error && res.error !== 'Sign-in window closed.') throw new Error(res.error);
+          return;
+        }
+        await finishOAuthFromUrl(res.url, showErr);
+        return;
+      }
+
+      if(isAndroidNative){
+        window.KovexNative.openExternalUrl(data.url);
+        return;
+      }
+
+      window.location.href = data.url;
+    }catch(ex){
+      showErr(ex && ex.message ? ex.message : 'Google sign-in failed. Enable Google provider in Supabase Auth settings.');
+    }finally{
+      if(btn && !isAndroidNative){
+        btn.disabled = false;
+        const sp = btn.querySelector('span');
+        if(sp) sp.textContent = 'Continue with Google';
+      }
+    }
+  };
+
+  // Auto-handle OAuth redirect tokens on web load
+  setTimeout(()=>{
+    const h = window.location.hash || '';
+    const s = window.location.search || '';
+    if(h.includes('access_token=') || s.includes('code=')){
+      finishOAuthFromUrl(window.location.href).then((ok)=>{
+        if(ok && window.history && window.history.replaceState){
+          try{ window.history.replaceState({}, '', window.location.pathname); }catch(_e){}
+        }
+      });
+    }
+  }, 600);
 })();
 
 </script></body></html>
