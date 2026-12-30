@@ -871,7 +871,7 @@ function rail(){
   $('#rail').innerHTML=S.sv.map(v=>v.id==='home'?
     `<button class="sv ${S.cur[0]==='home'?'on':''}" data-sv="home" title="Home">${LG(30)}</button><div class="sep"></div>`:
     `<button class="sv ${v.id===S.cur[0]?'on':''}" data-sv="${E(v.id)}" title="${E(v.name)}">${getSrvMeta(v.id).icon?`<img src="${getSrvMeta(v.id).icon}" alt="">`:E(v.name.split(' ').map(w=>w[0]).join('').slice(0,3))}</button>`
-  ).join('')+`<button class="sv ${statusMode?'on':''}" data-status title="Status (24h Stories)">⭕</button><button class="sv ${tournMode?'on':''}" data-tourn title="Tournaments &amp; Scrims">🏆</button><button class="sv ${sqMode?'on':''}" data-squads title="Squad Finder &amp; Rewards">🎮</button><button class="sv" data-add title="Create or join a server">＋</button><div class="rail-bot"><button class="sv" data-about title="About KovexChat & Developers">ⓘ</button></div>`;
+  ).join('')+`<button class="sv ${statusMode?'on':''}" data-status title="Status (24h Stories)">⭕</button><button class="sv ${tournMode?'on':''}" data-tourn title="Tournaments &amp; Scrims">🏆</button><button class="sv ${sqMode?'on':''}" data-squads title="Squad Finder &amp; Rewards">🎮</button><button class="sv" data-clips title="KovexClips (Short Videos)">🎬</button><button class="sv" data-add title="Create or join a server">＋</button><div class="rail-bot"><button class="sv" data-about title="About KovexChat & Developers">ⓘ</button></div>`;
 }
 
 const ROLE_PERMS=[
@@ -918,7 +918,7 @@ function side(){applyVoicePresence();
   $('#sh').className=home?'':'srv';
   if(home&&isMob){
     $('#sh').style.height='auto';$('#sh').style.padding='12px 14px 6px';
-    $('#sh').innerHTML=`<div style="width:100%"><div class="mob-hdr-top"><b>Messages</b><button class="mob-ic" data-newdm title="New Message">＋</button></div><div class="mob-act-row" style="margin-top:10px"><button class="mob-ic" data-find title="Search">🔍</button><button class="mob-pill" data-mb_addf>👥 Add Friends</button><button class="mob-pill" data-tourn style="flex:0 0 auto;padding:8px 12px">🏆</button><button class="mob-pill" data-squads style="flex:0 0 auto;padding:8px 12px">🎮</button></div></div>`;
+    $('#sh').innerHTML=`<div style="width:100%"><div class="mob-hdr-top"><b>Messages</b><button class="mob-ic" data-newdm title="New Message">＋</button></div><div class="mob-act-row" style="margin-top:10px"><button class="mob-ic" data-find title="Search">🔍</button><button class="mob-pill" data-mb_addf>👥 Add Friends</button><button class="mob-pill" data-tourn style="flex:0 0 auto;padding:8px 12px">🏆</button><button class="mob-pill" data-squads style="flex:0 0 auto;padding:8px 12px">🎮</button><button class="mob-pill" data-clips style="flex:0 0 auto;padding:8px 12px">🎬</button></div></div>`;
   }else if(!home&&isMob){
     $('#sh').style.height='auto';$('#sh').style.padding='12px 14px 8px';
     $('#sh').innerHTML=`<div style="width:100%"><div class="mob-srv-bar"><button class="mob-srv-ttl" data-mobsrvsheet><span>${E(v.name)}</span><span style="color:var(--mu)">›</span></button><div style="display:flex;gap:6px"><button class="mob-ic" data-sinvite title="Invite">👥</button><button class="mob-ic" data-viewevents title="Events">📅</button></div></div><div class="mob-act-row" style="margin-top:8px"><button class="mob-pill" data-find>🔍 Search</button></div><div class="mob-srv-pills"><button data-sset="boost">🚀 Server Boosts</button><button data-toggleshowall>📺 All Channels</button></div></div>`;
@@ -2150,7 +2150,7 @@ async function toggleScreen(){
       </div>
       <div class="acts"><button class="btn g" data-cl>Cancel</button></div>`);
   }
-  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.21 APK to use Android Screen Share!');return}
+  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.22 APK to use Android Screen Share!');return}
   if(window.electronAPI&&window.electronAPI.getScreenSources){
     try{
       scrSources=await window.electronAPI.getScreenSources();
@@ -5761,9 +5761,9 @@ document.addEventListener('touchend',e=>{
   }
 },{passive:true});
 
-/* === KOVEXCHAT IN-APP AUTO-UPDATER (v2.0.21) === */
+/* === KOVEXCHAT IN-APP AUTO-UPDATER (v2.0.22) === */
 (function(){
-  const KOVEX_APP_VERSION = '2.0.21';
+  const KOVEX_APP_VERSION = '2.0.22';
   const KOVEX_UPDATE_REPO = 'lakiyalive/VortexChat';
   window.KOVEX_APP_VERSION = KOVEX_APP_VERSION;
 
@@ -5952,7 +5952,7 @@ document.addEventListener('touchend',e=>{
 })();
 
 
-/* === KOVEXCHAT GOOGLE OAUTH LOGIN (v2.0.21) === */
+/* === KOVEXCHAT GOOGLE OAUTH LOGIN (v2.0.22) === */
 (function(){
   const OAUTH_REDIRECT = 'com.kovexchat.live://auth/callback';
 
@@ -6103,6 +6103,449 @@ document.addEventListener('touchend',e=>{
       });
     }
   }, 600);
+})();
+
+
+/* === KOVEXCLIPS FEED (v2.0.22) === */
+(function(){
+  // Optional Cloudflare R2 upload Worker endpoint (leave empty to use YouTube/MP4 URLs)
+  const KOVEX_CLIPS_UPLOAD_API = '';
+  const KOVEX_CLIPS_MAX_MB = 100;
+  const KOVEX_CLIPS_AD_EVERY = 5;
+
+  const SAMPLE_CLIPS = [
+    {
+      id: 'sample-kovex-1',
+      user_id: 'official-lakiya',
+      author_name: 'LAKIYA LIVE',
+      author_color: '#38bdf8',
+      caption: 'Welcome to KovexClips! Post gaming highlights, YouTube Shorts, or R2 videos for everyone in KovexChat.',
+      video_url: 'https://www.youtube.com/@lakiyalive',
+      source_type: 'promo',
+      likes_count: 128,
+      comments_count: 0,
+      is_sample: true
+    }
+  ];
+
+  let clipsData = [];
+  let myLikes = new Set();
+  let myFollows = new Set();
+  let activeTab = 'foryou';
+  let activeCommentClipId = null;
+
+  function escHtml(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function parseYtId(url){
+    const u = String(url || '').trim();
+    let m = u.match(/youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/);
+    if (m) return m[1];
+    m = u.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
+    if (m) return m[1];
+    m = u.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/);
+    if (m) return m[1];
+    m = u.match(/youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/);
+    if (m) return m[1];
+    return '';
+  }
+
+  function ensureClipsUI(){
+    if (document.getElementById('kxc-overlay')) return;
+    const st = document.createElement('style');
+    st.textContent = `
+      #kxc-overlay { position:fixed; inset:0; z-index:9980; background:#05070d; color:#f8fafc; display:none; flex-direction:column; font-family:'Segoe UI',system-ui,sans-serif; }
+      #kxc-overlay.show { display:flex; }
+      #kxc-top { height:56px; flex:0 0 56px; display:flex; align-items:center; justify-content:space-between; padding:0 16px; background:rgba(9,13,22,.92); border-bottom:1px solid rgba(255,255,255,.08); backdrop-filter:blur(10px); }
+      .kxc-brand { font-size:16px; font-weight:800; display:flex; align-items:center; gap:8px; }
+      .kxc-tabs { display:flex; gap:6px; background:rgba(255,255,255,.06); padding:3px; border-radius:99px; }
+      .kxc-tab { border:none; background:transparent; color:#94a3b8; font-weight:700; font-size:12.5px; padding:6px 14px; border-radius:99px; cursor:pointer; }
+      .kxc-tab.on { background:linear-gradient(135deg,#38bdf8,#8b5cf6); color:#050810; }
+      .kxc-top-actions { display:flex; gap:8px; align-items:center; }
+      .kxc-btn { border:none; border-radius:99px; padding:7px 14px; font-size:12.5px; font-weight:700; cursor:pointer; color:#fff; background:rgba(255,255,255,.1); }
+      .kxc-btn.pri { background:linear-gradient(135deg,#38bdf8,#a855f7); color:#050810; }
+      #kxc-feed { flex:1; overflow-y:scroll; scroll-snap-type:y mandatory; scroll-behavior:smooth; background:#05070d; }
+      #kxc-feed::-webkit-scrollbar { width:6px; }
+      #kxc-feed::-webkit-scrollbar-thumb { background:rgba(255,255,255,.18); border-radius:99px; }
+      .kxc-slide { height:calc(100vh - 56px); scroll-snap-align:start; display:flex; align-items:center; justify-content:center; padding:12px; position:relative; box-sizing:border-box; }
+      .kxc-card { width:min(420px, 100%); height:100%; max-height:760px; border-radius:20px; overflow:hidden; position:relative; background:#0e1422; border:1px solid rgba(255,255,255,.1); box-shadow:0 24px 60px rgba(0,0,0,.6); display:flex; flex-direction:column; justify-content:center; }
+      .kxc-card video, .kxc-card iframe { width:100%; height:100%; border:none; background:#000; object-fit:cover; }
+      .kxc-promo { padding:28px; text-align:center; background:radial-gradient(circle at top right,rgba(139,92,246,.35),transparent 55%),radial-gradient(circle at bottom left,rgba(56,189,248,.28),transparent 55%),#0e1422; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; }
+      .kxc-badge-sp { font-size:10px; letter-spacing:.12em; font-weight:800; color:#fbbf24; background:rgba(245,158,11,.15); border:1px solid rgba(245,158,11,.4); padding:4px 10px; border-radius:99px; }
+      .kxc-overlay-meta { position:absolute; left:0; right:68px; bottom:0; padding:18px 14px 18px 16px; background:linear-gradient(to top,rgba(0,0,0,.85),transparent); pointer-events:none; }
+      .kxc-overlay-meta b { display:block; font-size:14px; margin-bottom:4px; }
+      .kxc-overlay-meta p { margin:0; font-size:12.5px; color:#e2e8f0; line-height:1.4; }
+      .kxc-actions { position:absolute; right:10px; bottom:24px; display:flex; flex-direction:column; gap:14px; align-items:center; z-index:4; }
+      .kxc-act-btn { width:44px; height:44px; border-radius:50%; border:1px solid rgba(255,255,255,.16); background:rgba(10,14,24,.72); color:#fff; font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(6px); }
+      .kxc-act-btn.liked { color:#fb7185; border-color:rgba(251,113,133,.5); }
+      .kxc-act-btn.followed { background:#10b981; border-color:#10b981; color:#052e16; font-size:14px; font-weight:900; }
+      .kxc-act-lbl { font-size:11px; color:#e2e8f0; font-weight:700; text-shadow:0 1px 4px rgba(0,0,0,.8); margin-top:-9px; }
+      #kxc-modal, #kxc-comments { position:fixed; inset:0; z-index:9990; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.72); backdrop-filter:blur(6px); padding:16px; }
+      #kxc-modal.show, #kxc-comments.show { display:flex; }
+      .kxc-box { width:min(440px,100%); background:#111827; border:1px solid rgba(56,189,248,.35); border-radius:18px; padding:20px; color:#f1f5f9; }
+      .kxc-box h3 { margin:0 0 12px; font-size:17px; }
+      .kxc-inp { width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,.14); background:#0b1020; color:#fff; font-size:13px; margin-bottom:10px; }
+      .kxc-cmt-list { max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+      .kxc-cmt-item { background:rgba(255,255,255,.05); border-radius:10px; padding:8px 10px; font-size:12.5px; }
+      .kxc-cmt-item b { color:#38bdf8; display:block; font-size:11.5px; margin-bottom:2px; }
+      .kxc-note { font-size:11.5px; color:#94a3b8; line-height:1.45; margin-bottom:10px; }
+    `;
+    document.head.appendChild(st);
+
+    const ov = document.createElement('div');
+    ov.id = 'kxc-overlay';
+    ov.innerHTML = `
+      <div id="kxc-top">
+        <div class="kxc-brand">🎬 KovexClips</div>
+        <div class="kxc-tabs">
+          <button class="kxc-tab on" data-kxt="foryou">For You</button>
+          <button class="kxc-tab" data-kxt="following">Following</button>
+        </div>
+        <div class="kxc-top-actions">
+          <button class="kxc-btn pri" id="kxc-open-upload">＋ Upload</button>
+          <button class="kxc-btn" id="kxc-close">✕</button>
+        </div>
+      </div>
+      <div id="kxc-feed"></div>
+    `;
+    document.body.appendChild(ov);
+
+    const up = document.createElement('div');
+    up.id = 'kxc-modal';
+    up.innerHTML = `
+      <div class="kxc-box">
+        <h3>Post a Clip</h3>
+        <div class="kxc-note">Paste a <b>YouTube Shorts / Video link</b> (free, unlimited storage) or a direct <b>MP4 URL</b> (Cloudflare R2).</div>
+        <input class="kxc-inp" id="kxc-url" placeholder="https://youtube.com/shorts/... or https://.../video.mp4" />
+        <textarea class="kxc-inp" id="kxc-cap" rows="2" placeholder="Write a caption..."></textarea>
+        <div class="kxc-note" id="kxc-file-wrap" style="border:1px dashed rgba(255,255,255,.18);padding:8px 10px;border-radius:10px;">
+          <b>Direct file upload (max ${KOVEX_CLIPS_MAX_MB} MB):</b>
+          <input type="file" id="kxc-file" accept="video/mp4,video/webm,video/quicktime" style="margin-top:6px;width:100%;font-size:12px;" />
+          <div id="kxc-file-status" style="margin-top:4px;color:#fbbf24;font-size:11px;">${KOVEX_CLIPS_UPLOAD_API ? 'Ready for Cloudflare R2 upload.' : 'Connect Cloudflare R2 Worker URL to enable direct file uploads.'}</div>
+        </div>
+        <div id="kxc-up-err" style="color:#fb7185;font-size:12px;margin-bottom:8px;"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button class="kxc-btn" id="kxc-up-cancel">Cancel</button>
+          <button class="kxc-btn pri" id="kxc-up-submit">Post Clip</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(up);
+
+    const cm = document.createElement('div');
+    cm.id = 'kxc-comments';
+    cm.innerHTML = `
+      <div class="kxc-box">
+        <h3>Comments</h3>
+        <div class="kxc-cmt-list" id="kxc-cmt-list"></div>
+        <div style="display:flex;gap:8px;">
+          <input class="kxc-inp" id="kxc-cmt-inp" style="margin:0;flex:1;" placeholder="Add a comment..." />
+          <button class="kxc-btn pri" id="kxc-cmt-send">Send</button>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+          <button class="kxc-btn" id="kxc-cmt-close">Close</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(cm);
+
+    ov.querySelector('#kxc-close').onclick = () => ov.classList.remove('show');
+    ov.querySelector('#kxc-open-upload').onclick = () => {
+      document.getElementById('kxc-up-err').textContent = '';
+      up.classList.add('show');
+    };
+    ov.querySelectorAll('.kxc-tab').forEach(b => {
+      b.onclick = () => {
+        activeTab = b.dataset.kxt;
+        ov.querySelectorAll('.kxc-tab').forEach(x => x.classList.toggle('on', x === b));
+        renderFeed();
+      };
+    });
+    up.querySelector('#kxc-up-cancel').onclick = () => up.classList.remove('show');
+    up.querySelector('#kxc-up-submit').onclick = submitClip;
+    cm.querySelector('#kxc-cmt-close').onclick = () => cm.classList.remove('show');
+    cm.querySelector('#kxc-cmt-send').onclick = sendComment;
+  }
+
+  function showClipsToast(msg){
+    if (typeof window.toast === 'function') { try { window.toast(msg); return; } catch(_e){} }
+    alert(msg);
+  }
+
+  async function loadClips(){
+    clipsData = [];
+    myLikes = new Set();
+    myFollows = new Set();
+    if (typeof sb === 'undefined' || !sb) {
+      clipsData = SAMPLE_CLIPS.slice();
+      renderFeed();
+      return;
+    }
+    try {
+      const { data, error } = await sb.from('clips').select('*').order('created_at', { ascending: false }).limit(50);
+      if (error) throw error;
+      clipsData = (data && data.length) ? data : SAMPLE_CLIPS.slice();
+      if (typeof curUser !== 'undefined' && curUser && curUser.id) {
+        const [lk, fl] = await Promise.all([
+          sb.from('clip_likes').select('clip_id').eq('user_id', curUser.id),
+          sb.from('clip_follows').select('creator_id').eq('follower_id', curUser.id)
+        ]);
+        if (lk.data) lk.data.forEach(r => myLikes.add(r.clip_id));
+        if (fl.data) fl.data.forEach(r => myFollows.add(r.creator_id));
+      }
+    } catch (_e) {
+      clipsData = SAMPLE_CLIPS.slice();
+    }
+    renderFeed();
+  }
+
+  function renderSponsorSlide(){
+    return `
+      <div class="kxc-slide">
+        <div class="kxc-card">
+          <div class="kxc-promo">
+            <span class="kxc-badge-sp">SPONSORED AD</span>
+            <div style="font-size:38px;">🚀</div>
+            <h2 style="margin:0;font-size:22px;">Kovex Store</h2>
+            <p style="margin:0;color:#cbd5e1;font-size:13.5px;max-width:280px;">Discover official PC apps and indie games by LAKIYA LIVE. Sponsor slot available for brands &amp; creators!</p>
+            <a href="https://kovexapps.com" target="_blank" rel="noopener" class="kxc-btn pri" style="text-decoration:none;padding:10px 22px;">Visit kovexapps.com</a>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderFeed(){
+    const feed = document.getElementById('kxc-feed');
+    if (!feed) return;
+    let list = clipsData.slice();
+    if (activeTab === 'following') {
+      list = list.filter(c => myFollows.has(c.user_id));
+    }
+    if (!list.length) {
+      feed.innerHTML = `<div class="kxc-slide"><div class="kxc-card"><div class="kxc-promo"><h3>No clips here yet</h3><p style="color:#94a3b8;font-size:13px;">${activeTab === 'following' ? 'Follow a creator on For You to see their videos here.' : 'Be the first to upload a clip!'}</p></div></div></div>`;
+      return;
+    }
+    let html = '';
+    list.forEach((c, idx) => {
+      if (idx > 0 && idx % KOVEX_CLIPS_AD_EVERY === 0) {
+        html += renderSponsorSlide();
+      }
+      const ytId = c.source_type === 'youtube' ? parseYtId(c.video_url) : '';
+      let mediaHtml = '';
+      if (ytId) {
+        mediaHtml = `<iframe src="https://www.youtube.com/embed/${escHtml(ytId)}?rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+      } else if (c.source_type === 'mp4') {
+        mediaHtml = `<video src="${escHtml(c.video_url)}" controls playsinline loop preload="metadata"></video>`;
+      } else {
+        mediaHtml = `<div class="kxc-promo"><div style="font-size:44px;">🎬</div><h2 style="margin:0;">${escHtml(c.author_name)}</h2><p style="margin:0;color:#cbd5e1;font-size:13.5px;max-width:290px;">${escHtml(c.caption)}</p><button class="kxc-btn pri" onclick="document.getElementById('kxc-open-upload').click()">＋ Post First Clip</button></div>`;
+      }
+      const liked = myLikes.has(c.id);
+      const followed = myFollows.has(c.user_id);
+      const isSelf = typeof curUser !== 'undefined' && curUser && curUser.id === c.user_id;
+      html += `
+        <div class="kxc-slide">
+          <div class="kxc-card">
+            ${mediaHtml}
+            ${c.source_type !== 'promo' ? `
+            <div class="kxc-overlay-meta">
+              <b>@${escHtml(c.author_name)}</b>
+              <p>${escHtml(c.caption || '')}</p>
+            </div>` : ''}
+            <div class="kxc-actions">
+              ${!isSelf && !c.is_sample ? `<button class="kxc-act-btn ${followed ? 'followed' : ''}" data-kx-follow="${escHtml(c.user_id)}" title="${followed ? 'Following' : 'Follow'}">${followed ? '✓' : '＋'}</button><div class="kxc-act-lbl">${followed ? 'Following' : 'Follow'}</div>` : ''}
+              <button class="kxc-act-btn ${liked ? 'liked' : ''}" data-kx-like="${escHtml(c.id)}" title="Like">♥</button>
+              <div class="kxc-act-lbl">${Number(c.likes_count || 0)}</div>
+              <button class="kxc-act-btn" data-kx-cmt="${escHtml(c.id)}" title="Comments">💬</button>
+              <div class="kxc-act-lbl">${Number(c.comments_count || 0)}</div>
+              <button class="kxc-act-btn" data-kx-share="${escHtml(c.video_url)}" title="Share">↗</button>
+              <div class="kxc-act-lbl">Share</div>
+            </div>
+          </div>
+        </div>`;
+    });
+    // Always append a sponsor card at the end for monetization preview
+    html += renderSponsorSlide();
+    feed.innerHTML = html;
+
+    feed.querySelectorAll('[data-kx-like]').forEach(btn => {
+      btn.onclick = () => toggleLike(btn.dataset.kxLike);
+    });
+    feed.querySelectorAll('[data-kx-follow]').forEach(btn => {
+      btn.onclick = () => toggleFollow(btn.dataset.kxFollow);
+    });
+    feed.querySelectorAll('[data-kx-cmt]').forEach(btn => {
+      btn.onclick = () => openComments(btn.dataset.kxCmt);
+    });
+    feed.querySelectorAll('[data-kx-share]').forEach(btn => {
+      btn.onclick = () => {
+        try { navigator.clipboard.writeText(btn.dataset.kxShare || ''); showClipsToast('Clip link copied!'); }
+        catch(_e){ showClipsToast(btn.dataset.kxShare || 'Link ready'); }
+      };
+    });
+  }
+
+  async function toggleLike(clipId){
+    const clip = clipsData.find(x => x.id === clipId);
+    if (!clip || clip.is_sample) return;
+    if (!sb || typeof curUser === 'undefined' || !curUser) return showClipsToast('Please sign in first.');
+    const wasLiked = myLikes.has(clipId);
+    try {
+      if (wasLiked) {
+        await sb.from('clip_likes').delete().eq('clip_id', clipId).eq('user_id', curUser.id);
+        myLikes.delete(clipId);
+        clip.likes_count = Math.max(0, Number(clip.likes_count || 0) - 1);
+      } else {
+        await sb.from('clip_likes').insert({ clip_id: clipId, user_id: curUser.id });
+        myLikes.add(clipId);
+        clip.likes_count = Number(clip.likes_count || 0) + 1;
+      }
+      renderFeed();
+    } catch(_e){ showClipsToast('Run kovexclips-supabase.sql in Supabase first.'); }
+  }
+
+  async function toggleFollow(creatorId){
+    if (!sb || typeof curUser === 'undefined' || !curUser) return showClipsToast('Please sign in first.');
+    const was = myFollows.has(creatorId);
+    try {
+      if (was) {
+        await sb.from('clip_follows').delete().eq('follower_id', curUser.id).eq('creator_id', creatorId);
+        myFollows.delete(creatorId);
+      } else {
+        await sb.from('clip_follows').insert({ follower_id: curUser.id, creator_id: creatorId });
+        myFollows.add(creatorId);
+      }
+      renderFeed();
+    } catch(_e){ showClipsToast('Run kovexclips-supabase.sql in Supabase first.'); }
+  }
+
+  async function openComments(clipId){
+    activeCommentClipId = clipId;
+    const cm = document.getElementById('kxc-comments');
+    const list = document.getElementById('kxc-cmt-list');
+    list.innerHTML = '<div class="kxc-note">Loading comments...</div>';
+    cm.classList.add('show');
+    const clip = clipsData.find(x => x.id === clipId);
+    if (!clip || clip.is_sample || !sb) {
+      list.innerHTML = '<div class="kxc-note">No comments yet.</div>';
+      return;
+    }
+    try {
+      const { data } = await sb.from('clip_comments').select('*').eq('clip_id', clipId).order('created_at', { ascending: true });
+      if (!data || !data.length) {
+        list.innerHTML = '<div class="kxc-note">No comments yet. Be the first!</div>';
+      } else {
+        list.innerHTML = data.map(r => `<div class="kxc-cmt-item"><b>@${escHtml(r.author_name)}</b>${escHtml(r.body)}</div>`).join('');
+      }
+    } catch(_e){
+      list.innerHTML = '<div class="kxc-note">Run kovexclips-supabase.sql in Supabase to enable comments.</div>';
+    }
+  }
+
+  async function sendComment(){
+    const inp = document.getElementById('kxc-cmt-inp');
+    const body = String(inp.value || '').trim();
+    if (!body || !activeCommentClipId) return;
+    if (!sb || typeof curUser === 'undefined' || !curUser) return showClipsToast('Please sign in first.');
+    const author = (typeof S !== 'undefined' && S.me && S.me.name) || 'User';
+    try {
+      await sb.from('clip_comments').insert({ clip_id: activeCommentClipId, user_id: curUser.id, author_name: author, body });
+      inp.value = '';
+      const clip = clipsData.find(x => x.id === activeCommentClipId);
+      if (clip) clip.comments_count = Number(clip.comments_count || 0) + 1;
+      openComments(activeCommentClipId);
+      renderFeed();
+    } catch(_e){ showClipsToast('Could not post comment.'); }
+  }
+
+  async function submitClip(){
+    const errEl = document.getElementById('kxc-up-err');
+    const urlEl = document.getElementById('kxc-url');
+    const capEl = document.getElementById('kxc-cap');
+    const fileEl = document.getElementById('kxc-file');
+    errEl.textContent = '';
+
+    if (!sb || typeof curUser === 'undefined' || !curUser) {
+      errEl.textContent = 'Please sign in to post a clip.';
+      return;
+    }
+
+    let videoUrl = String(urlEl.value || '').trim();
+    let sourceType = '';
+
+    if (fileEl && fileEl.files && fileEl.files[0]) {
+      const f = fileEl.files[0];
+      if (f.size > KOVEX_CLIPS_MAX_MB * 1024 * 1024) {
+        errEl.textContent = `Max file size is ${KOVEX_CLIPS_MAX_MB} MB.`;
+        return;
+      }
+      if (!KOVEX_CLIPS_UPLOAD_API) {
+        errEl.textContent = 'Direct file upload needs your Cloudflare R2 Worker URL. Paste a YouTube Shorts or MP4 link instead!';
+        return;
+      }
+      try {
+        const fd = new FormData();
+        fd.append('file', f);
+        const r = await fetch(KOVEX_CLIPS_UPLOAD_API, { method: 'POST', body: fd });
+        const j = await r.json();
+        if (!j.ok || !j.url) throw new Error(j.error || 'Upload failed');
+        videoUrl = j.url;
+        sourceType = 'mp4';
+      } catch (e) {
+        errEl.textContent = e.message || 'Upload failed.';
+        return;
+      }
+    } else if (videoUrl) {
+      if (parseYtId(videoUrl)) sourceType = 'youtube';
+      else if (/^https?:\/\/.+\.(mp4|webm|mov)(\?|$)/i.test(videoUrl)) sourceType = 'mp4';
+      else {
+        errEl.textContent = 'Enter a valid YouTube Shorts/Video link or direct .mp4/.webm URL.';
+        return;
+      }
+    } else {
+      errEl.textContent = 'Paste a video URL or choose a video file.';
+      return;
+    }
+
+    const author = (typeof S !== 'undefined' && S.me && S.me.name) || 'User';
+    const avatar = (typeof S !== 'undefined' && S.me && S.me.avatar) || '';
+    const color = (typeof S !== 'undefined' && S.me && S.me.color) || '#38bdf8';
+
+    try {
+      const { error } = await sb.from('clips').insert({
+        user_id: curUser.id,
+        author_name: author,
+        author_avatar: avatar,
+        author_color: color,
+        caption: String(capEl.value || '').trim().slice(0, 300),
+        video_url: videoUrl,
+        source_type: sourceType
+      });
+      if (error) throw error;
+      urlEl.value = '';
+      capEl.value = '';
+      if (fileEl) fileEl.value = '';
+      document.getElementById('kxc-modal').classList.remove('show');
+      showClipsToast('Clip posted to KovexClips!');
+      loadClips();
+    } catch(_e){
+      errEl.textContent = 'Run kovexclips-supabase.sql in Supabase SQL Editor first.';
+    }
+  }
+
+  window.openKovexClips = function(){
+    ensureClipsUI();
+    document.getElementById('kxc-overlay').classList.add('show');
+    loadClips();
+  };
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('[data-clips]') : null;
+    if (btn) {
+      e.preventDefault();
+      window.openKovexClips();
+    }
+  });
 })();
 
 </script></body></html>
