@@ -2150,7 +2150,7 @@ async function toggleScreen(){
       </div>
       <div class="acts"><button class="btn g" data-cl>Cancel</button></div>`);
   }
-  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.23 APK to use Android Screen Share!');return}
+  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.24 APK to use Android Screen Share!');return}
   if(window.electronAPI&&window.electronAPI.getScreenSources){
     try{
       scrSources=await window.electronAPI.getScreenSources();
@@ -5761,9 +5761,9 @@ document.addEventListener('touchend',e=>{
   }
 },{passive:true});
 
-/* === KOVEXCHAT IN-APP AUTO-UPDATER (v2.0.23) === */
+/* === KOVEXCHAT IN-APP AUTO-UPDATER (v2.0.24) === */
 (function(){
-  const KOVEX_APP_VERSION = '2.0.23';
+  const KOVEX_APP_VERSION = '2.0.24';
   const KOVEX_UPDATE_REPO = 'lakiyalive/VortexChat';
   window.KOVEX_APP_VERSION = KOVEX_APP_VERSION;
 
@@ -5952,7 +5952,7 @@ document.addEventListener('touchend',e=>{
 })();
 
 
-/* === KOVEXCHAT GOOGLE OAUTH LOGIN (v2.0.23) === */
+/* === KOVEXCHAT GOOGLE OAUTH LOGIN (v2.0.24) === */
 (function(){
   const OAUTH_REDIRECT = 'com.kovexchat.live://auth/callback';
 
@@ -6106,7 +6106,7 @@ document.addEventListener('touchend',e=>{
 })();
 
 
-/* === KOVEXCLIPS FEED (v2.0.23) === */
+/* === KOVEXCLIPS FEED (v2.0.24) === */
 (function(){
   // Optional Cloudflare R2 upload Worker endpoint (leave empty to use YouTube/MP4 URLs)
   const KOVEX_CLIPS_UPLOAD_API = 'https://kovexclips-api.gamingdragnc.workers.dev/upload';
@@ -6498,13 +6498,16 @@ document.addEventListener('touchend',e=>{
       return;
     }
 
+    if (statusEl) { statusEl.style.color = '#38bdf8'; statusEl.textContent = 'Video uploaded! Saving post...'; }
     const author = (typeof S !== 'undefined' && S.me && S.me.name) || 'User';
     const avatar = (typeof S !== 'undefined' && S.me && S.me.avatar) || '';
     const color = (typeof S !== 'undefined' && S.me && S.me.color) || '#38bdf8';
 
     try {
+      const sessRes = sb.auth && sb.auth.getSession ? await sb.auth.getSession() : null;
+      const uid = (sessRes && sessRes.data && sessRes.data.session && sessRes.data.session.user && sessRes.data.session.user.id) || curUser.id;
       const { error } = await sb.from('clips').insert({
-        user_id: curUser.id,
+        user_id: uid,
         author_name: author,
         author_avatar: avatar,
         author_color: color,
@@ -6524,7 +6527,10 @@ document.addEventListener('touchend',e=>{
     } catch(_e){
       btnEl.disabled = false;
       btnEl.textContent = 'Upload & Post';
-      errEl.textContent = 'Could not save video post. Please try again.';
+      const detail = (_e && (_e.message || _e.details || _e.hint || _e.code)) ? String(_e.message || _e.details || _e.hint || _e.code) : 'Unknown error';
+      if (statusEl) { statusEl.style.color = '#fb7185'; statusEl.textContent = 'Video uploaded, but saving post failed.'; }
+      errEl.textContent = 'Save error: ' + detail;
+      console.error('KovexClips insert failed:', _e);
     }
   }
 
