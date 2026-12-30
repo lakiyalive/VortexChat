@@ -2150,7 +2150,7 @@ async function toggleScreen(){
       </div>
       <div class="acts"><button class="btn g" data-cl>Cancel</button></div>`);
   }
-  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.22 APK to use Android Screen Share!');return}
+  if(!window.electronAPI&&(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)){alert('Please update to KovexChat v2.0.23 APK to use Android Screen Share!');return}
   if(window.electronAPI&&window.electronAPI.getScreenSources){
     try{
       scrSources=await window.electronAPI.getScreenSources();
@@ -5761,9 +5761,9 @@ document.addEventListener('touchend',e=>{
   }
 },{passive:true});
 
-/* === KOVEXCHAT IN-APP AUTO-UPDATER (v2.0.22) === */
+/* === KOVEXCHAT IN-APP AUTO-UPDATER (v2.0.23) === */
 (function(){
-  const KOVEX_APP_VERSION = '2.0.22';
+  const KOVEX_APP_VERSION = '2.0.23';
   const KOVEX_UPDATE_REPO = 'lakiyalive/VortexChat';
   window.KOVEX_APP_VERSION = KOVEX_APP_VERSION;
 
@@ -5952,7 +5952,7 @@ document.addEventListener('touchend',e=>{
 })();
 
 
-/* === KOVEXCHAT GOOGLE OAUTH LOGIN (v2.0.22) === */
+/* === KOVEXCHAT GOOGLE OAUTH LOGIN (v2.0.23) === */
 (function(){
   const OAUTH_REDIRECT = 'com.kovexchat.live://auth/callback';
 
@@ -6106,10 +6106,10 @@ document.addEventListener('touchend',e=>{
 })();
 
 
-/* === KOVEXCLIPS FEED (v2.0.22) === */
+/* === KOVEXCLIPS FEED (v2.0.23) === */
 (function(){
   // Optional Cloudflare R2 upload Worker endpoint (leave empty to use YouTube/MP4 URLs)
-  const KOVEX_CLIPS_UPLOAD_API = '';
+  const KOVEX_CLIPS_UPLOAD_API = 'https://kovexclips-api.gamingdragnc.workers.dev/upload';
   const KOVEX_CLIPS_MAX_MB = 100;
   const KOVEX_CLIPS_AD_EVERY = 5;
 
@@ -6215,19 +6215,17 @@ document.addEventListener('touchend',e=>{
     up.id = 'kxc-modal';
     up.innerHTML = `
       <div class="kxc-box">
-        <h3>Post a Clip</h3>
-        <div class="kxc-note">Paste a <b>YouTube Shorts / Video link</b> (free, unlimited storage) or a direct <b>MP4 URL</b> (Cloudflare R2).</div>
-        <input class="kxc-inp" id="kxc-url" placeholder="https://youtube.com/shorts/... or https://.../video.mp4" />
-        <textarea class="kxc-inp" id="kxc-cap" rows="2" placeholder="Write a caption..."></textarea>
-        <div class="kxc-note" id="kxc-file-wrap" style="border:1px dashed rgba(255,255,255,.18);padding:8px 10px;border-radius:10px;">
-          <b>Direct file upload (max ${KOVEX_CLIPS_MAX_MB} MB):</b>
-          <input type="file" id="kxc-file" accept="video/mp4,video/webm,video/quicktime" style="margin-top:6px;width:100%;font-size:12px;" />
-          <div id="kxc-file-status" style="margin-top:4px;color:#fbbf24;font-size:11px;">${KOVEX_CLIPS_UPLOAD_API ? 'Ready for Cloudflare R2 upload.' : 'Connect Cloudflare R2 Worker URL to enable direct file uploads.'}</div>
+        <h3>Upload a Video</h3>
+        <div class="kxc-note" id="kxc-file-wrap" style="border:1px dashed rgba(56,189,248,.4);padding:14px 12px;border-radius:12px;background:rgba(56,189,248,.05);">
+          <b>Choose video file (MP4 / WebM / MOV • max ${KOVEX_CLIPS_MAX_MB} MB):</b>
+          <input type="file" id="kxc-file" accept="video/mp4,video/webm,video/quicktime" style="margin-top:8px;width:100%;font-size:12.5px;" />
+          <div id="kxc-file-status" style="margin-top:6px;color:#34d399;font-size:11.5px;">Ready for direct upload to KovexClips Cloud.</div>
         </div>
+        <textarea class="kxc-inp" id="kxc-cap" rows="2" placeholder="Write a caption..."></textarea>
         <div id="kxc-up-err" style="color:#fb7185;font-size:12px;margin-bottom:8px;"></div>
         <div style="display:flex;justify-content:flex-end;gap:8px;">
           <button class="kxc-btn" id="kxc-up-cancel">Cancel</button>
-          <button class="kxc-btn pri" id="kxc-up-submit">Post Clip</button>
+          <button class="kxc-btn pri" id="kxc-up-submit">Upload &amp; Post</button>
         </div>
       </div>
     `;
@@ -6460,50 +6458,43 @@ document.addEventListener('touchend',e=>{
 
   async function submitClip(){
     const errEl = document.getElementById('kxc-up-err');
-    const urlEl = document.getElementById('kxc-url');
+    const statusEl = document.getElementById('kxc-file-status');
+    const btnEl = document.getElementById('kxc-up-submit');
     const capEl = document.getElementById('kxc-cap');
     const fileEl = document.getElementById('kxc-file');
     errEl.textContent = '';
 
     if (!sb || typeof curUser === 'undefined' || !curUser) {
-      errEl.textContent = 'Please sign in to post a clip.';
+      errEl.textContent = 'Please sign in to upload a video.';
+      return;
+    }
+    if (!fileEl || !fileEl.files || !fileEl.files[0]) {
+      errEl.textContent = 'Please choose a video file first.';
+      return;
+    }
+    const f = fileEl.files[0];
+    if (f.size > KOVEX_CLIPS_MAX_MB * 1024 * 1024) {
+      errEl.textContent = `Max file size is ${KOVEX_CLIPS_MAX_MB} MB.`;
       return;
     }
 
-    let videoUrl = String(urlEl.value || '').trim();
-    let sourceType = '';
+    btnEl.disabled = true;
+    btnEl.textContent = 'Uploading...';
+    if (statusEl) { statusEl.style.color = '#38bdf8'; statusEl.textContent = `Uploading ${(f.size/1048576).toFixed(1)} MB... please wait.`; }
 
-    if (fileEl && fileEl.files && fileEl.files[0]) {
-      const f = fileEl.files[0];
-      if (f.size > KOVEX_CLIPS_MAX_MB * 1024 * 1024) {
-        errEl.textContent = `Max file size is ${KOVEX_CLIPS_MAX_MB} MB.`;
-        return;
-      }
-      if (!KOVEX_CLIPS_UPLOAD_API) {
-        errEl.textContent = 'Direct file upload needs your Cloudflare R2 Worker URL. Paste a YouTube Shorts or MP4 link instead!';
-        return;
-      }
-      try {
-        const fd = new FormData();
-        fd.append('file', f);
-        const r = await fetch(KOVEX_CLIPS_UPLOAD_API, { method: 'POST', body: fd });
-        const j = await r.json();
-        if (!j.ok || !j.url) throw new Error(j.error || 'Upload failed');
-        videoUrl = j.url;
-        sourceType = 'mp4';
-      } catch (e) {
-        errEl.textContent = e.message || 'Upload failed.';
-        return;
-      }
-    } else if (videoUrl) {
-      if (parseYtId(videoUrl)) sourceType = 'youtube';
-      else if (/^https?:\/\/.+\.(mp4|webm|mov)(\?|$)/i.test(videoUrl)) sourceType = 'mp4';
-      else {
-        errEl.textContent = 'Enter a valid YouTube Shorts/Video link or direct .mp4/.webm URL.';
-        return;
-      }
-    } else {
-      errEl.textContent = 'Paste a video URL or choose a video file.';
+    let videoUrl = '';
+    try {
+      const fd = new FormData();
+      fd.append('file', f);
+      const r = await fetch(KOVEX_CLIPS_UPLOAD_API, { method: 'POST', body: fd });
+      const j = await r.json();
+      if (!j.ok || !j.url) throw new Error(j.error || 'Upload failed');
+      videoUrl = j.url;
+    } catch (e) {
+      errEl.textContent = e.message || 'Upload failed. Please try again.';
+      btnEl.disabled = false;
+      btnEl.textContent = 'Upload & Post';
+      if (statusEl) { statusEl.style.color = '#fb7185'; statusEl.textContent = 'Upload failed.'; }
       return;
     }
 
@@ -6519,17 +6510,21 @@ document.addEventListener('touchend',e=>{
         author_color: color,
         caption: String(capEl.value || '').trim().slice(0, 300),
         video_url: videoUrl,
-        source_type: sourceType
+        source_type: 'mp4'
       });
       if (error) throw error;
-      urlEl.value = '';
       capEl.value = '';
-      if (fileEl) fileEl.value = '';
+      fileEl.value = '';
+      btnEl.disabled = false;
+      btnEl.textContent = 'Upload & Post';
+      if (statusEl) { statusEl.style.color = '#34d399'; statusEl.textContent = 'Ready for direct upload to KovexClips Cloud.'; }
       document.getElementById('kxc-modal').classList.remove('show');
-      showClipsToast('Clip posted to KovexClips!');
+      showClipsToast('Video uploaded to KovexClips!');
       loadClips();
     } catch(_e){
-      errEl.textContent = 'Run kovexclips-supabase.sql in Supabase SQL Editor first.';
+      btnEl.disabled = false;
+      btnEl.textContent = 'Upload & Post';
+      errEl.textContent = 'Could not save video post. Please try again.';
     }
   }
 
